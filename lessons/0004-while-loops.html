@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 04 课 · 让程序重复做事 | Python 自动化课堂</title>
+  <meta name="description" content="零基础 Python 第 4 课：用 while 循环与计数器写一个会自己停下的倒计时小程序，理解重复执行、条件检查与无限循环。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0004-while-loops">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开全书地图"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航">
+        <a href="../reference/book-map.html">全书地图</a>
+        <a href="../reference/loops-cheatsheet.html">循环速查</a>
+        <a href="0003-conditions-and-if.html">第 03 课</a>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 04 · 教材第 2 章 · §2.7.4–2.7.5</p>
+            <h1 id="lesson-title">让程序<br><span class="accent">重复做事</span></h1>
+            <p class="hero-deck">前三课，程序每条路只走一次。今天加一个会“绕回去”的结构：同一段代码自动执行很多遍，而且能在合适的时候停下。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>1</b> 个会倒计时的小程序</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">04</div>
+        </div>
+      </section>
+
+      <section class="win-card" aria-label="本课成果">
+        <div>
+          <p class="eyebrow">今天带走的一个本事</p>
+          <p class="win-title">告诉程序从几开始，它会倒数到 1，再喊出“发射！”。</p>
+          <p>你会用 <code>while</code> 和计数变量写一个会重复执行、也会自己停下的程序——这是所有循环的起点。</p>
+        </div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>能重复<br>会停下</span></div>
+      </section>
+
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div>
+            <p class="rail-title">本课路线</p>
+            <nav class="rail-nav" aria-label="本课小节">
+              <a href="#warmup">00　热身：if 还认得吗</a>
+              <a href="#while">01　while：回头再检查</a>
+              <a href="#stop">02　怎样让循环停下</a>
+              <a href="#build">03　写出倒计时器</a>
+              <a href="#wrap">04　收束与自测</a>
+            </nav>
+          </div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions">
+              <button class="text-button" type="button" data-print>打印本课</button>
+              <button class="text-button" type="button" data-reset-progress>重置本课进度</button>
+            </div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 55–58 页<br><a href="https://automatetheboringstuff.com/1e/chapter2" target="_blank" rel="noopener">官方第 1 版原文 ↗</a></p>
+        </div>
+
+        <article class="lesson-body">
+
+          <!-- 00 -->
+          <section class="chapter" id="warmup" aria-labelledby="h-warmup">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">00</span>
+              <div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">先用 1 分钟，唤醒条件判断</h2><p class="sec-dek">while 的判断方式和上一课的 if 很像：先算一个是非条件，再决定要不要执行代码块。</p></div>
+            </header>
+            <article class="exercise quiz" id="check-1" data-exercise="check-1" data-hint="12 < 12 是 False，所以继续往下检查 12 < 18。" data-success="答对了：12 < 12 是 False，12 < 18 是 True，所以显示‘青少年’。">
+              <div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div>
+              <h3>这段条件判断会显示什么？</h3>
+              <pre class="prompt-code">age = 12
+<span class="tok-kw">if</span> age &lt; 12:
+    <span class="tok-fn">print</span>('儿童')
+<span class="tok-kw">elif</span> age &lt; 18:
+    <span class="tok-fn">print</span>('青少年')
+<span class="tok-kw">else</span>:
+    <span class="tok-fn">print</span>('成年人')</pre>
+              <div class="options" role="group" aria-label="选择输出内容">
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>儿童</code></button>
+                <button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>青少年</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>成年人</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>什么都不显示</code></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p>
+              <div class="quiz-explanation" hidden><p><code>12 &lt; 12</code> 是 False，所以跳过“儿童”；接下来 <code>12 &lt; 18</code> 是 True，于是显示“青少年”，并跳过 <code>else</code>。</p></div>
+            </article>
+            <p class="code-note">如果这题不确定，回看<a href="0003-conditions-and-if.html#branch">第 03 课的 if / elif / else</a>。不用重新做完整课，只要看懂这几行就够了。</p>
+          </section>
+
+          <!-- 01 -->
+          <section class="chapter" id="while" aria-labelledby="h-while">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">01</span>
+              <div><p class="eyebrow">先读循环 · 约 7 分钟</p><h2 id="h-while">while：走到末尾，再回头看条件</h2><p class="sec-dek">if 最多执行一次；while 会做完一圈，再回到开头检查一次。</p></div>
+            </header>
+            <p class="lead"><code>if</code> 只问一次条件。 <code>while</code> 会在每一轮开始时再问一次：只要条件仍然是 <code>True</code>，就再执行一遍缩进的代码块。</p>
+            <figure class="code-card">
+              <figcaption class="code-cap"><span><span class="dot"></span>倒计时的核心 · 看它怎样走</span><button class="copy-btn" type="button" data-copy="#while-code">复制代码</button></figcaption>
+              <pre><code id="while-code">count = <span class="tok-num">3</span>
+<span class="tok-kw">while</span> count &gt; <span class="tok-num">0</span>:
+    <span class="tok-fn">print</span>(count)
+    count = count - <span class="tok-num">1</span>
+<span class="tok-fn">print</span>(<span class="tok-str">'发射！'</span>)</code></pre>
+            </figure>
+            <p>运行后会看到下面四行。注意：<strong>0 不在输出里</strong>。</p>
+            <pre class="term" role="group" aria-label="倒计时的核心程序输出"><span class="out">3</span>
+<span class="out">2</span>
+<span class="out">1</span>
+<span class="out">发射！</span></pre>
+            <p>Python 的执行顺序可以追踪成一张小表：</p>
+            <div class="table-wrap">
+              <table>
+                <caption>表 1 · 每次来到 while 行时，先看 count 是多少。</caption>
+                <thead><tr><th>来到 while 时 count</th><th>count &gt; 0</th><th>本轮做什么</th><th>本轮结束后 count</th></tr></thead>
+                <tbody>
+                  <tr><td class="num">3</td><td>True</td><td>打印 3</td><td class="num">2</td></tr>
+                  <tr><td class="num">2</td><td>True</td><td>打印 2</td><td class="num">1</td></tr>
+                  <tr><td class="num">1</td><td>True</td><td>打印 1</td><td class="num">0</td></tr>
+                  <tr><td class="num">0</td><td>False</td><td>跳过缩进块，离开循环</td><td>—</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>条件为 False 时，Python 跳过缩进的循环体，执行<strong>没有缩进</strong>的 <code>print('发射！')</code>。所以“发射！”只在循环结束后出现一次。
+<span class="source-ref">教材 §2.7.4 · PDF 第 55–56 页</span></p>
+            <div class="inline-pairs">
+              <div class="mini-card"><span class="mini-label">if：只检查一次</span><strong>执行 0 或 1 次</strong><p class="small muted">条件为 True 时执行缩进块，然后继续往下走。</p></div>
+              <div class="mini-card"><span class="mini-label">while：每次回来再检查</span><strong>重复到条件为 False</strong><p class="small muted">每轮结束回到 while 那一行，重新算条件。</p></div>
+            </div>
+            <div class="callout"><span class="callout-title">冒号和缩进，一样不能少</span><p><code>while 条件:</code> 后面要换行并缩进。循环体里的 <code>print(count)</code> 和 <code>count = count - 1</code> 属于同一块；循环结束后的 <code>print('发射！')</code> 不缩进，所以不属于循环。</p></div>
+
+            <article class="exercise quiz" id="check-2" data-exercise="check-2" data-hint="数一数会执行几轮：3 > 0、2 > 0、1 > 0 都成立；0 > 0 不成立。" data-success="答对了：会打印 3 个数字——3、2、1。count 变成 0 时条件为 False，所以 0 不会被打印。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div>
+              <h3>这段循环会打印几个数字？</h3>
+              <pre class="prompt-code">count = 3
+<span class="tok-kw">while</span> count &gt; 0:
+    <span class="tok-fn">print</span>(count)
+    count = count - 1</pre>
+              <div class="options" role="group" aria-label="选择打印的数字个数">
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>1</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>2</code></button>
+                <button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>3</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>4</code></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p>
+              <div class="quiz-explanation" hidden><p>依次检查 3、2、1 时条件都为 True，分别打印 3、2、1；count 变成 0 后再检查，<code>0 &gt; 0</code> 为 False，循环结束。所以一共 3 个数字。</p></div>
+            </article>
+          </section>
+
+          <!-- 02 -->
+          <section class="chapter" id="stop" aria-labelledby="h-stop">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">02</span>
+              <div><p class="eyebrow">理解退出 · 约 6 分钟</p><h2 id="h-stop">怎样让循环停得下来</h2><p class="sec-dek">while 自己不会数次数，它只听条件的。条件必须有机会变成 False。</p></div>
+            </header>
+            <p class="lead"><code>while</code> 每轮只看条件。要让循环停下，就得让循环体里的代码改变变量，使条件最终变成 <code>False</code>。</p>
+            <p>上面的代码把一个循环拆成三件事：</p>
+            <ol class="steps">
+              <li><p><strong>起点：</strong>在循环前设 <code>count = 3</code>，让条件一开始为 True。</p></li>
+              <li><p><strong>条件：</strong><code>while count &gt; 0:</code> 在每轮开始前重新求值；为 True 才进入循环体。</p></li>
+              <li><p><strong>改变：</strong>循环体最后一行 <code>count = count - 1</code> 把 count 减 1。3 → 2 → 1 → 0，条件终于变成 False。</p></li>
+            </ol>
+            <div class="callout"><span class="callout-title">如果忘了改变量</span><p>看下面这段代码。每一轮都在打印 3，而 <code>count</code> 一直是 3，所以 <code>3 &gt; 0</code> 永远为 True——程序会<strong>一直打印 3</strong>。这叫<strong>无限循环</strong>。</p><pre class="prompt-code">count = 3
+while count &gt; 0:
+    print(count)
+    # 少了：count = count - 1</pre><p>如果真的运行了停不下来的循环，可以按 <strong>Ctrl-C</strong> 中断（IDLE 里也可以选 <strong>Shell → Restart Shell</strong>）。</p></div>
+            <p>所以读一个 <code>while</code> 时，先找两样东西：<strong>条件什么时候为 False？哪一行负责让它向 False 靠近？</strong>找不到第二样的程序，很可能有无限循环。
+<span class="source-ref">教材 §2.7.5 · PDF 第 57–58 页</span> · <span class="source-ref">Ctrl-C 中断 · PDF 第 60 页</span></p>
+
+            <article class="exercise quiz" id="check-3" data-exercise="check-3" data-hint="循环条件 count > 0 一直成立；循环体里也没有任何东西改变 count。" data-success="答对了：没有 count = count - 1，count 永远都是 3，循环条件一直为 True，所以会一直显示 3。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div>
+              <h3>如果把 <code>count = count - 1</code> 删掉，会发生什么？</h3>
+              <pre class="prompt-code">count = 3
+<span class="tok-kw">while</span> count &gt; 0:
+    <span class="tok-fn">print</span>(count)</pre>
+              <div class="options" role="group" aria-label="选择程序行为">
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>只显示一次 3</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>显示 3、2、1</code></button>
+                <button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>一直显示 3</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>什么也不显示</code></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p>
+              <div class="quiz-explanation" hidden><p><code>count</code> 一直是 3，<code>3 &gt; 0</code> 每轮都是 True。程序永远回到 while 那一行，于是一直打印 3。循环体内必须有某一行改变条件里的变量。</p></div>
+            </article>
+          </section>
+
+          <!-- 03 -->
+          <section class="chapter" id="build" aria-labelledby="h-build">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">03</span>
+              <div><p class="eyebrow">动手写 · 约 10 分钟</p><h2 id="h-build">写出你的倒计时器</h2><p class="sec-dek">先补全循环体，再把用户输入接上 while。</p></div>
+            </header>
+            <p class="lead">下面这段程序想从 5 倒数到 1，再说“发射！”。循环体里还缺一行——先别运行，试着补出来。</p>
+
+            <article class="exercise answer-check" id="check-4" data-exercise="check-4" data-answers="count = count - 1||count -= 1" data-hint="把 count 减 1，再存回 count。只写语句本身，不用写缩进；写进程序时要和 print(count) 对齐。" data-success="正确。每轮都把 count 减 1：5→4→3→2→1→0，条件最终变成 False。（count -= 1 是以后再学的等价简写。）">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div>
+              <h3>横线处应补上哪一整行，才能让 count 从 5 倒数到 1 并停下？</h3>
+              <pre class="question-code">count = 5
+<span class="tok-kw">while</span> count &gt; 0:
+    print(count)
+    <span class="tok-cm">__________________</span>
+print('发射！')</pre>
+              <form class="answer-form" novalidate>
+                <input id="blank-decrement" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="填写循环体缺少的一行" aria-label="填写让倒计时继续的循环体语句" aria-describedby="blank-decrement-feedback">
+                <button class="btn" type="submit">检查答案</button>
+              </form>
+              <p class="answer-feedback" id="blank-decrement-feedback" data-quiz-feedback aria-live="polite">先自己写，再检查。</p>
+              <p class="exercise-hint">只填这一整行，不用写缩进；答案要真正改变 <code>count</code>。</p>
+            </article>
+
+            <p>补出的那一行每轮让 <code>count</code> 变小，条件才有可能变成 False。现在把起点交给用户输入，变成完整的 <code>count_down.py</code>：</p>
+            <figure class="code-card">
+              <figcaption class="code-cap"><span><span class="dot"></span>count_down.py · 完整程序</span><button class="copy-btn" type="button" data-copy="#countdown-code">复制代码</button></figcaption>
+              <pre><code id="countdown-code"><span class="tok-fn">print</span>(<span class="tok-str">'从几开始倒计时？'</span>)
+count = <span class="tok-fn">int</span>(<span class="tok-fn">input</span>())
+
+<span class="tok-kw">while</span> count &gt; <span class="tok-num">0</span>:
+    <span class="tok-fn">print</span>(count)
+    count = count - <span class="tok-num">1</span>
+
+<span class="tok-fn">print</span>(<span class="tok-str">'发射！'</span>)</code></pre>
+            </figure>
+            <p><code>input()</code> 返回字符串，<code>int()</code> 把它变成能减 1 的整数——这就是第 02 课那条“文字变数字”的流水线。现在读完整程序时，可以顺手在脑中走一遍：输入 3，第一轮条件是什么？最后一轮之后 <code>count</code> 是多少？</p>
+
+            <article class="exercise quiz" id="check-5" data-exercise="check-5" data-hint="逐轮写下 num 的值：1、2、3 时条件成立；到 4 时 4 < 4 为 False。" data-success="答对了：num=1 时打印 2，num=2 时打印 4，num=3 时打印 6；num 变成 4 后循环结束，最后一行是 6。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div>
+              <h3>换一段循环。程序最后显示的数字是什么？</h3>
+              <pre class="prompt-code">num = 1
+<span class="tok-kw">while</span> num &lt; 4:
+    <span class="tok-fn">print</span>(num * 2)
+    num = num + 1</pre>
+              <div class="options" role="group" aria-label="选择最后显示的数字">
+                <button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>6</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>8</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>4</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>2</code></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p>
+              <div class="quiz-explanation" hidden><p>三轮分别打印 <code>1 × 2 = 2</code>、<code>2 × 2 = 4</code>、<code>3 × 2 = 6</code>；随后 <code>num</code> 变成 4，<code>4 &lt; 4</code> 为 False，循环结束。所以最后一行是 6。</p></div>
+            </article>
+
+            <h3>轮到你：运行它，并试三个起点</h3>
+            <ol class="steps">
+              <li><p><strong>保存程序。</strong>新建 <code>count_down.py</code>，输入上面的完整代码并保存。想直接对照，可以打开<a href="../practice/0004-countdown.py">本课示例文件</a>。</p></li>
+              <li><p><strong>运行。</strong>IDLE 中按 <strong>F5</strong>；或在终端进入保存文件的文件夹，输入 <code>python count_down.py</code> 后回车。</p></li>
+              <li><p><strong>先输入 3。</strong>依次看到 3、2、1，最后看到“发射！”。这正好是上面那张追踪表走过的三轮。</p></li>
+              <li><p><strong>再试 1 和 0。</strong>输入 1 时只执行一次循环；输入 0 时一开始 <code>0 &gt; 0</code> 就是 False，一行数字也不打印，直接显示“发射！”。</p></li>
+            </ol>
+            <div class="table-wrap">
+              <table>
+                <caption>表 2 · 用边界输入验证你的理解：0 连循环体都不会进入。</caption>
+                <thead><tr><th>输入</th><th>第一次检查 count &gt; 0</th><th>屏幕上的数字</th><th>最后一行</th></tr></thead>
+                <tbody>
+                  <tr><td class="num">3</td><td>True</td><td>3、2、1</td><td><strong>发射！</strong></td></tr>
+                  <tr><td class="num">1</td><td>True</td><td>1</td><td><strong>发射！</strong></td></tr>
+                  <tr><td class="num">0</td><td>False → 直接跳过循环</td><td>（没有数字）</td><td><strong>发射！</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout callout--teal"><span class="callout-title">先试边界，再试普通值</span><p>这次你已经在做“边界测试”：0 让条件一开始就为 False；1 只执行一轮。把 3、1、0 各试一次，比只试 3 更能确认你真的看懂了 <code>while</code>。</p></div>
+            <p class="code-note">核对依据：<span class="source-ref">教材 §2.7.4–2.7.5 · PDF 第 55–58 页</span>；<a href="https://automatetheboringstuff.com/1e/chapter2" target="_blank" rel="noopener">英文第 1 版 Chapter 2</a>；<a href="https://docs.python.org/zh-cn/3/tutorial/controlflow.html" target="_blank" rel="noopener">Python 官方教程：4. 更多控制流工具</a>。</p>
+          </section>
+
+          <!-- 04 -->
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">04</span>
+              <div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，节奏由你定</h2><p class="sec-dek">循环会重复；让循环可靠地停下，靠的是三件事一起配合。</p></div>
+            </header>
+            <div class="recap-grid">
+              <div class="recap-card"><b>while</b><p>每次循环开始前都重新检查条件。条件为 True 才执行缩进块；为 False 就跳过。</p></div>
+              <div class="recap-card"><b>初始化 · 条件 · 更新</b><p>先设起点，再写条件，最后在循环体里改变量。少了更新，条件可能永远为 True。</p></div>
+              <div class="recap-card"><b>缩进与中断</b><p>循环体缩进，循环后的代码不缩进。真的卡在无限循环里时，按 <strong>Ctrl-C</strong> 中断。</p></div>
+            </div>
+            <div class="callout callout--plain"><span class="callout-title">把循环带回生活</span><p>“把这份清单里的每个名字都问候一遍”“把数字从 10 数到 1”“一直问，直到输入正确的口令”——这些“重复直到条件不再成立”的任务，都可以先用 <code>while</code> 来表达。下一课我们会用 <code>for</code> 和 <code>range()</code> 把“重复固定次数”写得更短。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title">
+              <div>
+                <p class="eyebrow">想分享时再发</p>
+                <h3 id="leave-title">输入 3 和 0，程序分别显示了什么？</h3>
+                <p>跑完 <code>count_down.py</code> 后，想分享结果或有疑问，随时记到学习笔记里；不分享也没关系。</p>
+              </div>
+              <div class="leave-stamp" aria-hidden="true">可选<br>分享</div>
+            </section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0005-for-range.html">下一课：固定次数的循环 →</a></h3><p>用 <code>for</code> 和 <code>range()</code> 控制重复次数，再用累加器写出一个从 1 加到 n 的求和程序。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>为什么 <code>count = count - 1</code> 不是把 count 变成 -1？为什么打印完 1 后不打印 0？如果循环不停，要按什么？把你写的代码、问题或报错记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸">
+              <p><strong>本课依据</strong>　<span class="source-ref">教材 §2.7.4–2.7.5（PDF 第 55–58 页）</span> · <span class="source-ref">Ctrl-C 中断（PDF 第 60 页）</span></p>
+              <p><strong>拿来核对</strong>　<a href="https://automatetheboringstuff.com/1e/chapter2" target="_blank" rel="noopener">Automate the Boring Stuff · 1st ed. Chapter 2</a> · <a href="https://docs.python.org/zh-cn/3/tutorial/controlflow.html" target="_blank" rel="noopener">Python 官方教程：4. 更多控制流工具</a></p>
+              <p><strong>配套参考</strong>　<a href="../reference/loops-cheatsheet.html">循环速查：while 与计数器</a> · <a href="../reference/control-flow-cheatsheet.html">第 2 章速查：条件与 if</a> · <a href="0003-conditions-and-if.html">上一课：让程序学会选择</a></p>
+            </div>
+            <section class="print-only" aria-label="打印用参考答案">
+              <h2>参考答案与解释</h2>
+              <ol>
+                <li><strong>青少年</strong>：12 &lt; 12 为 False，12 &lt; 18 为 True。</li>
+                <li><strong>3 个</strong>：打印 3、2、1；count 变成 0 后条件为 False。</li>
+                <li><strong>一直显示 3</strong>：没有更新 count，<code>3 &gt; 0</code> 永远为 True。</li>
+                <li><strong><code>count = count - 1</code></strong>（等价写法 <code>count -= 1</code>）：每轮把 count 减 1，使它最终不再大于 0。</li>
+                <li><strong>6</strong>：三轮分别打印 2、4、6；num 变成 4 后循环停止。</li>
+              </ol>
+            </section>
+          </section>
+
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div>
+        <div><p><a href="../reference/book-map.html">全书地图</a> · <a href="../reference/loops-cheatsheet.html">循环速查</a> · <a href="0003-conditions-and-if.html">第 03 课</a></p><p><a href="#main">回到正文 ↑</a></p></div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

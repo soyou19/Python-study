@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 01 课 · 让 Python 替你算一笔账 | Python 自动化课堂</title>
+  <meta name="description" content="零基础 Python 第 1 课：用表达式、变量和 print() 写出一个可以修改的找零计算器。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0001-expressions-variables-print">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开全书地图"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航">
+        <a href="../reference/book-map.html">全书地图</a>
+        <a href="../reference/python-basics-cheatsheet.html">第 1 章速查</a>
+        <a href="0002-input-len-conversion.html">第 02 课</a>
+        <a href="#leave">学习小结</a>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 01 · 教材第 1 章 · §1.1–1.4 与 §1.6.2</p>
+            <h1 id="lesson-title">让 Python<br><span class="accent">替你算一笔账</span></h1>
+            <p class="hero-deck">不背语法。今天只拿下一个有用的小本事：把一次找零的计算交给 Python，并且随时能改。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>0</b> 基础起步</span><span><b>1</b> 个可运行的小程序</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">01</div>
+        </div>
+      </section>
+
+      <section class="win-card" aria-label="本课成果">
+        <div>
+          <p class="eyebrow">今天带走的一个本事</p>
+          <p class="win-title">预算 50 元，早餐 12.5 元，水 3 元，还剩多少？</p>
+          <p>你会用 5 行代码算出 <strong>34.5 元</strong>；再把水改成 4 元，让答案自动变成 <strong>33.5 元</strong>。</p>
+        </div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>能算 · 能改</span></div>
+      </section>
+
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div>
+            <p class="rail-title">本课路线</p>
+            <nav class="rail-nav" aria-label="本课小节">
+              <a href="#calculate">01　先让 Python 算一下</a>
+              <a href="#remember">02　让变量记住一个值</a>
+              <a href="#build">03　写出找零程序</a>
+              <a href="#wrap">04　把它改成你的</a>
+            </nav>
+          </div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions">
+              <button class="text-button" type="button" data-print>打印本课</button>
+              <button class="text-button" type="button" data-reset-progress>重置本课进度</button>
+            </div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 28–41 页<br><a href="https://automatetheboringstuff.com/1e/chapter1" target="_blank" rel="noopener">官方第 1 版原文 ↗</a></p>
+        </div>
+
+        <article class="lesson-body">
+
+          <!-- 01 -->
+          <section class="chapter" id="calculate" aria-labelledby="h-calculate">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">01</span>
+              <div>
+                <p class="eyebrow">先观察 · 约 5 分钟</p>
+                <h2 id="h-calculate">让 Python 先算一下</h2>
+                <p class="sec-dek">只做一件事：看懂 Python 怎样把一条算式变成一个答案。</p>
+              </div>
+            </header>
+            <p class="lead">编程里最基础的指令叫<strong>表达式</strong>：把值和操作符放在一起，Python 会把它化成<mark>一个值</mark>。</p>
+            <p>在交互式环境里，<code>&gt;&gt;&gt;</code> 是 Python 的邀请。只输入它后面的内容；下一行没有 <code>&gt;&gt;&gt;</code>，那是 Python 的回答。</p>
+            <pre class="term" role="group" aria-label="交互式环境示例"><span class="prompt">&gt;&gt;&gt; </span>2 + 2
+<span class="out">4</span>
+<span class="prompt">&gt;&gt;&gt; </span>2 + 3 * 4
+<span class="out">14</span></pre>
+            <p>在第一行里，<code>2</code> 是<strong>值</strong>，<code>+</code> 是<strong>操作符</strong>。输入 <code>2 + 2</code> 后，Python 把它求值为单个值 <code>4</code>。单独一个 <code>2</code> 也算表达式，只是它的结果就是自己。
+<span class="source-ref">教材 §1.1 · PDF 第 29 页</span></p>
+
+            <div class="table-wrap">
+              <table class="precedence">
+                <caption>表 1 · 数学操作符：先看它属于哪一级；同一级从左到右。</caption>
+                <thead><tr><th>操作符</th><th>作用</th><th>例子</th><th>结果</th></tr></thead>
+                <tbody>
+                  <tr><td><code>**</code></td><td>乘方（指数）</td><td><code>2 ** 3</code></td><td class="num">8</td></tr>
+                  <tr><td><code>%</code></td><td>取余数</td><td><code>23 % 7</code></td><td class="num">2</td></tr>
+                  <tr><td><code>//</code></td><td>整除，商向下取整</td><td><code>23 // 7</code></td><td class="num">3</td></tr>
+                  <tr><td><code>/</code></td><td>普通除法</td><td><code>23 / 7</code></td><td class="num">3.285…</td></tr>
+                  <tr><td><code>*</code></td><td>乘法</td><td><code>3 * 5</code></td><td class="num">15</td></tr>
+                  <tr><td><code>-</code></td><td>减法</td><td><code>5 - 2</code></td><td class="num">3</td></tr>
+                  <tr><td><code>+</code></td><td>加法</td><td><code>2 + 2</code></td><td class="num">4</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>运算顺序：先算 <code>**</code>（连续多个乘方从右往左，例如 <code>2 ** 3 ** 2</code> 是 512）；<code>* / // %</code> 四个同级，从左到右；最后才是同级从左到右的 <code>+ -</code>。括号最优先。注意 <code>//</code> 是向下取整：<code>-23 // 7</code> 得 <code>-4</code>，不是直接去掉小数。今天找零只用得到减法和加法，其他操作符先眼熟，需要时翻<a href="../reference/python-basics-cheatsheet.html">速查页</a>。</p>
+            <div class="inline-pairs">
+              <div class="mini-card"><span class="mini-label">没有括号</span><strong><code>2 + 3 * 6</code> → 20</strong><p class="small muted">先算 <code>3 * 6 = 18</code>，再算 <code>2 + 18</code>。</p></div>
+              <div class="mini-card"><span class="mini-label">有括号</span><strong><code>(2 + 3) * 6</code> → 30</strong><p class="small muted">先算括号里的 <code>5</code>，再算 <code>5 * 6</code>。</p></div>
+            </div>
+            <p class="code-note">核对依据：<span class="source-ref">教材 §1.1 · 表 1-1</span>；<a href="https://automatetheboringstuff.com/1e/chapter1" target="_blank" rel="noopener">英文第 1 版原文</a>；<a href="https://docs.python.org/zh-cn/3/tutorial/introduction.html" target="_blank" rel="noopener">Python 官方教程</a>。</p>
+
+            <article class="exercise quiz" id="check-1" data-exercise="check-1" data-hint="先算 3 × 4，再加 2。这里没有括号。" data-success="答对了：先算 3 × 4 = 12，再加 2，得到 14。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 1</span><span class="exercise-state">待尝试</span></div>
+              <h3>按下回车，Python 会显示什么？</h3>
+              <pre class="prompt-code"><span class="prompt">&gt;&gt;&gt; </span>2 + 3 * 4</pre>
+              <div class="options" role="group" aria-label="选择输出结果">
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>20</code></button>
+                <button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>14</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>24</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>9</code></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。选错也没关系，可以再试。</p>
+              <div class="quiz-explanation" hidden><p><strong>为什么是 14？</strong>乘法先于加法：<code>3 * 4</code> 得到 12，然后 <code>2 + 12</code> 得到 14。</p></div>
+            </article>
+          </section>
+
+          <!-- 02 -->
+          <section class="chapter" id="remember" aria-labelledby="h-remember">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">02</span>
+              <div>
+                <p class="eyebrow">理解变量 · 约 8 分钟</p>
+                <h2 id="h-remember">让变量记住一个值</h2>
+                <p class="sec-dek">给计算结果起个名字，程序才记得住，也才方便修改。</p>
+              </div>
+            </header>
+            <p class="lead">如果算出来的值接下来还要用，就把它放进一个带名字的盒子。这个盒子叫<strong>变量</strong>。</p>
+            <p>把值放进变量的动作叫<strong>赋值</strong>。比如 <code>price = 20</code>，就是让 <code>price</code> 这个变量保存数字 <code>20</code>。你可以把变量想成一个贴着名字的盒子。</p>
+            <figure class="code-card">
+              <figcaption class="code-cap"><span><span class="dot"></span>先猜一猜：这三行会显示什么？</span></figcaption>
+              <pre><code>score = 10
+score = score + 5
+print(score)</code></pre>
+            </figure>
+            <ol class="steps">
+              <li><p><code>score = 10</code>：先算出右边的 <code>10</code>，再把它存进 <code>score</code>。</p></li>
+              <li><p><code>score = score + 5</code>：先取出盒子里原来的 <code>10</code>，算出 <code>15</code>，再把 <code>15</code> 放回去。</p></li>
+              <li><p><code>print(score)</code>：把盒子里的值显示到屏幕上。所以会看到 <strong>15</strong>。</p></li>
+            </ol>
+            <div class="callout"><span class="callout-title">最容易混的一点</span><p><code>=</code> 在这里不读“等于”，而读“把右边的结果存进左边”。Python 永远先算等号右边；如果同一个变量再次被赋值，新值会<strong>覆盖</strong>旧值。</p></div>
+            <p>变量可以叫 <code>price</code>、<code>budget</code> 或 <code>change</code>。合法的变量名要满足三条规则：<span class="source-ref">教材 §1.4.2 · PDF 第 34 页</span></p>
+            <ul>
+              <li>只能是一个词，不能有空格；</li>
+              <li>本课先约定只用英文字母、数字和下划线 <code>_</code>（Python 3 也允许部分 Unicode 字母作名字，初学先不混用）；</li>
+              <li>不能拿关键字当名字，例如 <code>if</code>、<code>for</code>、<code>def</code>。</li>
+              <li>不能以数字开头，而且区分大小写：<code>price</code> 与 <code>Price</code> 是两个名字。</li>
+            </ul>
+            <p class="code-note">所以 <code>water</code>、<code>total_cost</code>、<code>budget2</code> 都合法；<code>2budget</code>、<code>total cost</code>、<code>total-cost</code> 不合法。名字最好能说明盒子里装的是什么。</p>
+
+            <h3>三种最常见的值</h3>
+            <div class="table-wrap">
+              <table class="types">
+                <caption>表 2 · 先学会从写法上认出它们。</caption>
+                <thead><tr><th>类型</th><th>用来表示</th><th>例子</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>整型</strong> <code>int</code></td><td>整数</td><td><code>50</code>、<code>-3</code>、<code>0</code></td></tr>
+                  <tr><td><strong>浮点型</strong> <code>float</code></td><td>带小数点的数</td><td><code>12.5</code>、<code>50.0</code>、<code>0.5</code></td></tr>
+                  <tr><td><strong>字符串</strong> <code>str</code></td><td>文本，必须放在引号里</td><td><code>'50'</code>、<code>'hello'</code>、<code>'水'</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout callout--teal"><span class="callout-title">数字和文本不是一回事</span><p><code>50</code> 是数字，可以参与计算；<code>'50'</code> 是字符串，是文本。两个字符串可以用 <code>+</code> 拼接，例如 <code>'py' + 'thon'</code> 得到 <code>'python'</code>；但字符串和数字不能直接相加。</p><p>在交互式环境里直接输入 <code>'50'</code>，你会看到它带着引号显示；用 <code>print('50')</code> 输出时，屏幕只显示 <code>50</code>。引号是 Python 区分文本的写法，不是要打印出来的字符。</p></div>
+            <div class="callout callout--plain"><span class="callout-title">字符串也能用 * 重复</span><p><code>*</code> 用在一个字符串和一个整数之间，表示把文本重复若干次：<code>'Alice' * 3</code> 得到 <code>'AliceAliceAlice'</code>。数字和数字之间的 <code>*</code> 仍然是乘法；左右值的类型决定同一个操作符在做什么。</p></div>
+            <p><code>#</code> 后面的文字是<strong>注释</strong>（教材 §1.6.1，PDF 第 36 页）：Python 会忽略它，只留给人看。代码里可以用注释提醒自己某一行在做什么，也可以临时注释掉一行来排查问题。</p>
+            <p class="code-note">核对依据：<span class="source-ref">教材 §1.2–1.3 · PDF 第 31–32 页</span>；<a href="https://docs.python.org/zh-cn/3/library/functions.html" target="_blank" rel="noopener">Python 内置函数文档</a>。</p>
+
+            <article class="exercise quiz" id="check-2" data-exercise="check-2" data-hint="第二行用的是 score 盒子里的旧值，不是把 10 丢掉。" data-success="答对了：score 从 10 变成 15，print(score) 显示 15。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div>
+              <h3>这三行执行完，屏幕会显示什么？</h3>
+              <pre class="prompt-code">score = 10
+score = score + 5
+print(score)</pre>
+              <div class="options" role="group" aria-label="选择输出结果">
+                <button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>15</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>10</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>20</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>25</code></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p>
+              <div class="quiz-explanation" hidden><p><strong>15 是怎么来的？</strong><code>score</code> 先保存 10；<code>score + 5</code> 算出 15，再存回 <code>score</code>；最后打印的就是 15。</p></div>
+            </article>
+
+            <article class="exercise quiz" id="check-3" data-exercise="check-3" data-hint="看看有没有小数点；只有带引号的才是字符串。" data-success="答对了：12.5 带小数点，所以是浮点型（float）。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div>
+              <h3><code>12.5</code> 属于哪一种数据类型？</h3>
+              <div class="options" role="group" aria-label="选择数据类型">
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>整型值</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>字符串</code></button>
+                <button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>浮点型</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>布尔值</code></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p>
+              <div class="quiz-explanation" hidden><p><code>12.5</code> 有小数点，是 <strong>float（浮点型）</strong>；<code>12</code> 才是整型，带引号的 <code>'12.5'</code> 是字符串。</p></div>
+            </article>
+          </section>
+
+          <!-- 03 -->
+          <section class="chapter" id="build" aria-labelledby="h-build">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">03</span>
+              <div>
+                <p class="eyebrow">动手写 · 约 10 分钟</p>
+                <h2 id="h-build">现在，把找零算出来</h2>
+                <p class="sec-dek">把三个数装进变量，算出差额，再让屏幕显示答案。</p>
+              </div>
+            </header>
+            <p class="lead">这是今天的主程序。先从头到尾读一遍，再把它变成你电脑上真正能跑的文件。</p>
+            <figure class="code-card">
+              <figcaption class="code-cap"><span><span class="dot"></span>change.py · 完整程序</span><button class="copy-btn" type="button" data-copy="#change-code">复制代码</button></figcaption>
+              <pre><code id="change-code">budget = <span class="tok-num">50</span>
+breakfast = <span class="tok-num">12.5</span>
+water = <span class="tok-num">3</span>
+change = budget - breakfast - water
+<span class="tok-fn">print</span>(change)</code></pre>
+            </figure>
+            <p>Python 从第一行开始依次执行。前三行分别把 <code>50</code>、<code>12.5</code>、<code>3</code> 放进三个盒子；第四行先算 <code>budget - breakfast - water</code>，得到 <code>34.5</code>，再把这个结果存进 <code>change</code>；第五行把 <code>change</code> 显示到屏幕上。</p>
+            <div class="inline-pairs">
+              <div class="mini-card"><span class="mini-label">先算右边</span><strong><code>50 - 12.5 - 3</code></strong><p class="small muted">结果为 <code>34.5</code>，仍是数字。</p></div>
+              <div class="mini-card"><span class="mini-label">再存进左边</span><strong><code>change = 34.5</code></strong><p class="small muted">最后 <code>print(change)</code> 显示 <strong>34.5</strong>。</p></div>
+            </div>
+
+            <h3>轮到你：让它在电脑上跑起来</h3>
+            <ol class="steps">
+              <li><p><strong>进入 Python。</strong>Windows 上可以在开始菜单搜索 <strong>IDLE</strong> 并打开；也可以打开 PowerShell，输入 <code>python</code> 后按回车。看到 <code>&gt;&gt;&gt;</code> 就对了。</p><p class="small muted">交互式环境适合试一行代码；完整程序要写进文件，所以往下看。</p></li>
+              <li><p><strong>新建程序文件。</strong>在 IDLE 里选 <strong>File → New File</strong>，会出现一个没有 <code>&gt;&gt;&gt;</code> 的编辑窗口。把上面 5 行代码输入进去，保存为 <code>change.py</code>。</p><p class="small muted">想直接对照或运行：<a href="../practice/0001-change.py">打开本课示例文件</a>。</p></li>
+              <li><p><strong>运行它。</strong>在编辑这个程序的窗口按 <strong>F5</strong>（或选 <strong>Run → Run Module</strong>）。如果在终端里，进入保存文件的文件夹后输入 <code>python change.py</code> 再回车。</p></li>
+              <li><p><strong>核对屏幕。</strong>应该看到单独的一行 <strong>34.5</strong>。如果没有，先留下完整的错误信息；不要急着把代码删掉重来。</p></li>
+            </ol>
+            <div class="callout callout--plain"><span class="callout-title">第一次运行不顺利？</span><p>先看错误信息的最后一行。<code>NameError</code> 往往是变量名拼错了；<code>SyntaxError</code> 常见于中文标点、漏引号或漏括号；<code>TypeError</code> 常出现在把文本和数字混着算的时候。错误只是线索，不会弄坏电脑。</p></div>
+            <p class="code-note">核对依据：<span class="source-ref">教材 §1.5–1.6 · PDF 第 35–39 页</span>；<a href="https://docs.python.org/zh-cn/3/tutorial/introduction.html" target="_blank" rel="noopener">Python 官方教程：数字与变量</a>。</p>
+
+            <article class="exercise answer-check" id="check-4" data-exercise="check-4" data-answers="budget - breakfast - water||budget - water - breakfast||budget - (breakfast + water)||budget - (water + breakfast)||(budget - breakfast - water)" data-hint="用上已经存好的三个变量：budget、breakfast、water，在它们之间放减号。" data-success="对了。Python 先算右边得到 34.5，再把它存进 change。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div>
+              <h3>把等号右边补全，让 <code>print(change)</code> 显示 34.5。</h3>
+              <pre class="question-code">budget = 50
+breakfast = 12.5
+water = 3
+change = <span class="tok-cm">______</span>
+print(change)</pre>
+              <form class="answer-form" novalidate>
+                <input id="blank-change" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：budget + 1" aria-label="填写 change 等号右边的表达式" aria-describedby="blank-change-feedback">
+                <button class="btn" type="submit">检查答案</button>
+              </form>
+              <p class="answer-feedback" id="blank-change-feedback" data-quiz-feedback aria-live="polite">先自己写，再检查。</p>
+              <p class="exercise-hint">只填写等号右边的内容；用上已经存好的三个变量，而不是直接写 34.5。</p>
+            </article>
+          </section>
+
+          <!-- 04 -->
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">04</span>
+              <div>
+                <p class="eyebrow">改一改 · 约 5 分钟</p>
+                <h2 id="h-wrap">只改一个数字，再看答案</h2>
+                <p class="sec-dek">程序真正有用，是因为它能跟着数据一起变。</p>
+              </div>
+            </header>
+            <p class="lead">回到刚才的 <code>change.py</code>：只把第三行的 <code>water = 3</code> 改成 <code>water = 4</code>，其他四行一个字都不动。</p>
+            <article class="exercise answer-check" id="check-5" data-exercise="check-5" data-answers="33.5" data-hint="先算 50 − 12.5 = 37.5，再减 4。只填 print 会显示的数字。" data-success="正确：33.5。预算和早餐没变，水的价格变了，结果就跟着更新。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div>
+              <h3>再运行一次，屏幕现在会显示什么？</h3>
+              <pre class="question-code">budget = 50
+breakfast = 12.5
+water = <span class="tok-num">4</span>      <span class="tok-cm"># 只改了这一行</span>
+change = budget - breakfast - water
+print(change)</pre>
+              <form class="answer-form" novalidate>
+                <input id="blank-output" type="text" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="只填数字" aria-label="填写修改后的程序输出" aria-describedby="blank-output-feedback">
+                <button class="btn" type="submit">检查答案</button>
+              </form>
+              <p class="answer-feedback" id="blank-output-feedback" data-quiz-feedback aria-live="polite">先心算，再运行程序核对。</p>
+              <p class="exercise-hint">不需要写单位，也不要加引号。</p>
+            </article>
+            <p>回看刚才的过程：改的是<strong>数据</strong>（水的价格），计算过程一行没变，答案就自己更新了。下次换一组预算或支出，你只要再改变量里的数——这就是把重复计算写成程序的好处。</p>
+
+            <h3>离开前，把这三句话带走</h3>
+            <div class="recap-grid">
+              <div class="recap-card"><b>表达式</b><p>值 + 操作符会化成一个值。先乘除后加减，括号最优先。</p></div>
+              <div class="recap-card"><b>变量与 =</b><p>先算右边，再把结果存进左边。再次赋值会覆盖旧值。</p></div>
+              <div class="recap-card"><b>print()</b><p>把括号里的值显示出来。数字不加引号，文本要加引号。</p></div>
+            </div>
+
+            <section class="leave-note" id="leave" aria-labelledby="leave-title">
+              <div>
+                <p class="eyebrow">把结果留给笔记</p>
+                <h3 id="leave-title">下一课，从你的真实输出出发</h3>
+                <p>在电脑上跑通了吗？记下：① 屏幕实际显示了什么；② 有没有哪一行还不确定。若看到报错，把最后一行完整记下来。</p>
+              </div>
+              <div class="leave-stamp" aria-hidden="true">记录<br>即可</div>
+            </section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0002-input-len-conversion.html">下一课：让程序开口问你 →</a></h3><p>用 <code>input()</code>、<code>len()</code> 和 <code>str() / int() / float()</code> 拼出一个会问名字和年龄的小程序。可以现在继续；如果这一课还有卡住的地方，带着具体问题进入下一课。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>哪一行没看懂？为什么变量要取名字？报错最后一行是什么意思？直接把问题、代码或报错记到学习笔记里。把卡住的地方写清楚，是自学时最有用的一步。</div>
+
+            <div class="source-list" role="group" aria-label="本课来源与延伸">
+              <p><strong>本课依据</strong>　<span class="source-ref">教材 §1.1–1.4（PDF 第 29–34 页）</span> · <span class="source-ref">教材 §1.6.2（PDF 第 36 页）</span></p>
+              <p><strong>拿来核对</strong>　<a href="https://automatetheboringstuff.com/1e/chapter1" target="_blank" rel="noopener">Automate the Boring Stuff · 1st ed. Chapter 1</a> · <a href="https://docs.python.org/zh-cn/3/tutorial/introduction.html" target="_blank" rel="noopener">Python 官方教程：3. Python 速览</a> · <a href="https://docs.python.org/zh-cn/3/library/functions.html" target="_blank" rel="noopener">Python 标准库：内置函数</a></p>
+              <p><strong>下一份参考</strong>　<a href="../reference/python-basics-cheatsheet.html">第 1 章语法速查</a> · <a href="../reference/book-map.html">全书学习地图</a></p>
+            </div>
+
+            <section class="print-only" aria-label="打印用参考答案">
+              <h2>参考答案与解释</h2>
+              <ol>
+                <li><strong>14</strong>：先算 <code>3 * 4 = 12</code>，再算 <code>2 + 12</code>。</li>
+                <li><strong>15</strong>：<code>score</code> 从 10 变成 15，最后打印 15。</li>
+                <li><strong>浮点型（float）</strong>：<code>12.5</code> 带小数点。</li>
+                <li><strong><code>budget - breakfast - water</code></strong>（也可以写成 <code>budget - (breakfast + water)</code>）：先算右边，再把结果存进 <code>change</code>。</li>
+                <li><strong>33.5</strong>：<code>50 - 12.5 - 4 = 33.5</code>。</li>
+              </ol>
+            </section>
+          </section>
+
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div>
+        <div><p><a href="../reference/book-map.html">全书地图</a> · <a href="../reference/python-basics-cheatsheet.html">第 1 章速查</a></p><p><a href="#main">回到正文 ↑</a></p></div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

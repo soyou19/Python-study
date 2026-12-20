@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 32 课 · 电子邮件自动化：SMTP 与 IMAP | Python 自动化课堂</title>
+  <meta name="description" content="零基础 Python 第 32 课：用 smtplib 走通 SMTP 发信，用 imapclient 与 pyzmail 搜索、读取、删除邮件，并运行一个会费提醒的离线演练项目。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0032-email-smtp-imap">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0031-threads-processes.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 32 · 教材第 16 章 · §16.1–16.5</p>
+            <h1 id="lesson-title">让 Python<br><span class="accent">替你收发邮件</span></h1>
+            <p class="hero-deck">SMTP 负责把邮件送出去，IMAP 负责把邮箱里的信取回来。把这两条流水线学会，就能批量发提醒、自动搜索邮件。</p>
+            <div class="hero-meta"><span><b>25–30</b> 分钟</span><span><b>4</b> 个关键词</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">32</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">写一个会费提醒脚本：找出未交费的会员，为每人生成一封专属邮件。</p><p>你会走通 SMTP 发信流程、用 IMAP 搜索/读取/删除邮件，再用列表模拟表格，把“筛选 → 拼邮件 → 发送 → 检查结果”串成离线可运行的完整流程。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会发信<br>会收信</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：线程怎样启动</a>
+<a href="#smtp">01　SMTP：发信流水线</a>
+<a href="#imap">02　IMAP：搜索、读取、删除</a>
+<a href="#dues">03　项目：会费提醒（离线）</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 322 页<br><a href="https://automatetheboringstuff.com/1e/chapter16" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">上一课的线程，还认得吗？</h2><p class="sec-dek">上节课我们让函数在另一条线程里运行。先用一道题，把 threading 的启动方式找回来。</p></div></header>
+<p class="lead">上一课学了线程和进程。今天从“让程序同时干活”再往前一步：让程序替我们收发邮件。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="Thread(target=...) 要接收函数名，不能加括号调用它；创建后还要调用 start() 才真正开始。" data-success="答对了：target=take_nap 传入函数本身，.start() 才会在新线程中执行它。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>上一课用 <code>threading</code> 让函数在另一条线程里运行。下面哪个写法会创建线程，并让它开始执行 <code>take_nap</code>？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>threading.Thread(target=take_nap())</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>threading.Thread(target=take_nap).start()</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>threading.Thread(target=take_nap).run()</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>threading.Thread(target=take_nap).join()</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>threading.Thread(target=take_nap)</code> 只是创建 Thread 对象；调用 <code>.start()</code> 才会开新线程执行 <code>take_nap</code>。写成 <code>target=take_nap()</code> 会立刻在当前位置调用函数；<code>.run()</code> 只在当前线程执行；<code>.join()</code> 是等线程结束，在 <code>start()</code> 之前调用会报错。</p></div></article>
+<p class="code-note">如果这题没把握，回看<a href="0031-threads-processes.html">上一课：线程与进程</a>。热身不计入新知识，做错也别停。</p>
+</section>
+<section class="chapter" id="smtp" aria-labelledby="h-smtp"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">发出去 · SMTP · 约 8 分钟</p><h2 id="h-smtp">SMTP：把一封邮件送出去</h2><p class="sec-dek">连接、问候、加密、登录、发信、退出。记住这条流水线，smtplib 就只是照着写。</p></div></header>
+<p class="lead">SMTP（简单邮件传输协议）负责<strong>发送</strong>电子邮件。Python 标准库 <code>smtplib</code> 把连接邮件服务器的步骤变成几个方法调用。</p>
+<p>收信是另一套协议，下一节再讲。你可以把 SMTP 想成一个邮局柜台：找到柜台、报到、进加密通道、亮明身份、交信，最后离开。</p>
+<div class="table-wrap"><table><caption>表 1 · 用 smtplib 发一封邮件：按顺序完成这 6 个调用。</caption><thead><tr><th>顺序</th><th>调用</th><th>它做什么 / 返回什么</th></tr></thead><tbody><tr><td>1 连接</td><td><code>smtp_obj = smtplib.SMTP('smtp.gmail.com', 587)</code></td><td>连到服务商的 SMTP 服务器。587 端口通常配合 TLS。若服务商要求 465/SSL，改用 <code>smtplib.SMTP_SSL(主机, 465)</code>。</td></tr>
+<tr><td>2 问候</td><td><code>smtp_obj.ehlo()</code></td><td>向服务器问好；返回的第一项是 <code>250</code> 表示成功。</td></tr>
+<tr><td>3 加密</td><td><code>smtp_obj.starttls()</code></td><td>把连接升级为 TLS；返回 <code>220</code>。用 SMTP_SSL 时连接已加密，跳过这一步。</td></tr>
+<tr><td>4 登录</td><td><code>smtp_obj.login(邮箱, 授权码)</code></td><td>成功返回 <code>235</code>；密码不对会抛 <code>SMTPAuthenticationError</code>。</td></tr>
+<tr><td>5 发信</td><td><code>smtp_obj.sendmail(发件人, 收件人, 邮件文本)</code></td><td>返回一个字典：空字典 <code>{}</code> 表示没有失败收件人；有失败者时，键是收件人，值是错误信息。</td></tr>
+<tr><td>6 退出</td><td><code>smtp_obj.quit()</code></td><td>结束会话，断开连接。</td></tr></tbody></table></div>
+<article class="exercise answer-check" data-exercise="check-2" data-answers="starttls()||starttls" data-hint="它在 ehlo() 之后、login() 之前调用，负责把连接升级为 TLS 加密，成功时返回 220。" data-success="答对了：smtp_obj.starttls() 把连接升级为 TLS，返回 220 表示可以开始加密通信。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>下面是用 587 端口发信的前半段代码。要让连接进入 TLS 加密状态，空白处应填什么？</h3><pre class="question-code">smtp_obj = smtplib.SMTP('smtp.gmail.com', 587)
+smtp_obj.ehlo()
+smtp_obj.________()
+smtp_obj.login(sender, password)</pre><form class="answer-form" novalidate><input id="input-check-2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：starttls()" aria-label="填写把 SMTP 连接升级为 TLS 的方法名和括号" aria-describedby="feedback-check-2"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-2" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">方法名全小写，后面带一对括号。填完后整行应是 <code>smtp_obj.starttls()</code>。</p></article>
+<p>把上面的流水线写成代码，长这样（<strong>要换成你的邮箱服务商信息；本课没有发送任何真实邮件</strong>）。<span class="source-ref">教材 §16.1–16.2 · PDF 第 322–326 页</span></p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>SMTP 发信骨架 · 主机、账号和收件人都是示例，运行前要替换</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">import os
+import smtplib
+
+sender = os.environ[&quot;EMAIL_USER&quot;]              # 你的邮箱地址
+password = os.environ[&quot;EMAIL_APP_PASSWORD&quot;]    # 授权码，不是登录密码
+
+smtp_obj = smtplib.SMTP(&quot;smtp.gmail.com&quot;, 587)  # 换成你的服务商主机
+smtp_obj.ehlo()
+smtp_obj.starttls()
+smtp_obj.login(sender, password)
+
+# 教材写法：Subject 在第一行，空一行后是正文（这里用英文避免编码问题）
+mail_text = &quot;Subject: Dues reminder\n\nPlease pay this month's dues.&quot;
+result = smtp_obj.sendmail(sender, &quot;member@example.com&quot;, mail_text)
+print(&quot;失败的收件人：&quot;, result)
+smtp_obj.quit()</code></pre></figure>
+<div class="callout"><span class="callout-title">凭证不进代码</span><p>把邮箱地址和授权码放进<strong>环境变量</strong>，代码里只写变量名：<code>EMAIL_USER</code>、<code>EMAIL_APP_PASSWORD</code>。启动程序前，在同一个终端里先设置它们（Windows PowerShell 示例：<code>$env:EMAIL_USER = "you@example.com"</code>）。</p><p>也可以不用环境变量：<code>from getpass import getpass</code> 后用 <code>getpass.getpass("授权码：")</code> 手动输入，输入时不显示。不要把授权码写进 <code>.py</code>，也不要发给别人或上传到代码仓库。</p><p>很多邮箱现在要求先在网页设置里开启 SMTP 服务并生成<strong>应用专用密码 / 授权码</strong>，再拿它来登录；按你的邮箱服务商帮助页操作。教材里 Gmail 的主机和端口是例子，实际以服务商当前说明为准。</p></div>
+<p>教材的 <code>sendmail()</code> 例子用英文字符串。含中文的普通字符串直接交给它会被按 ASCII 编码，可能报 <code>UnicodeEncodeError</code>。真实写中文邮件时，用标准库的 <code>email.message.EmailMessage</code> 来组装：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>中文邮件：用 EmailMessage 组装，再调用 send_message（接在上面的代码后面）</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">from email.message import EmailMessage
+
+mail = EmailMessage()
+mail[&quot;Subject&quot;] = &quot;会费提醒&quot;
+mail[&quot;From&quot;] = sender
+mail[&quot;To&quot;] = &quot;member@example.com&quot;
+mail.set_content(&quot;请在本周内补交本月会费。谢谢。&quot;)
+
+result = smtp_obj.send_message(mail)   # 同样返回失败收件人字典
+print(&quot;失败的收件人：&quot;, result)</code></pre></figure>
+<p><code>send_message()</code> 会从邮件头里读取发件人和收件人，也会处理中文编码；返回值同样是一个字典，<code>{}</code> 表示没有失败收件人。</p>
+</section>
+<section class="chapter" id="imap" aria-labelledby="h-imap"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">收进来 · IMAP · 约 9 分钟</p><h2 id="h-imap">IMAP：在邮箱里搜索、读取和删除</h2><p class="sec-dek">连接 → 选文件夹 → 搜索 UID → 取回 → 解析。IMAP 比发信多几步，但每一步都有清楚的分工。</p></div></header>
+<p class="lead">发信找 SMTP，收信与整理邮件找 IMAP。教材用第三方的 <code>imapclient</code> 连接和搜索邮箱，再用 <code>pyzmail</code> 把原始邮件解析成主题、地址和正文。</p>
+<div class="callout callout--plain"><span class="callout-title">先装两个第三方库</span><p>在联网的终端运行：<code>pip install imapclient pyzmail36</code>。导入时仍是 <code>import imapclient</code> 和 <code>import pyzmail</code>。教材写于 2016 年，原版 <code>pyzmail</code> 较旧；在新版 Python 上如果装不上或导入报错，可以换用社区维护的 <code>pyzmail36</code>。</p><p>本课环境还没有安装它们，所以下面的 IMAP 代码只做了语法检查，没有连接真实邮箱，也不提供运行输出。</p></div>
+<p>IMAP（因特网消息访问协议）负责取回发给你的邮件。流程像在邮箱里找信：1 连接并登录 → 2 选择文件夹 → 3 搜索得到 UID → 4 按 UID 取回原始邮件 → 5 解析出可读内容 → 6 退出。</p>
+<p><code>select_folder("INBOX", readonly=True)</code> 是一层只读保险：不会改动邮件，用 <code>fetch()</code> 读取时也不会把邮件标成已读。要删除时，必须重新选文件夹并把 <code>readonly</code> 设为 <code>False</code>。登录所用的密码同样是应用专用密码或授权码。</p>
+<h3>search() 的搜索键</h3>
+<div class="table-wrap"><table><caption>表 2 · 教材 16-3 的常用搜索键（日期格式：日-英文月-年）。</caption><thead><tr><th>搜索键</th><th>找什么</th></tr></thead><tbody><tr><td><code>ALL</code></td><td>当前文件夹里的全部邮件</td></tr>
+<tr><td><code>UNSEEN</code></td><td>未读邮件；<code>SEEN</code> 是已读</td></tr>
+<tr><td><code>SINCE 01-Jan-2026</code></td><td>该日期当天及之后收到的邮件</td></tr>
+<tr><td><code>BEFORE 01-Feb-2026</code></td><td>该日期之前收到的邮件（不含当天）</td></tr>
+<tr><td><code>SUBJECT "invoice"</code></td><td>主题包含指定文字的邮件</td></tr>
+<tr><td><code>FROM alice@example.com</code></td><td>来自指定发件人的邮件</td></tr></tbody></table></div>
+<p>传给 <code>search()</code> 的是一个<strong>字符串列表</strong>：列表里的多个条件要<strong>同时满足</strong>，例如 <code>["UNSEEN", "SINCE 01-Jan-2026"]</code> 是“2026 年 1 月 1 日以来且未读”。想表达“或者”，要用 <code>OR</code> 搜索键写在同一个字符串里。<code>search()</code> 默认按 US-ASCII 处理搜索文字；搜索中文关键词要传 <code>charset='UTF-8'</code>（服务器还要支持）。入门先用 <code>UNSEEN</code>、日期等搜索键更稳。</p>
+<article class="exercise quiz" data-exercise="check-3" data-hint="search() 只负责找出“哪些邮件”，它返回每封邮件的唯一整数 ID；真正的内容还要用 fetch() 取。" data-success="答对了。search() 返回匹配邮件的 UID 列表，随后把 UID 交给 fetch() 才会拿到原始邮件。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>执行 <code>uids = imap_obj.search(['UNSEEN'])</code> 后，<code>uids</code> 里装的是什么？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>一封邮件的完整正文</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>一个表示有无未读邮件的布尔值</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>匹配邮件的 UID 列表</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>未读邮件的数量（整数）</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>search()</code> 不返回邮件正文，而是返回匹配邮件的 UID（唯一整数 ID）列表。再用 <code>raw = imap_obj.fetch(uids, ['BODY[]'])</code> 才能取回内容。UID 是账号里的真实编号，因邮箱而异，不要照抄书上的数字。</p></div></article>
+<p>拿到 UID 后，<code>fetch(uids, ["BODY[]"])</code> 返回一个嵌套字典：以 UID 为键，<code>raw_messages[uid]["BODY[]"]</code> 就是原始邮件。把这份原始邮件交给 <code>pyzmail.PyzMessage.factory()</code>，就能读出 <code>get_subject()</code> 的主题、<code>get_addresses("from")</code> 的（姓名, 地址）列表，以及正文。邮件可能是纯文本、HTML 或两者都有：<code>text_part</code> 可能是 <code>None</code>，所以先用 <code>if</code> 检查更稳妥。<span class="source-ref">教材 §16.3–16.4 · PDF 第 326–335 页</span></p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>imapclient + pyzmail · 搜索未读邮件并读第一封（需先安装与配置，本课未实测）</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">import os
+import imapclient
+import pyzmail
+
+user = os.environ[&quot;EMAIL_USER&quot;]
+password = os.environ[&quot;EMAIL_APP_PASSWORD&quot;]
+
+imap_obj = imapclient.IMAPClient(&quot;imap.gmail.com&quot;, ssl=True)
+imap_obj.login(user, password)
+imap_obj.select_folder(&quot;INBOX&quot;, readonly=True)
+
+uids = imap_obj.search([&quot;UNSEEN&quot;, &quot;SINCE 01-Jan-2026&quot;])
+print(&quot;找到&quot;, len(uids), &quot;封未读邮件&quot;)
+
+raw_messages = imap_obj.fetch(uids, [&quot;BODY[]&quot;])
+if uids:
+    message = pyzmail.PyzMessage.factory(raw_messages[uids[0]][&quot;BODY[]&quot;])
+    print(&quot;主题：&quot;, message.get_subject())
+    print(&quot;发件人：&quot;, message.get_addresses(&quot;from&quot;))
+    if message.text_part is not None:
+        text = message.text_part.get_payload().decode(message.text_part.charset)
+        print(text)
+    else:
+        print(&quot;这封邮件没有纯文本正文，可能只有 HTML。&quot;)
+
+imap_obj.logout()</code></pre></figure>
+<h3>删除邮件：先标记，再清除</h3>
+<p>阅读时用 <code>readonly=True</code> 保护邮箱；真要删除，必须用 <code>readonly=False</code> 重新选择文件夹。然后调用 <code>delete_messages(uids)</code> 给这些邮件加上 <code>\Deleted</code> 标记，再用 <code>expunge()</code> 永久清除。Gmail 等部分服务商会自动清理带标记的邮件，不等客户端调用 <code>expunge()</code>。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>删除邮件 · 必须先把 readonly 设为 False，确认后再 expunge</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">imap_obj.select_folder(&quot;INBOX&quot;, readonly=False)   # 允许修改这个文件夹
+uids = imap_obj.search(['SUBJECT &quot;dues reminder&quot;'])
+imap_obj.delete_messages(uids)   # 只是加上 \Deleted 标记
+imap_obj.expunge()               # 永久清除带标记的邮件
+imap_obj.logout()</code></pre></figure>
+<div class="callout callout--plain"><span class="callout-title">删除不可逆，先保护好真实邮箱</span><p>先用 <code>readonly=True</code> 或测试文件夹练习。真实邮箱里的邮件一旦 <code>expunge()</code> 就难以恢复；不要拿收件箱做实验。</p></div>
+<article class="exercise quiz" data-exercise="check-4" data-hint="教材用两步：delete_messages() 只贴 \Deleted 标记；expunge() 才清掉当前文件夹里带这个标记的邮件。只读模式 readonly=True 不允许改动。" data-success="答对了。delete_messages(uids) 先打上 \Deleted 标记，expunge() 才永久删除；删除前要用 readonly=False 重新选择文件夹。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>用 IMAPClient 删除邮件时，下面哪一句是对的？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>delete_messages(uids) 会立刻永久删除，不用再调用别的</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>expunge() 只是给邮件加 \Deleted 标记，并不会删除</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>只读模式下也能用 delete_messages() 删除邮件</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>delete_messages() 先加标记，再用 expunge() 永久删除</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>select_folder('INBOX', readonly=False)</code> 之后，<code>delete_messages(uids)</code> 给邮件加上 <code>\Deleted</code> 标记，<code>expunge()</code> 永久清除。Gmail 等部分服务商会自动清理已标记的邮件。真实邮箱里删除不可恢复，请先用测试文件夹或只读模式练习。</p></div></article>
+<div class="callout callout--teal"><span class="callout-title">邮箱太大，搜索报错？</span><p>教材提到，搜索很大的文件夹时可能遇到 <code>imaplib.error: got more than 10000 bytes</code>。教材给的解决办法是在程序开头 <code>import imaplib</code> 后加一句 <code>imaplib._MAXLINE = 10000000</code>，再重试。较新的 Python 默认上限已经更大；只有真的遇到这类单行上限错误时再调整它。</p></div>
+</section>
+<section class="chapter" id="dues" aria-labelledby="h-dues"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">小项目 · 约 8 分钟</p><h2 id="h-dues">项目：给未交会费的会员发提醒</h2><p class="sec-dek">读一张会费表，找出最新月份还没交费的人，为每人生成一封带姓名的提醒。先离线演练，不连邮箱。</p></div></header>
+<p class="lead">教材的 sendDuesReminders.py 分三步：从表格找未交费会员 → 创建未交费名单 → 给每个人发一封定制提醒。本课把“Excel + 真邮箱”换成“二维列表 + 模拟发件箱”，逻辑一模一样，还不会误发邮件。</p>
+<div class="table-wrap"><table><caption>表 3 · 用这张表代表会费记录：最后一列 3 月是最新月份，paid 表示已交，空白表示没交。</caption><thead><tr><th>姓名</th><th>邮箱</th><th>1月</th><th>2月</th><th>3月</th></tr></thead><tbody><tr><td>小明</td><td>xiaoming@example.com</td><td>paid</td><td>paid</td><td>paid</td></tr>
+<tr><td>小红</td><td>xiaohong@example.com</td><td>paid</td><td>paid</td><td></td></tr>
+<tr><td>小刚</td><td>xiaogang@example.com</td><td>paid</td><td></td><td>paid</td></tr>
+<tr><td>小美</td><td>xiaomei@example.com</td><td></td><td>paid</td><td></td></tr></tbody></table></div>
+<p>第 1 步，找<strong>最新月份</strong>：最后一列的列号是 <code>len(rows[0]) - 1</code>，表头里对应 <code>"3月"</code>。第 2 步，逐行检查最新月份那一格：只要不是 <code>"paid"</code>，就把姓名和邮箱放进字典 <code>unpaid_members</code>。第 3 步，遍历字典：为每人生成一封 <code>EmailMessage</code>，主题和正文都带上月份或姓名，再放进 <code>outbox</code>。</p>
+<p>教材用 <code>openpyxl</code> 读 Excel：<code>openpyxl.load_workbook("duesRecords.xlsx")</code> 打开工作簿，<code>sheet.max_column</code> 找最后一列，<code>sheet.max_row</code> 找最后一行，<code>sheet.cell(row=r, column=c).value</code> 读单元格。注意：第 1 版书里的 <code>get_highest_column()</code>、<code>get_highest_row()</code> 在现在的 openpyxl 里已经不能用，<code>get_sheet_by_name()</code> 也已弃用；改用 <code>wb["Sheet1"]</code>、<code>sheet.max_column</code>、<code>sheet.max_row</code>。<span class="source-ref">教材 §16.5 · PDF 第 335–338 页</span></p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>0032-email-smtp-imap.py · 完整可运行（离线演练）</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">&quot;&quot;&quot;第 32 课 · 会费提醒（离线演练版）
+
+用列表模拟会费表：不需要邮箱账号，不会连接 SMTP，也不会真的发送邮件。
+&quot;&quot;&quot;
+
+from email.message import EmailMessage
+
+# 第一行是表头，最后一列是最新月份；paid 表示“已交”，空白表示“未交”。
+rows = [
+    [&quot;姓名&quot;, &quot;邮箱&quot;, &quot;1月&quot;, &quot;2月&quot;, &quot;3月&quot;],
+    [&quot;小明&quot;, &quot;xiaoming@example.com&quot;, &quot;paid&quot;, &quot;paid&quot;, &quot;paid&quot;],
+    [&quot;小红&quot;, &quot;xiaohong@example.com&quot;, &quot;paid&quot;, &quot;paid&quot;, &quot;&quot;],
+    [&quot;小刚&quot;, &quot;xiaogang@example.com&quot;, &quot;paid&quot;, &quot;&quot;, &quot;paid&quot;],
+    [&quot;小美&quot;, &quot;xiaomei@example.com&quot;, &quot;&quot;, &quot;paid&quot;, &quot;&quot;],
+]
+
+# 第 1 步：找出最新月份和没有交费的人。
+last_col = len(rows[0]) - 1
+latest_month = rows[0][last_col]
+unpaid_members = {}
+for row in rows[1:]:
+    if row[last_col] != &quot;paid&quot;:
+        unpaid_members[row[0]] = row[1]
+
+print(&quot;最新月份：&quot;, latest_month)
+print(&quot;未交费：&quot;, list(unpaid_members))
+
+# 第 2 步：为每位未交费的人生成一封专属邮件。
+outbox = []
+sender = &quot;club@example.com&quot;
+for name, email in unpaid_members.items():
+    mail = EmailMessage()
+    mail[&quot;Subject&quot;] = latest_month + &quot;会费提醒&quot;
+    mail[&quot;From&quot;] = sender
+    mail[&quot;To&quot;] = email
+    mail.set_content(
+        name + &quot;，你好：\n记录显示你还没有缴纳 &quot; + latest_month + &quot; 的会费，请尽快补交。谢谢。&quot;
+    )
+    outbox.append(mail)
+    print(&quot;准备提醒：&quot;, name, &quot;&lt;&quot; + email + &quot;&gt;&quot;)
+
+print(&quot;模拟发件箱：&quot;, len(outbox), &quot;封（没有连接 SMTP，也没有真的发送）&quot;)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">最新月份： 3月
+未交费： ['小红', '小美']
+准备提醒： 小红 &lt;xiaohong@example.com&gt;
+准备提醒： 小美 &lt;xiaomei@example.com&gt;
+模拟发件箱： 2 封（没有连接 SMTP，也没有真的发送）</pre>
+<p>运行看到的最新月份是 3 月，未交费的是小红和小美，模拟发件箱里 2 封邮件。这里 <code>outbox</code> 只是一个列表：我们没有连接 SMTP，也没有真的发送。<code>EmailMessage</code> 的 <code>Subject</code>、<code>From</code>、<code>To</code> 是邮件头，<code>set_content()</code> 写下正文。</p>
+<ol class="steps"><li><p>打开<a href="../practice/0032-email-smtp-imap.py">本课练习文件 0032-email-smtp-imap.py</a>，先从头读一遍注释。</p></li><li><p>在终端进入 <code>practice</code> 文件夹，运行 <code>python 0032-email-smtp-imap.py</code>。</p></li><li><p>核对输出：最新月份是 3月；未交费名单有小红、小美；模拟发件箱 2 封。</p></li><li><p>改一改：把表格里小美的 3 月那一格改成 <code>paid</code>，先预测会剩几位未交费，再运行验证。</p></li></ol>
+<p>想把离线演练换成真实发送，就接上上一节的 SMTP 流水线：登录后写 <code>result = smtp_obj.send_message(mail)</code>，再把返回的字典当作 <code>sendmail()</code> 的结果检查即可。</p>
+<article class="exercise quiz" data-exercise="check-5" data-hint="空字典 {} 表示没有失败的收件人；if status != {} 为 False，所以不会进分支。" data-success="答对了。空字典表示所有收件人都被接受，程序不会打印失败提示。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>在会费提醒脚本里，下面三行负责发送一封邮件。如果这一封发送成功，<code>sendmail()</code> 返回什么？程序会打印“发送失败”吗？</h3><pre class="prompt-code">status = smtp_obj.sendmail(sender, email, body)
+if status != {}:
+    print(&quot;发送失败：&quot;, status)</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>返回 {}，不会打印“发送失败”</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>返回 None，会打印“发送失败”</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>返回 True，不会打印“发送失败”</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>返回 {}，会打印“发送失败”</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>sendmail()</code> 返回一个字典：出问题的收件人是键，失败信息是值。空字典 <code>{}</code> 表示没有失败。所以 <code>if status != {}:</code> 只在有失败收件人时打印提示。</p></div></article>
+<div class="callout callout--plain"><span class="callout-title">为什么不用 sys.argv[1] 传密码？</span><p>教材第 1 版在项目里用 <code>sys.argv[1]</code> 从命令行读密码。这样密码会留在命令历史里，不是最好的做法。本课改用<strong>环境变量</strong>（或 <code>getpass()</code> 手动输入），别把凭证写死在程序里。</p></div>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，节奏由你定</h2><p class="sec-dek">发信走 SMTP，收信走 IMAP。search() 只返回 UID；取回、解析、删除，每一步都要盯住 readonly。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>SMTP 发信流水线</b><p><code>smtplib.SMTP</code> → <code>ehlo</code> → <code>starttls</code> → <code>login</code> → <code>sendmail</code> → <code>quit</code>。<code>sendmail()</code> 返回 <code>{}</code> 表示没有失败收件人；465/SSL 用 <code>SMTP_SSL</code> 并跳过 <code>starttls</code>。</p></div><div class="recap-card"><b>IMAP 搜索、读取与删除</b><p><code>search()</code> 返回 UID 列表，<code>fetch(uids, ["BODY[]"])</code> 取原文，<code>pyzmail</code> 解析主题、地址、正文。阅读用 <code>readonly=True</code>；删除先设 <code>readonly=False</code>，<code>delete_messages()</code> 后再 <code>expunge()</code>。</p></div><div class="recap-card"><b>会费提醒与凭证</b><p>按最新月份筛选未交者，逐人生成带姓名和月份的消息。凭证来自环境变量或 <code>getpass()</code>，绝不写进源代码；先离线演练，再真实发送。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课把通知从邮箱搬到手机：用 Twilio 发短信，再把它包成 textmyself() 这样随时可调用的小模块。没有账号也能用离线发件箱练会随机家务与带伞提醒。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>本课不设打卡，按自己的节奏学就好。若卡住、看到报错，或想分享运行结果，随时把代码或错误最后一行记到学习笔记里。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0033-sms-twilio.html">下一课：短信与通知：Twilio 入门 →</a></h3><p>邮件适合较长的通知；下一课把通知送进手机：用 Twilio 发短信、把发送包成 textmyself() 小模块，再做随机家务和带伞提醒。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>为什么 search() 只返回 UID，不直接给正文？为什么删除前要把 readonly 改成 False？你的邮箱服务商要授权码还是应用密码？把代码或报错最后一行记到学习笔记里，再对照检查。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材 §16.1–16.5 · PDF 第 322–338 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter16" target="_blank" rel="noopener">Chapter 16 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>B：<code>threading.Thread(target=take_nap).start()</code>。</li>
+<li><code>starttls()</code>（写 <code>starttls</code> 也对）。</li>
+<li>匹配邮件的 UID 列表。</li>
+<li>D：delete_messages(uids) 先标记，expunge() 再永久删除。</li>
+<li>A：返回 {}，不会打印“发送失败”。</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 18 课 · 文件路径与文本读写 | Python 自动化课堂</title>
+  <meta name="description" content="变量只在运行时活着。把数据写进硬盘上的文本文件，下次运行还能原样读回来。第一步，是先找到文件住在哪里。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0018-file-paths-io">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0017-regex-projects.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 18 · 教材第 8 章 · §8.1–8.2</p>
+            <h1 id="lesson-title">程序关掉，<br><span class="accent">数据还在</span></h1>
+            <p class="hero-deck">变量只在运行时活着。把数据写进硬盘上的文本文件，下次运行还能原样读回来。第一步，是先找到文件住在哪里。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>1</b> 个可运行的小工具</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">18</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">写一个便签读写器：把三行待办写进文件，追加一行，再原样读回来。</p><p>你会用 os.path 拼出路径、用 open 打开文本文件，并用 read()、readlines()、write() 与 close() 完成一次存取。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会找路径<br>会读写</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：正则替换去两端</a>
+<a href="#paths">01　路径与当前目录</a>
+<a href="#ospath">02　os.path 与建文件夹</a>
+<a href="#readwrite">03　读写与关闭</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 158 页<br><a href="https://automatetheboringstuff.com/1e/chapter8" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">上一课的正则项目，还认得吗</h2><p class="sec-dek">上一课用正则做了电话邮箱提取、强口令和 strip 的替身。先用一题叫回 re.sub 和两端的锚点。</p></div></header>
+<p>看下面这段程序。它用正则把字符串两端连续的 x 删掉，想想中间的 x 会不会动。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="模式里的 ^ 只卡开头，$ 只卡结尾，中间的 | 表示二选一；re.sub 把两端匹配到的内容都换成空字符串。" data-success="答对了：输出 hello。^x+ 去掉开头连续的 x，x+$ 去掉结尾连续的 x，中间的 hello 不动。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>这段程序会打印出什么？</h3><pre class="prompt-code">import re
+
+print(re.sub(r'^x+|x+$', '', 'xxhelloxx'))</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>xxhello</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>helloxx</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>xxhelloxx</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>hello</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>^x+</code> 匹配开头的一串 x，<code>x+$</code> 匹配结尾的一串 x，<code>|</code> 让它们二选一；<code>re.sub()</code> 把两端的匹配都换成空字符串，留下 <code>hello</code>。这就是上一课 strip() 的正则版思路。</p></div></article>
+<p><span class="code-note">拿不准就回看 <a href="0017-regex-projects.html#strip">第 17 课：strip() 的正则表达式版本</a>。接下来从文本走向文件：先找对路径，再打开读写。</span></p>
+</section>
+<section class="chapter" id="paths" aria-labelledby="h-paths"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">路径与当前目录 · 约 6 分钟</p><h2 id="h-paths">先知道要去哪儿：路径和当前目录</h2><p class="sec-dek">电脑用“路径”指出文件的位置。分清绝对路径和相对路径，是打开文件前的第一步。</p></div></header>
+<p class="lead">程序里的变量，像写在临时便笺上：程序一结束，内容就没了。要把数据留在硬盘上，就要和<strong>文件</strong>打交道。</p>
+<p>文件有两项关键信息：<strong>文件名</strong>（例如 <code>todo.txt</code>）和<strong>路径</strong>（它在哪个文件夹里）。文件名最后一个句点后面是<strong>扩展名</strong>：<code>.txt</code> 是纯文本，<code>.py</code> 是 Python 脚本。装文件的文件夹也叫<strong>目录</strong>。<span class="source-ref">教材 §8.1 · PDF 第 158–159 页</span></p>
+<p>路径分两种：<strong>绝对路径</strong>从根文件夹写起；<strong>相对路径</strong>从程序此刻的<strong>当前工作目录</strong>写起。</p>
+<div class="table-wrap"><table><caption>表 1 · 绝对路径从根写起；相对路径从当前工作目录写起。（Windows 路径示例）</caption><thead><tr><th>写法</th><th>从哪里开始找</th><th>例子</th></tr></thead><tbody><tr><td><strong>绝对路径</strong></td><td>根文件夹（Windows 上是盘符，如 C:）</td><td><code>C:&#92;Users&#92;me&#92;notes&#92;todo.txt</code></td></tr>
+<tr><td><strong>相对路径</strong></td><td><strong>当前工作目录</strong>（cwd）</td><td><code>notes&#92;todo.txt</code></td></tr>
+<tr><td><code>.</code></td><td>当前目录，可以省略</td><td><code>.&#92;notes&#92;todo.txt</code> 就是 <code>notes&#92;todo.txt</code></td></tr>
+<tr><td><code>..</code></td><td>上一级目录</td><td><code>..&#92;todo.txt</code></td></tr></tbody></table></div>
+<p>每个运行中的程序都有一个<strong>当前工作目录</strong>（current working directory，简称 cwd）。<code>os.getcwd()</code> 返回它，<code>os.chdir(新路径)</code> 可以改变它——新目录不存在时会报错。先 <code>import os</code>，在本机试一下：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>看看当前工作目录</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">import os
+
+print(os.getcwd())</code></pre></figure>
+<div class="callout callout--plain"><span class="callout-title">你的结果会不一样</span><p>输出是你自己电脑上的一条路径，取决于你从哪里启动 Python；教材里的 <code>C:&#92;Python34</code> 只是作者机器的目录。运行本课练习文件时，我们会用另一种稳妥办法：用 <code>__file__</code> 定位脚本旁边的位置。</p></div>
+<p>还有个容易踩的坑：Windows 用反斜杠 <code>&#92;</code> 分隔文件夹，macOS 和 Linux 用正斜杠 <code>/</code>。但反斜杠在 Python 字符串里是<strong>转义符</strong>：<code>&#92;n</code> 表示换行，<code>&#92;t</code> 表示制表符。想原样写 Windows 路径，可以在引号前加 <code>r</code>：<code>r'C:&#92;Users&#92;me&#92;notes.txt'</code>。不过下面有更省心的办法。</p>
+<article class="exercise quiz" data-exercise="check-2" data-hint="相对路径不从头写起；想想 os.getcwd() 显示的是哪个目录。" data-success="答对了：相对路径从当前工作目录出发。换一个工作目录再运行，同一个 notes\todo.txt 可能会指向另一份文件。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>程序里写的是相对路径 <code>notes&#92;todo.txt</code>。Python 会从哪里开始找这个文件？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>C 盘根文件夹</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>Python 安装文件夹</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>当前工作目录</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>用户主文件夹</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><strong>绝对路径</strong>从根文件夹写起；<strong>相对路径</strong>从程序此刻的<strong>当前工作目录</strong>写起。<code>os.getcwd()</code> 能显示这个目录，<code>os.chdir()</code> 能改变它。所以相对路径不是相对于 Python 安装位置，也不是相对于脚本文件位置，而是相对于当前工作目录。</p></div></article>
+</section>
+<section class="chapter" id="ospath" aria-labelledby="h-ospath"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">os.path 工具箱 · 约 6 分钟</p><h2 id="h-ospath">让 Python 帮你拼路径、建文件夹</h2><p class="sec-dek">手写斜杠容易写错。用 os.path.join 拼接，用 os.makedirs 创建目录，用 os.path.exists 先确认。</p></div></header>
+<p class="lead">手写路径要操心斜杠、盘符和转义符。<code>os.path</code> 里的函数会替我们拼接和检查。别忘了先 <code>import os</code>。</p>
+<div class="table-wrap"><table><caption>表 2 · 路径工具箱。os.path.join 会自动选用当前系统的分隔符：Windows 是反斜杠，macOS / Linux 是正斜杠。</caption><thead><tr><th>想做什么</th><th>写法</th><th>在这台 Windows 上会得到</th></tr></thead><tbody><tr><td>拼路径</td><td><code>os.path.join('notes', 'day1.txt')</code></td><td><code>notes&#92;day1.txt</code></td></tr>
+<tr><td>取所在文件夹</td><td><code>os.path.dirname(r'C:&#92;notes&#92;day1.txt')</code></td><td><code>C:&#92;notes</code></td></tr>
+<tr><td>取文件名</td><td><code>os.path.basename(r'C:&#92;notes&#92;day1.txt')</code></td><td><code>day1.txt</code></td></tr>
+<tr><td>看它存在吗</td><td><code>os.path.exists('notes')</code></td><td><code>True</code> 或 <code>False</code></td></tr>
+<tr><td>创建文件夹</td><td><code>os.makedirs('notes', exist_ok=True)</code></td><td>建好 notes；已存在也不报错</td></tr>
+<tr><td>看文件夹里有什么</td><td><code>os.listdir('notes')</code></td><td>名字组成的列表，比如 <code>['day1.txt']</code></td></tr></tbody></table></div>
+<p><code>os.path.join()</code> 只会把几个名字<strong>拼成一个字符串</strong>，并不会真的创建文件。它还会处理多余的分隔符，不用你手动补 <code>&#92;</code> 或 <code>/</code>。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>第一次在一个还没有 notes 文件夹的目录里运行</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">import os
+
+folder = 'notes'
+path = os.path.join(folder, 'day1.txt')
+print(path)
+os.makedirs(folder, exist_ok=True)
+print(os.path.exists(folder))
+print(os.path.exists(path))
+print(os.path.basename(path))
+print(os.path.dirname(path))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">notes\day1.txt
+True
+False
+day1.txt
+notes</pre>
+<p><code>os.makedirs(folder, exist_ok=True)</code> 会创建文件夹；如果路径里有好几层，中间缺少的文件夹也会一起创建。去掉 <code>exist_ok=True</code> 时，文件夹已经存在会抛出 <code>FileExistsError</code>——加上它表示“已经有了也没关系”，程序可以放心重复运行。上面最后两行：<code>basename</code> 是最后一段（文件名），<code>dirname</code> 是它前面的文件夹。如果你之前已经有一个 <code>notes/day1.txt</code>，第三行 <code>exists</code> 会是 <code>True</code>；在干净目录里第一次运行才是 <code>False</code>。</p>
+<p>其他常客还有：<code>os.path.abspath(相对路径)</code> 返回对应的绝对路径；<code>os.path.isabs(路径)</code> 判断它是不是绝对路径，例如 <code>os.path.isabs('notes/day1.txt')</code> 返回 <code>False</code>，而 <code>os.path.isabs(os.path.abspath('notes/day1.txt'))</code> 返回 <code>True</code>；<code>os.path.relpath(路径, 起点)</code> 返回从起点到该路径的相对路径，例如 <code>os.path.relpath('notes/todo.txt', 'notes')</code> 返回 <code>'todo.txt'</code>，省略起点则以当前工作目录为准；<code>os.path.isfile(路径)</code> 和 <code>os.path.isdir(路径)</code> 分辨它是文件还是文件夹；<code>os.path.getsize(路径)</code> 给出字节数。用到时知道去查即可。</p>
+<article class="exercise answer-check" data-exercise="check-3" data-answers="os.path.join('notes', 'day1.txt')||os.path.join(&quot;notes&quot;, &quot;day1.txt&quot;)||os.path.join('notes', &quot;day1.txt&quot;)||os.path.join(&quot;notes&quot;, 'day1.txt')" data-hint="要用 os.path.join 把两个字符串作为参数传进去；不要自己加反斜杠。" data-success="正确。os.path.join('notes', 'day1.txt') 会按当前系统拼出路径，在 Windows 上显示 notes\day1.txt。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>把文件夹 <code>notes</code> 和文件名 <code>day1.txt</code> 拼成路径，存进变量 <code>path</code>。横线上该写什么？</h3><pre class="question-code">import os
+path = ____________________
+print(path)    # Windows 上应显示 notes\day1.txt</pre><form class="answer-form" novalidate><input id="input-check-3" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：os.path.join('文件夹', '文件')" aria-label="填写把 notes 和 day1.txt 拼成路径的 os.path.join 调用" aria-describedby="feedback-check-3"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-3" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">用 <code>os.path.join</code>，把两个名字分别用引号括起来，中间用逗号隔开。</p></article>
+</section>
+<section class="chapter" id="readwrite" aria-labelledby="h-readwrite"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">open · read · write · close · 约 10 分钟</p><h2 id="h-readwrite">三步读写：打开、动手、关闭</h2><p class="sec-dek">open() 拿到 File 对象，用它的方法读写，最后记得关闭。</p></div></header>
+<p class="lead">路径有了，下面让文件开口。记事本能读的<strong>纯文本文件</strong>（例如 .txt、.py、.csv）只含基本文字，正是 <code>open()</code> 处理的对象。</p>
+<ol class="steps"><li><p><strong>打开</strong>：<code>open(路径, 模式)</code> 返回一个 File 对象，先存进变量，通常叫 <code>f</code>。</p></li><li><p><strong>读写</strong>：调用 File 对象的方法，如 <code>f.read()</code>、<code>f.readlines()</code>、<code>f.write(文字)</code>。</p></li><li><p><strong>关闭</strong>：<code>f.close()</code>。把文件交还给系统，之后才能放心再次打开它。</p></li></ol>
+<p>读模式是默认的；要写入，得明确告诉 <code>open()</code> 用哪种文本模式：</p>
+<div class="table-wrap"><table><caption>表 3 · 三种文本模式。'r' 只能读；'w' 会清掉旧内容；'a' 保留旧内容。</caption><thead><tr><th>模式</th><th>作用</th><th>文件已存在时</th><th>文件不存在时</th></tr></thead><tbody><tr><td><code>'r'</code>（默认）</td><td>只读</td><td>从头读</td><td>报错 <code>FileNotFoundError</code></td></tr>
+<tr><td><code>'w'</code></td><td>写入</td><td>清空旧内容，从头写</td><td>新建空文件</td></tr>
+<tr><td><code>'a'</code></td><td>追加</td><td>在末尾接着写</td><td>新建空文件</td></tr></tbody></table></div>
+<div class="callout callout--teal"><span class="callout-title">为什么总写 encoding='utf-8'？</span><p>不写 encoding 时，open() 会用当前系统的默认编码（中文 Windows 上常是 cp936 / GBK）。同一个含中文的文件换一台电脑，就可能乱码甚至解码失败。在 open() 里写明 <code>encoding='utf-8'</code>，读写双方就有一个共同约定。</p></div>
+<p>先看一个完整的小例子：写两行，追加一句，再把整个文件读回来。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>hello.txt · 写入 → 追加 → read() 再 readlines()</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">with open('hello.txt', 'w', encoding='utf-8') as f:
+    f.write('Hello world!\n')
+
+with open('hello.txt', 'a', encoding='utf-8') as f:
+    f.write('Bacon is not a vegetable.')
+
+with open('hello.txt', encoding='utf-8') as f:
+    content = f.read()
+print(content)
+
+with open('hello.txt', encoding='utf-8') as f:
+    print(f.readlines())</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">Hello world!
+Bacon is not a vegetable.
+['Hello world!\n', 'Bacon is not a vegetable.']</pre>
+<p>代码里的 <code>with open(...) as f:</code> 是推荐的写法：进入缩进块时打开文件，离开缩进块时<strong>自动调用 close()</strong>，中途出错也会关。书上的手动三步——<code>f = open(...)</code> → 读写 → <code>f.close()</code>——同样可行；本课统一用 with，少写一行，也不容易忘关。注意：离开 with 块后文件已关闭，不能再拿 <code>f</code> 读写；把需要的数据先存进 <code>content</code>、<code>lines</code> 这样的普通变量。</p>
+<p><code>write()</code> 不会像 <code>print()</code> 那样自动加换行：想让每条待办占一行，就自己写 <code>&#92;n</code>。它的返回值是写入的字符数（<code>f.write('Hello world!&#92;n')</code> 返回 13，包含换行符），一般不用接住。</p>
+<p><code>read()</code> 把整个文件读成<strong>一个字符串</strong>；<code>readlines()</code> 把每一行读成字符串、放进<strong>列表</strong>。上例中第二行末尾没有换行符，所以列表的第二个元素没有 <code>&#92;n</code>；第一行有，所以它的字符串末尾带着 <code>&#92;n</code>。</p>
+<article class="exercise quiz" data-exercise="check-4" data-hint="readlines() 返回的是列表，每一项是一行；每一行末尾的换行符也会留在字符串里。" data-success="答对了：readlines() 返回列表，每一项是一行，行尾的换行符也保留在字符串里。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>这段程序会打印出什么？</h3><pre class="prompt-code">with open('note.txt', 'w', encoding='utf-8') as f:
+    f.write('第一行\n第二行\n')
+with open('note.txt', encoding='utf-8') as f:
+    lines = f.readlines()
+print(lines)</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>['第一行', '第二行']</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>['第一行\n', '第二行\n']</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>'第一行\n第二行\n'</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>['第一行\n第二行\n']</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>readlines()</code> 返回列表，每个元素是一行，<strong>包括行尾的 <code>&#92;n</code></strong>。整个文件的大字符串要用 <code>read()</code>；只想要不带换行的内容，可以在循环里用 <code>line.strip()</code> 去掉首尾空白。</p></div></article>
+<article class="exercise quiz" data-exercise="check-5" data-hint="write() 不像 print() 那样自动换行；'a' 是在末尾接着写，不是覆盖。" data-success="答对了：输出 AB。'w' 先写入 A；'a' 追加 B；write() 不自动加换行，所以两段紧挨着。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>这段程序会打印出什么？</h3><pre class="prompt-code">with open('log.txt', 'w', encoding='utf-8') as f:
+    f.write('A')
+with open('log.txt', 'a', encoding='utf-8') as f:
+    f.write('B')
+with open('log.txt', encoding='utf-8') as f:
+    print(f.read())</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>AB</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>A\nB</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>BA</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>B</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>'w'</code> 先清空文件并写入 <code>A</code>；<code>'a'</code> 在末尾追加 <code>B</code>。<code>write()</code> 不会自动补换行，所以文件内容是 <code>AB</code>，不是两行。想让 B 另起一行，要写成 <code>f.write('&#92;nB')</code>，或者先单独写一个 <code>&#92;n</code>。</p></div></article>
+<h3>轮到你了：做一个便签读写器</h3>
+<p>把刚才的工具拼起来，写一个完整程序：在脚本旁边建一个文件夹，把四行待办存进去，再用两种方式读回来。</p>
+<ol class="steps"><li><p>打开并保存练习文件：<a href="../practice/0018-file-paths-io.py">practice/0018-file-paths-io.py</a>（也可以复制下面的完整代码）。</p></li><li><p>在终端运行：<code>python practice/0018-file-paths-io.py</code>（Windows 上也可以把 <code>python</code> 换成 <code>py</code>）。</p></li><li><p>先核对：文件名应是 todo.txt，“文件夹存在吗？”应是 True；接着看到 read() 的四行内容，以及 readlines() 返回的带换行符的列表。</p></li><li><p>改一下：把追加模式 <code>'a'</code> 临时改成 <code>'w'</code> 再运行，看看最初三行还在不在；想明白后改回 <code>'a'</code>。</p></li></ol>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>0018-file-paths-io.py · 完整程序（也会在脚本旁生成 0018_notes/todo.txt）</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4"># 第 18 课：文件路径与文本读写
+# 运行方式：python practice/0018-file-paths-io.py
+# 这个程序会在练习文件旁边建一个 0018_notes 文件夹，写入四行待办，再读回来。
+
+import os
+
+# __file__ 是这份脚本自己的路径。用它的文件夹作 base，
+# 无论从哪个目录启动，文件都会放在练习文件旁边。
+base = os.path.dirname(os.path.abspath(__file__))
+folder = os.path.join(base, '0018_notes')
+os.makedirs(folder, exist_ok=True)
+
+path = os.path.join(folder, 'todo.txt')
+print('文件名：', os.path.basename(path))
+print('文件夹存在吗？', os.path.exists(folder))
+
+# 写模式 'w'：新建（或覆盖）文件，写入三行。
+with open(path, 'w', encoding='utf-8') as f:
+    f.write('买牛奶\n')
+    f.write('复习文件读写\n')
+    f.write('散步 20 分钟\n')
+
+# 添加模式 'a'：在末尾追加一行。
+with open(path, 'a', encoding='utf-8') as f:
+    f.write('给妈妈打电话\n')
+
+# read()：把整个文件读成一个大字符串。
+with open(path, encoding='utf-8') as f:
+    content = f.read()
+
+print('--- read() 读到的内容 ---')
+print(content)
+
+# readlines()：把每一行作为一个元素，放进列表。
+with open(path, encoding='utf-8') as f:
+    lines = f.readlines()
+
+print('--- readlines() 读到的列表 ---')
+print(lines)
+print('一共有', len(lines), '行')
+print('第一行去掉换行符：', lines[0].strip())</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">文件名： todo.txt
+文件夹存在吗？ True
+--- read() 读到的内容 ---
+买牛奶
+复习文件读写
+散步 20 分钟
+给妈妈打电话
+
+--- readlines() 读到的列表 ---
+['买牛奶\n', '复习文件读写\n', '散步 20 分钟\n', '给妈妈打电话\n']
+一共有 4 行
+第一行去掉换行符： 买牛奶</pre>
+<div class="callout callout--teal"><span class="callout-title">程序里的 __file__ 是什么？</span><p><code>__file__</code> 是这份脚本自己的路径。程序先用 <code>os.path.abspath(__file__)</code> 得到绝对路径，再用 <code>os.path.dirname()</code> 取出它所在的文件夹，最后 <code>os.path.join()</code> 把文件夹和 <code>0018_notes</code> 拼起来。这样无论你在哪个终端目录启动，文件都写在练习文件旁边。你不需要背这行，只要知道它解决了“相对路径到底相对谁”的问题。</p></div>
+<p><span class="source-ref">教材 §8.2 · PDF 第 165–168 页</span>　读一读书中 bacon.txt 的例子，对照上面的 <code>with</code> 写法，看看每一段分别对应哪一步。</p>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事：找得到、读得出、写得进</h2><p class="sec-dek">路径决定“在哪里”，模式决定“怎么开”，read / write 决定“做什么”。下次打开文件前，先把这三问过一遍。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>找得到：路径</b><p>绝对路径从根写起，相对路径从当前工作目录（cwd）写起。<code>os.getcwd()</code> 看 cwd，<code>os.path.join()</code> 安全地拼路径。</p></div><div class="recap-card"><b>会打开：open 与模式</b><p><code>'r'</code> 只读（默认），<code>'w'</code> 清空重写，<code>'a'</code> 末尾追加。<code>with open(...) as f:</code> 结束自动关闭；读写文本记得 <code>encoding='utf-8'</code>。</p></div><div class="recap-card"><b>读与写：不同形状</b><p><code>read()</code> 返回一个大字符串；<code>readlines()</code> 返回行列表，行尾保留换行符；<code>write()</code> 不会自动加换行。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课不再只读一行存一行，而是用文件“记住”列表和字典，再做出随机测验卷和多重剪贴板。学有余力可以先想：怎样让每份试卷的题目顺序都不一样？</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>这一课的程序会真的在你的电脑上建一个小文件夹、写一个文本文件，这很正常。若路径、编码或运行结果和示例不同，把代码和报错最后一行记到学习笔记里，再对照检查。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0019-file-projects.html">下一课：文件项目：测验卷与多重剪贴板 →</a></h3><p>下一课把文件读写用起来：用 shelve 保存变量，用 random 生成随机测验卷，再读懂多重剪贴板、Mad Libs 和正则查找。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>为什么 Windows 的路径里要写双反斜杠或加 r？为什么读完文件要 close？忘记写 encoding 会怎样？把代码或问题记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材 §8.1–8.2 · PDF 第 158–168 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter8" target="_blank" rel="noopener">Chapter 8 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li><strong>hello</strong>：^x+ 去开头的 x，x+$ 去结尾的 x，re.sub 把两处都换空。</li>
+<li><strong>当前工作目录</strong>：相对路径从 cwd 出发，可用 os.getcwd() 查看。</li>
+<li><code>os.path.join('notes', 'day1.txt')</code>（双引号也可）：由 os.path.join 自动选用系统分隔符。</li>
+<li><code>['第一行&#92;n', '第二行&#92;n']</code>：readlines() 把每行（含换行符）放进列表。</li>
+<li><strong>AB</strong>：write() 不自动换行，'a' 在末尾追加。</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 21 课 · 压缩、改名与备份项目 | Python 自动化课堂</title>
+  <meta name="description" content="备份和发送文件时，ZIP 归档很省事；成百上千个文件名也能交给程序批量整理。这一课学 zipfile 的读、解、建，再把正则、shutil 和 os.walk 串成两个能验证的小项目。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0021-zip-and-file-projects">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0020-file-organization.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 21 · 教材第 9 章 · §9.3–9.8</p>
+            <h1 id="lesson-title">把文件打包，<br><span class="accent">让改名有章法</span></h1>
+            <p class="hero-deck">备份和发送文件时，ZIP 归档很省事；成百上千个文件名也能交给程序批量整理。这一课学 zipfile 的读、解、建，再把正则、shutil 和 os.walk 串成两个能验证的小项目。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>5</b> 个即时检查</span><span><b>2</b> 个小项目</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">21</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">用 zipfile 读取、解压和创建 ZIP，并看懂两个项目：批量互换日期，和给文件夹做带编号的 ZIP 备份。</p><p>你会先用 namelist() 看清单、用 extractall() 解到指定文件夹、用 write() 加入文件；再用 shutil.move() 与 os.walk() 完成改名和编号备份，并守住先彩排、先检查、别覆盖旧备份的安全边界。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会打包<br>会彩排</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：shutil 与 os.walk</a>
+<a href="#zip-basics">01　zipfile：读、解、建</a>
+<a href="#rename-dates">02　项目 1：日期改名</a>
+<a href="#backup-zip">03　项目 2：编号 ZIP 备份</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 183 页<br><a href="https://automatetheboringstuff.com/1e/chapter9" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">先回看：上一课的 shutil 与 os.walk()</h2><p class="sec-dek">开始打包和批量改名之前，先把上一课的两件工具叫回来。</p></div></header>
+<p class="lead">这一课的两个项目，都会把第 20 课的 <code>shutil.move()</code> 和 <code>os.walk()</code> 当成积木。先答一题，把积木擦亮。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="move 是“移动”不是复制；os.walk() 每轮交出三个值，而 filenames 里只有文件名。" data-success="答对了：os.walk() 每轮解包出 folder、subfolders、filenames 三个值。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>关于上一课学的 <code>shutil</code> 和 <code>os.walk()</code>，下面哪个说法正确？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>shutil.move() 只复制文件，原文件仍然保留</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>os.walk() 每轮会给出当前文件夹、子文件夹名列表和文件名列表</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>os.walk() 给出的 filenames 已经是每个文件的完整路径</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>shutil.copy() 复制完会把源文件从原处移走</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>shutil.move()</code> 会把文件挪走（也能用来改名），<code>shutil.copy()</code> 才保留源文件。每一轮 <code>os.walk()</code> 给出当前文件夹路径、子文件夹名字列表、文件名列表；文件名还要用 <code>os.path.join(folder, name)</code> 拼成完整路径。</p></div></article>
+<p>如果忘了，回看<a href="0020-file-organization.html">第 20 课</a>的 <code>os.walk()</code>“三件套”。</p>
+</section>
+<section class="chapter" id="zip-basics" aria-labelledby="h-zip-basics"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">ZIP 归档 · 约 9 分钟</p><h2 id="h-zip-basics">先把 ZIP 打开：看清单、解压、再打包</h2><p class="sec-dek">ZIP 文件像一个带目录的箱子。用 Python 自带的 zipfile 模块，可以读、解、建，不必安装额外软件。</p></div></header>
+<p class="lead">ZIP 文件（扩展名 .zip）能把多个文件和子文件夹装进一个文件，方便备份、上传和发送。Python 自带的 <code>zipfile</code> 模块可以做三件最常用的事：读清单、解压、创建（以及追加）。</p>
+<p><strong>先读清单。</strong>用 <code>zipfile.ZipFile(路径)</code> 打开归档，得到 ZipFile 对象（大写 Z、大写 F；模块名 zipfile 全小写），默认是只读。<code>namelist()</code> 返回一个列表，里面是归档中所有成员路径的字符串；<code>getinfo(成员名)</code> 返回的 ZipInfo 有 <code>file_size</code>（原始字节数）和 <code>compress_size</code>（压缩后字节数）。关闭归档可以调用 <code>close()</code>，或者像下面这样用 <code>with</code> 自动关闭。</p>
+<p><strong>解压。</strong><code>extractall(目标文件夹)</code> 把归档里的全部内容解到目标文件夹；文件夹不存在会自动创建。不传参数会解到<strong>当前工作目录</strong>，所以最好总是明确写出目的地。<code>extract('notes/todo.txt', 目标)</code> 只解一个成员，成员名要和 <code>namelist()</code> 里的字符串一致。</p>
+<p><strong>创建与追加。</strong><code>zipfile.ZipFile(路径, 'w')</code> 用写模式新建归档；若同名文件已存在，原有内容会被清空。用 <code>zf.write(文件路径, arcname='归档里的名字', compress_type=zipfile.ZIP_DEFLATED)</code> 把文件加进去，<code>ZIP_DEFLATED</code> 是常用的 deflate 压缩方式，<code>arcname</code> 是它在归档里的路径名。<code>'a'</code> 是追加模式：保留已有成员，只添加新的。</p>
+<div class="callout"><span class="callout-title">模式选错会丢归档</span><p><code>'w'</code> 是全新写入，会清空同名 ZIP；<code>'a'</code> 才是追加。写好 ZIP 后要关闭——用 <code>with</code> 最省心，教材的 <code>zipfile.ZipFile(...)</code> 后调用 <code>close()</code> 也可以。</p></div>
+<p>下面的完整示例把三件事一次走完：先建两个文本文件并打成 <code>notes.zip</code>，再读清单、解压到 <code>unzipped</code>，最后用 <code>'a'</code> 追加 <code>extra.txt</code>。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>0021-zip-and-file-projects.py · 完整程序 1：读、解、建 ZIP</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">&quot;&quot;&quot;第 21 课示例 1：在临时沙盒里读取、解压和创建 ZIP。
+
+运行：python 0021-zip-and-file-projects.py
+程序只在临时文件夹里读写，退出时自动清理。
+&quot;&quot;&quot;
+
+import os
+import tempfile
+import zipfile
+
+with tempfile.TemporaryDirectory() as sandbox:
+    notes = os.path.join(sandbox, &quot;notes&quot;)
+    os.makedirs(notes)
+    with open(os.path.join(notes, &quot;todo.txt&quot;), &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+        f.write(&quot;买牛奶，写周报。&quot;)
+    with open(os.path.join(notes, &quot;readme.md&quot;), &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+        f.write(&quot;# 我的笔记&quot;)
+
+    # 创建 ZIP：第二个参数 &quot;w&quot; 表示新建（会清空同名旧归档）。
+    zip_path = os.path.join(sandbox, &quot;notes.zip&quot;)
+    with zipfile.ZipFile(zip_path, &quot;w&quot;) as zf:
+        zf.write(
+            os.path.join(notes, &quot;todo.txt&quot;),
+            arcname=&quot;notes/todo.txt&quot;,
+            compress_type=zipfile.ZIP_DEFLATED,
+        )
+        zf.write(
+            os.path.join(notes, &quot;readme.md&quot;),
+            arcname=&quot;notes/readme.md&quot;,
+            compress_type=zipfile.ZIP_DEFLATED,
+        )
+
+    # 读取清单和某个文件的信息。
+    with zipfile.ZipFile(zip_path) as zf:
+        print(&quot;归档里有：&quot;, zf.namelist())
+        info = zf.getinfo(&quot;notes/todo.txt&quot;)
+        print(&quot;todo.txt 原始字节数：&quot;, info.file_size)
+
+    # 解压全部内容到指定文件夹（不存在会自动创建）。
+    target = os.path.join(sandbox, &quot;unzipped&quot;)
+    with zipfile.ZipFile(zip_path) as zf:
+        zf.extractall(target)
+
+    print(&quot;解压出的文件：&quot;)
+    for folder, subfolders, filenames in os.walk(target):
+        subfolders.sort()
+        for name in sorted(filenames):
+            relative = os.path.relpath(os.path.join(folder, name), target)
+            print(&quot; &quot;, relative.replace(os.sep, &quot;/&quot;))
+
+    # 追加：用 &quot;a&quot; 模式，原有内容仍然保留。
+    extra = os.path.join(sandbox, &quot;extra.txt&quot;)
+    with open(extra, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+        f.write(&quot;后加的文件\n&quot;)
+    with zipfile.ZipFile(zip_path, &quot;a&quot;) as zf:
+        zf.write(extra, arcname=&quot;extra.txt&quot;, compress_type=zipfile.ZIP_DEFLATED)
+
+    with zipfile.ZipFile(zip_path) as zf:
+        print(&quot;追加后：&quot;, zf.namelist())</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">归档里有： ['notes/todo.txt', 'notes/readme.md']
+todo.txt 原始字节数： 24
+解压出的文件：
+  notes/readme.md
+  notes/todo.txt
+追加后： ['notes/todo.txt', 'notes/readme.md', 'extra.txt']</pre>
+<p>运行方法：<code>python 0021-zip-and-file-projects.py</code>。程序用 <code>arcname=</code> 让归档里只有 <code>notes/todo.txt</code> 这样干净的相对路径；不写 <code>arcname</code> 时，zipfile 会按传给 <code>write()</code> 的路径把文件存进归档。示例把 <code>compress_type=zipfile.ZIP_DEFLATED</code> 写在每次 <code>write()</code> 上，和教材的写法一致。</p>
+<article class="exercise answer-check" data-exercise="check-2" data-answers="zf.extractall('restored')||zf.extractall(&quot;restored&quot;)||zf.extractall(path='restored')||zf.extractall(path=&quot;restored&quot;)||zf.extractall('restored/')||zf.extractall(&quot;restored/&quot;)" data-hint="ZipFile 对象叫 zf；解压全部内容的方法是 extractall()，把目标文件夹 'restored' 作为参数交给它。" data-success="正确。zf.extractall('restored') 会把归档的全部成员解到 restored 文件夹，不存在时自动创建。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>下面这段代码想把 <code>notes.zip</code> 里的全部内容解压到新文件夹 <code>restored</code>（它还不存在）。请把横线补成一行完整代码。</h3><pre class="question-code">import zipfile
+
+with zipfile.ZipFile('notes.zip') as zf:
+    ____________________</pre><form class="answer-form" novalidate><input id="input-check-2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="填写 with 代码块里的一行" aria-label="填写用 zf 把 notes.zip 全部解压到 restored 的代码" aria-describedby="feedback-check-2"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-2" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">只写一行，以 <code>zf.</code> 开头；方法名是 <code>extractall</code>，别忘了把目标文件夹传给它。</p></article>
+</section>
+<section class="chapter" id="rename-dates" aria-labelledby="h-rename-dates"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">项目 1 · 约 7 分钟</p><h2 id="h-rename-dates">把美国日期文件名改成欧洲日期</h2><p class="sec-dek">MM-DD-YYYY 变成 DD-MM-YYYY。先让程序只打印“会改名”的清单，确认后再用 shutil.move() 动手。</p></div></header>
+<p class="lead">现在把工具组合起来。第一个项目来自教材 §9.4：把文件名里的美国日期 MM-DD-YYYY 改成欧洲日期 DD-MM-YYYY。</p>
+<p>比如 <code>report-12-31-2023.csv</code> 的 12 是月、31 是日；交换后应变成 <code>report-31-12-2023.csv</code>，前缀 report- 和后缀 .csv 不动。教材的步骤是：用正则识别出日期的各部分，取出来，重新拼成新名字，再用 <code>shutil.move()</code> 改名。</p>
+<p>先写正则。下面用 5 对捕获圆括号拿到 5 段：日期前文字、月、日、年、日期后文字。<code>(?:...)</code> 是非捕获组，只把候选数字括在一起，不单独占组号；所以 <code>match.groups()</code> 正好得到 5 段。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>正则：把日期拆成 5 个捕获组</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">import os
+import re
+import shutil
+
+# 分组 1 到 5 分别是：日期前、月、日、年、日期后。
+# (?:...) 只分组、不单独编号；年份只匹配 1900–2099。
+date_pattern = re.compile(
+    r&quot;^(.*?)((?:0|1)?\d)-((?:0|1|2|3)?\d)-((?:19|20)\d\d)(.*?)$&quot;
+)</code></pre></figure>
+<p>分组 1 是日期前的文字（可能是 <code>sales_</code>），2 是月，3 是日，4 是年，5 是日期后的文字（可能是 <code>.txt</code>）。年份只认 19 或 20 开头的四位；这个正则只检查形状，不检查日历是否合法——像 <code>4-31-2014</code> 也会被匹配（教材也提醒了这一点）。所以批量改名前，人工彩排不能省。</p>
+<p>下面是改名函数。默认 <code>dry_run=True</code>：只打印会改动哪些文件，不真的改名；确认后再用 <code>dry_run=False</code> 调用。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>rename_dates()：默认只彩排，dry_run=False 才真的改名</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">def rename_dates(folder, dry_run=True):
+    &quot;&quot;&quot;把 folder 里的美国日期文件名改成欧洲日期；默认只彩排。&quot;&quot;&quot;
+    for old_name in sorted(os.listdir(folder)):
+        old_path = os.path.join(folder, old_name)
+        if not os.path.isfile(old_path):
+            continue
+        match = date_pattern.search(old_name)
+        if match is None:
+            continue
+        before, month, day, year, after = match.groups()
+        new_name = before + day + &quot;-&quot; + month + &quot;-&quot; + year + after
+        new_path = os.path.join(folder, new_name)
+        if new_name == old_name or os.path.exists(new_path):
+            print(&quot;跳过：&quot;, old_name)
+            continue
+        if dry_run:
+            print(&quot;会改名：&quot;, old_name, &quot;-&gt;&quot;, new_name)
+        else:
+            shutil.move(old_path, new_path)
+            print(&quot;已改名：&quot;, old_name, &quot;-&gt;&quot;, new_name)</code></pre></figure>
+<p><code>shutil.move(old_path, new_path)</code> 在这里就是把文件改名。函数还做了三件保护：跳过文件夹；跳过日期部分没变的文件名；跳过目标名已经存在的文件，避免覆盖。教材用“把 move 那一行注释掉、只跑 print”的同样思路，先看清单再动手。</p>
+<p>完整可运行示例：<a href="../practice/0021-rename-dates.py">0021-rename-dates.py</a>。它把 4 个示例文件放进临时沙盒，先彩排再改名，随后列出结果。运行命令：<code>python 0021-rename-dates.py</code></p>
+<pre class="term" role="group" aria-label="运行输出">== 先彩排 ==
+会改名： 03-09-2021 notes.md -&gt; 09-03-2021 notes.md
+会改名： report-12-31-2023.csv -&gt; report-31-12-2023.csv
+会改名： sales_04-05-2024.txt -&gt; sales_05-04-2024.txt
+== 再改名 ==
+已改名： 03-09-2021 notes.md -&gt; 09-03-2021 notes.md
+已改名： report-12-31-2023.csv -&gt; report-31-12-2023.csv
+已改名： sales_04-05-2024.txt -&gt; sales_05-04-2024.txt
+== 结果 ==
+09-03-2021 notes.md
+no-date.txt
+report-31-12-2023.csv
+sales_05-04-2024.txt</pre>
+<article class="exercise quiz" data-exercise="check-3" data-hint="美式是 月-日-年：12 是月、31 是日。欧洲格式把日放前面：日-月-年。" data-success="答对了：report-31-12-2023.csv。日 31 跑到月 12 前面，前缀 report- 和后缀 .csv 保持不动。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>文件名 <code>report-12-31-2023.csv</code> 符合美国日期格式 MM-DD-YYYY。程序按欧洲日期 DD-MM-YYYY 改名后，新文件名是什么？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>report-12-31-2023.csv</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>report-12-2023-31.csv</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>report-2023-12-31.csv</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>report-31-12-2023.csv</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>从 <code>12-31-2023</code> 得到 month=12、day=31、year=2023，新顺序是 <code>day + '-' + month + '-' + year</code>，所以是 <code>31-12-2023</code>；日期前后的 <code>report-</code> 和 <code>.csv</code> 原样保留。</p></div></article>
+</section>
+<section class="chapter" id="backup-zip" aria-labelledby="h-backup-zip"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">项目 2 · 约 8 分钟</p><h2 id="h-backup-zip">给文件夹做一份带编号的 ZIP 快照</h2><p class="sec-dek">每次备份都新建一个不存在的编号：project_1.zip、project_2.zip……用 os.walk() 把文件放进 ZIP，并让备份避开源文件夹。</p></div></header>
+<p class="lead">第二个项目来自教材 §9.5：给整个文件夹做一个 ZIP 快照，并让每次备份的文件名编号加一，保留旧版本。</p>
+<p>程序先决定名字：用源文件夹的名字加编号，从 1 开始检查 <code>project_1.zip</code>、<code>project_2.zip</code>……，第一个不存在的名字就是这次要用的。然后以 <code>'w'</code> 新建这个 ZIP，用 <code>os.walk()</code> 逐层把文件加进去。</p>
+<p>我们做了一点安全调整：把 ZIP 放进源文件夹之外的 <code>backups</code> 文件夹。教材版把 ZIP 放在当前目录，并靠“跳过 <code>文件夹名_编号.zip</code>”防止旧备份被装进新备份；把备份放外面，就从根上避免了这个问题。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>backup_to_zip()：编号 + 新建 ZIP + os.walk() 逐层加入</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">def backup_to_zip(folder, backup_dir):
+    folder = os.path.abspath(folder)
+    backup_dir = os.path.abspath(backup_dir)
+    os.makedirs(backup_dir, exist_ok=True)
+    base = os.path.basename(folder)
+
+    number = 1
+    while True:
+        zip_name = base + &quot;_&quot; + str(number) + &quot;.zip&quot;
+        zip_path = os.path.join(backup_dir, zip_name)
+        if not os.path.exists(zip_path):
+            break
+        number += 1
+
+    with zipfile.ZipFile(zip_path, &quot;w&quot;, compression=zipfile.ZIP_DEFLATED) as zf:
+        for folder_name, subfolders, filenames in os.walk(folder):
+            for filename in sorted(filenames):
+                path = os.path.join(folder_name, filename)
+                zf.write(path, arcname=os.path.relpath(path, folder))
+            # 把子文件夹本身也写成目录条目，这样空文件夹也能保留。
+            for subfolder in sorted(subfolders):
+                path = os.path.join(folder_name, subfolder)
+                zf.write(path, arcname=os.path.relpath(path, folder))
+    print(&quot;已创建：&quot;, zip_name)</code></pre></figure>
+<p><code>while True</code> 里的 <code>os.path.exists(...)</code> 检查第一个不存在的编号，遇到它就用 <code>break</code> 结束循环。<code>with zipfile.ZipFile(zip_path, 'w', compression=zipfile.ZIP_DEFLATED) as zf:</code> 只打开这次的新文件；旧编号的 ZIP 不会被动到。<code>zf.write(..., arcname=os.path.relpath(..., folder))</code> 让归档里保存相对路径；循环还把子文件夹本身写成目录条目，这样空文件夹也能保留。这里的 <code>compression=</code> 在打开归档时统一设置压缩方式；和前面在每次 <code>write()</code> 里写 <code>compress_type=</code> 效果一样。</p>
+<p>完整可运行示例：<a href="../practice/0021-backup-demo.py">0021-backup-demo.py</a>。它建一个 <code>project</code> 文件夹，连续备份两次，再检查第二个 ZIP 里的条目。运行命令：<code>python 0021-backup-demo.py</code></p>
+<pre class="term" role="group" aria-label="运行输出">已创建： project_1.zip
+已创建： project_2.zip
+备份文件夹里： ['project_1.zip', 'project_2.zip']
+project_2.zip 的条目：
+  README.txt
+  chapters/
+  chapters/ch01.txt
+  chapters/ch02.txt
+  empty_notes/</pre>
+<p>在同一个沙盒里再调用一次 <code>backup_to_zip(project, backups)</code>，会得到 <code>project_3.zip</code>。如果直接把备份 ZIP 放进源文件夹，下一次 <code>os.walk()</code> 就会把它也当成要备份的文件，越备越大——所以本课的 <code>backups</code> 文件夹和源文件夹是分开的。</p>
+<div class="callout callout--teal"><span class="callout-title">ZIP 的安全边界</span><p><strong>先看清单，解到空地：</strong>不要盲目解压来源不明的 ZIP。先用 <code>namelist()</code> 看成员名，再解压到专门新建的空文件夹。Python 官方文档也提醒：归档里的绝对路径或 <code>..</code> 成员可能试图写到目标之外（Python 3.12 会尝试拦截，但别把安全全押在它身上）。参见 <a href="https://docs.python.org/3/library/zipfile.html" target="_blank" rel="noopener">Python 官方文档：zipfile</a>。</p><p><strong>不改旧备份：</strong><code>'w'</code> 会清空同名归档。给每次备份取一个不存在的编号，并使用新路径。</p><p><strong>改名前先彩排：</strong>日期改名先用 <code>dry_run=True</code> 打印清单；真实运行时先备份，或像示例一样在临时沙盒里练习。别对系统目录、桌面等真实重要文件夹直接运行。</p></div>
+<article class="exercise quiz" data-exercise="check-4" data-hint="从 1 开始逐个检查：存在就加 1，遇到第一个不存在的名字就 break。" data-success="答对了：1 和 2 都存在，所以 number 加到 3；project_3.zip 不存在，循环停在 number=3，新备份就叫 project_3.zip。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>在 <code>backups</code> 里已经有 <code>project_1.zip</code>、<code>project_2.zip</code> 时，下面这段编号循环结束时 <code>number</code> 是多少？</h3><pre class="prompt-code">import os
+backups = 'backups'
+number = 1
+while True:
+    zip_name = 'project_' + str(number) + '.zip'
+    if not os.path.exists(os.path.join(backups, zip_name)):
+        break
+    number += 1</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>1</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>2</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>3</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>4</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>number</code> 从 1 开始。<code>project_1.zip</code> 存在 → 变成 2；<code>project_2.zip</code> 存在 → 变成 3；<code>project_3.zip</code> 不存在 → 执行 <code>break</code>。所以循环结束时 <code>number</code> 是 3，新 ZIP 的名字是 <code>project_3.zip</code>。</p></div></article>
+<article class="exercise quiz" data-exercise="check-5" data-hint="'w' 会清空被打开的同名归档；保留旧备份，就要给它一个新名字，绝不能用 'w' 打开旧 ZIP。" data-success="答对了：新内容写进一个尚未存在的 project_3.zip，'w' 只会清空它自己，旧备份不受影响。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>旧备份 <code>project_1.zip</code>、<code>project_2.zip</code> 已经存在。现在要新增 <code>project_3.zip</code> 写入当前内容，同时保留旧备份。下面哪个做法正确？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>用 'w' 新建 project_3.zip 写入内容，旧备份保持原样</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>用 'w' 打开 project_1.zip 写入新内容，让旧备份更新为最新版本</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>把 project_1.zip 改名为 project_3.zip，再用 'w' 模式把新内容写入</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>用 'r' 打开 project_3.zip，直接把新文件写进去</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>打开已存在的归档时，<code>'w'</code> 会清空原内容，所以备份时先用 <code>os.path.exists()</code> 找到尚不存在的编号名，再对它用 <code>'w'</code>。<code>'a'</code> 是向已有归档追加；<code>'r'</code> 只读，不能写入。旧备份 <code>project_1.zip</code>、<code>project_2.zip</code> 都保持不动。</p></div></article>
+<div class="callout"><span class="callout-title">选做实践 · 教材 §9.8</span><p>教材 §9.8 还有三个实践项目（PDF 第 192–193 页）。任选一个，在只属于自己的练习沙盒里试；不新增检查，也不需要提交。</p><ul><li><strong>选择性拷贝：</strong>用 <code>os.walk()</code> 走遍源文件夹，遇到扩展名匹配的文件（如 <code>.pdf</code>、<code>.jpg</code>），用 <code>os.path.join(folder, name)</code> 拼出源路径，再用 <code>shutil.copy()</code> 复制到一个新文件夹。</li><li><strong>删除不需要的文件：</strong>用 <code>os.walk()</code> 找大文件；对每个文件用 <code>os.path.getsize(路径)</code> 查看字节数，例如超过 <code>100 * 1024 * 1024</code>（约 100 MB）。先只打印绝对路径清单，确认后再决定是否删除。</li><li><strong>消除缺失的编号：</strong>对 <code>spam001.txt</code> 这类文件抓出数字编号，按编号排序后用 <code>enumerate(..., start=1)</code> 从 1 重排，再用 <code>shutil.move()</code> 改名。先打印“旧名 → 新名”的对照，别在真实文件夹上直接试。</li></ul></div>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，节奏由你定</h2><p class="sec-dek">ZIP 像一只带目录的箱子：先看清单再解压，新建用 'w'、追加用 'a'；改名前先打印，备份要编号且别把旧备份装进新备份。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>zipfile 三招</b><p><code>ZipFile(路径)</code> 读，<code>namelist()</code> 看清单，<code>extractall(目标)</code> 解压全部；<code>ZipFile(路径, 'w')</code> 新建并用 <code>write()</code> 加入文件，<code>'a'</code> 追加，<code>'w'</code> 会清空旧归档。</p></div><div class="recap-card"><b>批量改名</b><p>正则分组抓出月、日、年，换成 DD-MM-YYYY；默认先 <code>dry_run=True</code> 打印清单，确认后再 <code>shutil.move()</code>。</p></div><div class="recap-card"><b>编号备份</b><p>用 <code>while</code> 找第一个不存在的 <code>文件夹名_编号.zip</code>；用 <code>os.walk()</code> 把文件和空文件夹写进 ZIP；把备份放在源文件夹之外。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课进入第 10 章调试：学断言 assert、日志 logging，以及怎样让程序在出错时给你更清楚的线索。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>本课代码较长，不需要一次背完。先运行三个示例，再挑一个改一改；哪一行不懂，就把那一段和输出记到学习笔记里。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0022-debugging.html">下一课：调试：断言与日志 →</a></h3><p>程序开始变长后，难免有小 bug。下一课学习用 assert 和 logging 及早发现问题，让程序自己报告线索。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>为什么 <code>extractall()</code> 要指定目标文件夹？<code>'w'</code> 和 <code>'a'</code> 为什么不能选错？日期正则的 5 个分组要怎么看？把代码或报错记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">主教材 · PDF 第 183–193 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter9" target="_blank" rel="noopener">Chapter 9 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>B：os.walk() 每轮会给出当前文件夹、子文件夹名列表和文件名列表。</li>
+<li>zf.extractall('restored')</li>
+<li>D：report-31-12-2023.csv</li>
+<li>C：3（新备份叫 project_3.zip）</li>
+<li>A：用 'w' 新建 project_3.zip 写入内容，旧备份保持原样。</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

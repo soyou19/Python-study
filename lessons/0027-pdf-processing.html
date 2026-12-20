@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 27 课 · PDF 文档自动化 | Python 自动化课堂</title>
+  <meta name="description" content="PDF 是给眼睛排好版的二进制文件。不能像文本文件那样用 open() 直接读出句子；pypdf 能抽出文字，还能把页面复制、旋转、叠水印、加密，重新装订成一份新文档。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0027-pdf-processing">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0026-excel-advanced.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 27 · 教材第 13 章 · §13.1–13.2</p>
+            <h1 id="lesson-title">把 PDF<br><span class="accent">拆开，再装订</span></h1>
+            <p class="hero-deck">PDF 是给眼睛排好版的二进制文件。不能像文本文件那样用 open() 直接读出句子；pypdf 能抽出文字，还能把页面复制、旋转、叠水印、加密，重新装订成一份新文档。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>5</b> 个即时检查</span><span><b>1</b> 个合并项目</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">27</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">从多份 PDF 里只取正文页，合并成一份新 PDF。</p><p>先学会用 <code>PdfReader</code> 读文字、解开口令，再用 <code>PdfWriter</code> 复制、旋转、叠水印、加密。最后写一个脚本：跳过每份报告的封面，按文件名顺序装订。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会读<br>会改<br>会合并</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：Excel 字体样式</a>
+<a href="#read">01　PdfReader：读文字与解密</a>
+<a href="#write">02　PdfWriter：旋转、叠加、加密</a>
+<a href="#project">03　项目：合并选中的页面</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 263 页<br><a href="https://automatetheboringstuff.com/1e/chapter13" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">上一课：Excel 进阶的字体样式</h2><p class="sec-dek">先用 1 分钟回看 openpyxl 的 Font。答错也没关系，马上知道该回看第 26 课的哪一点。</p></div></header>
+<p>Excel 里我们操作单元格、字体和公式；PDF 里我们操作的是已经排好版的页面。换了对象，但“先建对象，再设属性，最后保存”的思路不变。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="openpyxl 的样式对象不可原地修改：不要给 .font.bold 赋值，而是把新建的 Font 整体赋给单元格的 font 属性。" data-success="对。Font(bold=True) 创建粗体样式，再把它整体赋给 A1 的 font 属性。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>上一课给单元格设过样式。已执行 <code>from openpyxl.styles import Font</code>，哪一句能把 A1 的字体设为粗体？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>sheet[&quot;A1&quot;].font = Font(bold=True)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>sheet[&quot;A1&quot;].font.bold = True</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>sheet[&quot;A1&quot;].bold = Font(True)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>sheet[&quot;A1&quot;].style = &quot;bold&quot;</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>openpyxl 的样式对象是只读的：直接写 <code>sheet["A1"].font.bold = True</code> 会抛出 <code>AttributeError</code>。正确做法是整体替换 <code>font</code> 属性，最后用 <code>wb.save(...)</code> 保存工作簿。</p></div></article>
+<p class="code-note">拿不准就回看<a href="0026-excel-advanced.html">第 26 课 · Excel 进阶</a>。接下来，把“操作对象”的手感从单元格迁移到 PDF 页面。</p>
+</section>
+<section class="chapter" id="read" aria-labelledby="h-read"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">读懂一页 · 约 8 分钟</p><h2 id="h-read">PdfReader：先读出文字，再谈改造</h2><p class="sec-dek">PDF 把字体、颜色和版面一起塞进二进制文件。pypdf 把整份文档看作一叠页面：读出一页的文本，只要两步。</p></div></header>
+<p class="lead">想从 PDF 里拿文字，不能直接 <code>open()</code>。请专用库 <code>pypdf</code> 解析它：先取得一个 <strong>Reader</strong>，再用下标取出某一页，最后在这页上提取文本。</p>
+<p>先在终端安装（不是在 Python 提示符里）：<code>pip install pypdf</code>。教材写的是 <code>PyPDF2</code>，那是同一项目的旧名字；今天用 <code>pypdf</code>，导入时写 <code>from pypdf import PdfReader, PdfWriter</code>。</p>
+<p class="code-note">下面的代码片段都用相对 <code>practice</code> 文件夹的路径。做实验时请先进入 practice 文件夹；也可以直接运行完整的 <a href="../practice/0027-pdf-processing.py">practice/0027-pdf-processing.py</a>，它会在旁边创建 <code>0027-output</code> 文件夹。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>读 PDF：页数、第一页、文字 · 0027-notice.pdf</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">from pypdf import PdfReader
+
+reader = PdfReader(&quot;0027-notice.pdf&quot;)   # 可以直接传文件名
+print(len(reader.pages))                # 总页数：2
+page = reader.pages[0]                  # 第 1 页，下标从 0 开始
+print(page.extract_text())              # 这一页的文字</code></pre></figure>
+<p>运行 <code>0027-pdf-processing.py</code> 时，开头会看到这段输出：</p>
+<pre class="term" role="group" aria-label="运行输出">2
+QUARTERLY NOTICE
+Cover page
+Remove this cover before merging.</pre>
+<p><code>PdfReader("0027-notice.pdf")</code> 生成 Reader 对象。<code>reader.pages</code> 是页面列表：<code>len(reader.pages)</code> 得到总页数，<code>reader.pages[0]</code> 取得第 1 页（下标从 0 开始）。每一页都有 <code>extract_text()</code> 方法，返回这一页的文字字符串。想读第 2 页就写 <code>reader.pages[1]</code>；如果 PDF 自己印的页码从 42 开始，也不影响这个下标。</p>
+<p class="code-note">核对依据：<span class="source-ref">教材 §13.1.1 · PDF 第 264–265 页</span> · <a class="source-ref" href="https://automatetheboringstuff.com/1e/chapter13" target="_blank" rel="noopener">官方第 1 版 Chapter 13</a></p>
+<div class="callout"><span class="callout-title">PDF 提取不是复印机</span><p>PDF 是为排版设计的，不是为程序读取设计的：<code>extract_text()</code> 的结果可能多出空格、拆错行、漏掉个别文字。扫描件只有图片、没有文字层，通常抽不出内容（那要 OCR）。pypdf 也能用 <code>page.images</code> 读取页面中嵌入的图像（返回 <code>ImageFile</code>；在 Writer 的页面上还能用 <code>replace()</code> 换成新的 PIL 图像），但图像编辑与生成能力有限；教材的 PyPDF2 重点仍是页面的合并、拆分、旋转、加密等操作。拿到文本后先抽查一段；对“只要文本”的任务，这些不完美常常已经够用。</p></div>
+<h3 id="decrypt">带口令的 PDF：先解锁 Reader，再读页</h3>
+<p>如果 PDF 用口令保护，打开 Reader 后先看 <code>reader.is_encrypted</code>。如果它是 <code>True</code>，要先调用 <code>reader.decrypt('口令')</code>；没解锁就去访问页面，会得到 <code>FileNotDecryptedError: File has not been decrypted</code>。下面的 <code>protected.pdf</code> 是示例脚本用口令 <code>rosebud</code> 加密出来的副本，跑一次脚本就能看到：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>先试错口令，再用正确口令解锁</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">locked = PdfReader(&quot;0027-output/protected.pdf&quot;)  # 示例脚本生成的文件
+print(locked.is_encrypted)       # True：文件带了加密
+print(locked.decrypt(&quot;wrong&quot;))   # 0：口令不对
+print(locked.decrypt(&quot;rosebud&quot;)) # 2：非 0，口令正确
+print(locked.pages[0].extract_text().splitlines()[0])</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">True
+0
+2
+QUARTERLY NOTICE</pre>
+<div class="callout callout--teal"><span class="callout-title">decrypt() 的返回值怎么判断</span><p>旧书里成功返回 1、失败返回 0；pypdf 返回一个 <code>PasswordType</code> 枚举。<code>NOT_DECRYPTED</code> 的值是 0（假），<code>USER_PASSWORD</code> 和 <code>OWNER_PASSWORD</code> 的值非 0（真）。所以用 <code>if reader.decrypt('口令'):</code> 判断成功，不要写 <code>== 1</code>。另外，<code>decrypt()</code> 只解锁内存里的这个 Reader：磁盘上的文件仍然是加密的，<code>is_encrypted</code> 也仍然为 <code>True</code>。</p></div>
+<article class="exercise answer-check" data-exercise="check-2" data-answers="reader.pages[0].extract_text()||(reader.pages[0]).extract_text()||reader.pages[0].extract_text(extraction_mode=&quot;plain&quot;)||reader.pages[0].extract_text(extraction_mode='plain')||text = reader.pages[0].extract_text()" data-hint="pypdf 用 pages 属性拿页面列表，不是书里的 getPage()；第一页的下标是 0，最后要用 extract_text()。" data-success="对。reader.pages[0] 是第一页，再调用 extract_text() 就得到那一页的字符串。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>请用当前 pypdf 的写法，写出把 <code>reader</code> 第 1 页的文字保存到 <code>text</code> 的表达式：</h3><pre class="question-code">text = ____________
+print(text)</pre><form class="answer-form" novalidate><input id="input-check-2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：reader.xxx" aria-label="填写从 reader 取第一页文字的完整表达式" aria-describedby="feedback-check-2"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-2" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">当前 pypdf 用 pages 属性拿页面列表，不是书里的 getPage()；第一页的下标是 0，最后调用 extract_text()。</p></article>
+<div class="table-wrap"><table><caption>表 1 · 教材的 PyPDF2 旧写法 → 今天的 pypdf 写法。</caption><thead><tr><th>教材里的 PyPDF2 写法</th><th>本课的 pypdf 写法（6.21.4 实测）</th><th>作用</th></tr></thead><tbody><tr><td><code>import PyPDF2</code></td><td><code>from pypdf import PdfReader, PdfWriter</code></td><td>导入今天的库</td></tr>
+<tr><td><code>PyPDF2.PdfFileReader(f)</code></td><td><code>PdfReader(f)</code></td><td>创建读取器</td></tr>
+<tr><td><code>reader.numPages</code></td><td><code>len(reader.pages)</code></td><td>总页数</td></tr>
+<tr><td><code>reader.getPage(0)</code></td><td><code>reader.pages[0]</code></td><td>取第 1 页</td></tr>
+<tr><td><code>page.extractText()</code></td><td><code>page.extract_text()</code></td><td>提取这一页的文本</td></tr>
+<tr><td><code>reader.isEncrypted</code></td><td><code>reader.is_encrypted</code></td><td>是否加密</td></tr>
+<tr><td><code>reader.decrypt(pw)</code></td><td>同名；返回 <code>PasswordType</code>，0 表示失败</td><td>解锁 Reader</td></tr>
+<tr><td><code>PyPDF2.PdfFileWriter()</code></td><td><code>PdfWriter()</code></td><td>创建写入器</td></tr>
+<tr><td><code>writer.addPage(page)</code></td><td><code>writer.add_page(page)</code></td><td>把页面加到末尾</td></tr>
+<tr><td><code>page.rotateClockwise(90)</code></td><td><code>page.rotate(90)</code></td><td>顺时针旋转</td></tr>
+<tr><td><code>page.mergePage(other)</code></td><td><code>page.merge_page(other)</code></td><td>把另一页叠上来</td></tr>
+<tr><td><code>writer.encrypt(pw)</code></td><td>同名；在 <code>write()</code> 之前调用</td><td>给新 PDF 加密</td></tr></tbody></table></div>
+</section>
+<section class="chapter" id="write" aria-labelledby="h-write"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">重排与保护 · 约 9 分钟</p><h2 id="h-write">PdfWriter：把页面装进一本新 PDF</h2><p class="sec-dek">pypdf 不直接改原文件。它读出 Page 对象，放进 PdfWriter，再写出新文件；旋转、叠加、加密都是在中间加一道工序。</p></div></header>
+<p class="lead">教材把这类操作概括成四步：<strong>读源 PDF → 新建 PdfWriter → add_page() 收集页面 → write() 写出</strong>。pypdf 不能像文本文件那样随手往 PDF 里写一段新文字，但它很擅长重组已有的页面。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>四步流水线：复制第 1 页到一份新 PDF</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">from pypdf import PdfReader, PdfWriter
+
+reader = PdfReader(&quot;0027-notice.pdf&quot;)
+writer = PdfWriter()                 # 新建一个空白 PDF
+writer.add_page(reader.pages[0])     # 只把第 1 页加进去
+with open(&quot;0027-output/copy.pdf&quot;, &quot;wb&quot;) as f:
+    writer.write(f)                  # 写到新文件</code></pre></figure>
+<p><code>add_page()</code> 只能把页面加到 Writer 的末尾，想把顺序换掉，就在调用时换顺序。<code>write()</code> 需要二进制写入模式 <code>'wb'</code>；示例里用的 <code>with open(...) as f:</code> 会在代码块结束时自动关闭文件。pypdf 6 的 <code>PdfReader</code> / <code>PdfWriter</code> 也能直接接收路径，书中 <code>open(..., 'rb')</code> 的写法同样可行。</p>
+<h3 id="rotate">旋转：顺时针转 90° 的整数倍</h3>
+<p>给 <code>page.rotate(90)</code> 传 90、180 或 270，页面会顺时针旋转。旋转的是内存里的 Page 对象；要把它 <code>add_page</code> 进 Writer 并写出，才得到新文件。旧书的 <code>rotateClockwise(90)</code> 在当前 pypdf 已改名为 <code>rotate(90)</code>。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>把第 1 页顺时针转 90° 后另存</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">page = PdfReader(&quot;0027-notice.pdf&quot;).pages[0]
+page.rotate(90)                      # 顺时针旋转 90 度
+writer = PdfWriter()
+writer.add_page(page)
+writer.write(&quot;0027-output/rotated.pdf&quot;)</code></pre></figure>
+<p>写完后重新读出这份文件，<code>PdfReader('0027-output/rotated.pdf').pages[0].rotation</code> 会是 <code>90</code>。旋转的返回值可以忽略，不用接。</p>
+<h3 id="merge">叠加：把水印页盖上来</h3>
+<p>叠加用于给页面加水印、标志或时间戳。<code>first.merge_page(watermark)</code> 的规则是：<strong>谁调用，谁是底稿；参数里的页面叠在上面</strong>（默认 <code>over=True</code>）。所以要让水印可见，就把水印页作为参数传给正文页；反过来写会把正文盖在水印上。合并只改了内存里的 <code>first</code>，原文件不受影响。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>给第 1 页叠水印，再接上原来的第 2 页</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">src = PdfReader(&quot;0027-notice.pdf&quot;)
+watermark = PdfReader(&quot;0027-watermark.pdf&quot;).pages[0]
+
+first = src.pages[0]
+first.merge_page(watermark)          # 水印叠在 first 上面
+writer = PdfWriter()
+writer.add_page(first)               # 加了水印的第 1 页
+writer.add_page(src.pages[1])        # 原样加入第 2 页
+writer.write(&quot;0027-output/watermarked.pdf&quot;)</code></pre></figure>
+<p>打开 <code>watermarked.pdf</code> 看第 1 页：文字里应同时有通知正文和 <code>SAMPLE - INTERNAL USE ONLY</code>，整份文件仍是 2 页。要给整份 PDF 的每一页都加水印，就对每一页调用 <code>merge_page(同一张水印页)</code>，再逐页 <code>add_page</code>。</p>
+<h3 id="encrypt">加密：先 encrypt()，再 write()</h3>
+<p>给 Writer 调用的 <code>encrypt()</code> 设置口令，写出的新 PDF 才会受保护。教材说明：第一个参数是<strong>用户口令</strong>（打开文档用），第二个是<strong>拥有者口令</strong>（限制打印、复制等权限用）；只传一个字符串时，两个口令都用它。关键是顺序：<strong>必须在 write() 之前调用</strong>。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>把两页装好后加密，再写出 protected.pdf</span><button class="copy-btn" type="button" data-copy="#code-6">复制代码</button></figcaption><pre><code id="code-6">writer = PdfWriter()
+for page in reader.pages:            # 把两页都加进来
+    writer.add_page(page)
+writer.encrypt(&quot;rosebud&quot;)            # 先设置口令
+writer.write(&quot;0027-output/protected.pdf&quot;)  # 再写出文件</code></pre></figure>
+<p>写出之后，原文件 <code>0027-notice.pdf</code> 仍然是未加密的。如果要把加密文件发给别人，记得确认你留下的是加密后的那一份；口令丢了就打不开，请妥善保管。</p>
+<article class="exercise quiz" data-exercise="check-3" data-hint="reader.pages[1] 是第 2 页（下标从 0 开始）；Writer 里只 add 了一页。rotate(90) 的方向是顺时针。" data-success="答对了：只加入第 2 页；rotate(90) 把它顺时针旋转 90° 后写出。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3><code>reader</code> 有两页。下面这段程序写出的 <code>out.pdf</code> 是什么样？</h3><pre class="prompt-code">writer = PdfWriter()
+page = reader.pages[1]
+page.rotate(90)
+writer.add_page(page)
+writer.write(&quot;out.pdf&quot;)</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>只输出原来的第 1 页，并顺时针旋转 90°</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>输出原来的两页，第 2 页顺时针旋转 90°</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>只输出原来的第 2 页，并顺时针旋转 90°</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>只输出原来的第 2 页，方向保持不变</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>reader.pages[1]</code> 取的是第 2 页；只调用一次 <code>add_page</code>，所以输出只有这一页。<code>rotate(90)</code> 修改了这一页的旋转角度，写出后顺时针转了 90°。原 PDF 没有被改动——旋转的是内存里的页面副本，新文件才是 out.pdf。</p></div></article>
+<article class="exercise answer-check" data-exercise="check-4" data-answers="writer.encrypt(&quot;swordfish&quot;)||writer.encrypt('swordfish')||writer.encrypt(user_password=&quot;swordfish&quot;)||writer.encrypt(user_password='swordfish')" data-hint="加密是在 PdfWriter 上调用 encrypt()；解密才是 reader.decrypt()。口令 swordfish 要用引号括起来，而且这一行要在 write() 之前。" data-success="正确。writer.encrypt('swordfish') 要在 write() 之前调用，新文件才会要求口令。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>写出给 <code>writer</code> 设置打开口令 <code>swordfish</code> 的那一行（在 <code>write()</code> 之前）。</h3><pre class="question-code">writer = PdfWriter()
+for page in reader.pages:
+    writer.add_page(page)
+____________________________
+writer.write(&quot;secret.pdf&quot;)</pre><form class="answer-form" novalidate><input id="input-check-4" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="写完整一行，例如 writer.xxx(...)" aria-label="填写在 PdfWriter 上设置打开口令的完整一行代码" aria-describedby="feedback-check-4"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-4" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">教材 §13.1.7：在 PdfFileWriter 上调用 encrypt()；只传一个口令时，它同时作为用户口令和拥有者口令。</p></article>
+</section>
+<section class="chapter" id="project" aria-labelledby="h-project"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">小项目 · 约 8 分钟</p><h2 id="h-project">合并报告：跳过每个封面，只留正文</h2><p class="sec-dek">把 §13.2 的做法改成今天能跑的 pypdf 版本：按文件名排序，逐个打开，跳过第 0 页的封面，把正文装进同一个 Writer。</p></div></header>
+<p class="lead">任务：<code>0027-reports</code> 里有 <code>report-a.pdf</code>（2 页）、<code>report-b.pdf</code>（3 页）、<code>report-c.pdf</code>（1 页）。每份的第 1 页都是封面，不该进入合订本。请按文件名顺序，只取每个文件从第 2 页起的全部页面，写成 <code>0027-output/all-reports.pdf</code>。</p>
+<ol class="steps"><li><p><strong>找文件并排序。</strong>用 <code>os.listdir(reports_dir)</code> 列出文件名，只留 <code>.pdf</code> 结尾的，再用 <code>pdf_files.sort(key=str.lower)</code> 按字母顺序排好。</p></li><li><p><strong>准备装订。</strong>新建一个空的 <code>PdfWriter()</code>，用来收集所有正文页。</p></li><li><p><strong>逐个文件取正文页。</strong>为每个文件建 <code>PdfReader</code>，用 <code>range(1, len(report.pages))</code> 从下标 1 数到末尾（不含末尾），把 <code>report.pages[page_num]</code> 逐页 <code>add_page</code>。</p></li><li><p><strong>写出并核对。</strong>所有文件处理完后，用 <code>'wb'</code> 打开输出文件，调用 <code>merged.write(f)</code>；再重开数一数总页数。</p></li></ol>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>合并项目 · 跳过封面，按文件名排序（pypdf 版）</span><button class="copy-btn" type="button" data-copy="#code-7">复制代码</button></figcaption><pre><code id="code-7">import os
+from pathlib import Path
+from pypdf import PdfReader, PdfWriter
+
+BASE = Path(__file__).resolve().parent
+reports_dir = BASE / &quot;0027-reports&quot;
+out_dir = BASE / &quot;0027-output&quot;
+out_dir.mkdir(exist_ok=True)
+
+pdf_files = [name for name in os.listdir(reports_dir)
+             if name.lower().endswith(&quot;.pdf&quot;)]
+pdf_files.sort(key=str.lower)
+
+merged = PdfWriter()
+for name in pdf_files:
+    report = PdfReader(reports_dir / name)
+    for page_num in range(1, len(report.pages)):
+        merged.add_page(report.pages[page_num])
+    print(name, &quot;有&quot;, len(report.pages), &quot;页，加入&quot;,
+          max(len(report.pages) - 1, 0), &quot;页&quot;)
+
+with open(out_dir / &quot;all-reports.pdf&quot;, &quot;wb&quot;) as f:
+    merged.write(f)
+print(&quot;合并后共&quot;, len(PdfReader(out_dir / &quot;all-reports.pdf&quot;).pages), &quot;页&quot;)</code></pre></figure>
+<p>输出应该和下面完全一致：</p>
+<pre class="term" role="group" aria-label="运行输出">report-a.pdf 有 2 页，加入 1 页
+report-b.pdf 有 3 页，加入 2 页
+report-c.pdf 有 1 页，加入 0 页
+合并后共 3 页</pre>
+<p>算一算：<code>report-a</code> 跳过 1 页后贡献 1 页，<code>report-b</code> 贡献 2 页，<code>report-c</code> 只有封面，<code>range(1, 1)</code> 是空的，所以贡献 0 页。合起来 1 + 2 + 0 = <strong>3 页</strong>，顺序是 a 的正文、b 的第 2 页、b 的第 3 页——正是文件名排序加页内排序的结果。</p>
+<div class="callout"><span class="callout-title">两个容易踩的坑</span><p>① <strong>下标别从 0 开始</strong>：<code>pages[0]</code> 是封面，<code>range(1, len(report.pages))</code> 才跳过它。② <strong>输出别放回输入文件夹</strong>：如果 <code>all-reports.pdf</code> 也躺在 <code>0027-reports</code> 里，下一次运行 <code>os.listdir</code> 会把上次的结果也当输入，越滚越多。本课把它写到旁边的 <code>0027-output</code>。</p></div>
+<article class="exercise answer-check" data-exercise="check-5" data-answers="1" data-hint="第一页（封面）的下标是 0；range 包含起点、不包含终点。要跳过下标 0，起点该是几？" data-success="正确。从 1 开始，range(1, len(...)) 会跳过下标 0 的封面，一直取到最后一页。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>只想保留每个 PDF 除封面外的页面。补全循环里 <code>range</code> 的起始值：</h3><pre class="question-code">for page_num in range(____, len(report.pages)):
+    merged.add_page(report.pages[page_num])</pre><form class="answer-form" novalidate><input id="input-check-5" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="填一个整数" aria-label="填写 range 的起始数字，用来跳过第一页" aria-describedby="feedback-check-5"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-5" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">第一页（封面）的下标是 0；range 包含起点、不包含终点。</p></article>
+<h3>轮到你：跑起来，再改一处</h3>
+<ol class="steps"><li><p><strong>先运行完整示例。</strong>确认已经 <code>pip install pypdf</code>，在终端运行 <code>python practice/0027-pdf-processing.py</code>（或进入 practice 文件夹运行 <code>python 0027-pdf-processing.py</code>）。它会把本课所有片段连起来跑一遍，并在 <code>practice/0027-output</code> 里生成 <code>rotated.pdf</code>、<code>watermarked.pdf</code>、<code>protected.pdf</code>、<code>all-reports.pdf</code>。完整源码就在 <a href="../practice/0027-pdf-processing.py">practice/0027-pdf-processing.py</a>。</p></li><li><p><strong>核对输出。</strong>屏幕最后四行应与上面的项目输出一致；再打开 <code>all-reports.pdf</code>，应该只有 3 页，没有封面。</p></li><li><p><strong>改一个数字做实验。</strong>把项目里的 <code>range(1, ...)</code> 临时改成 <code>range(0, ...)</code>，先预测页数再运行：会变成 6 页（封面又回来了）。改回 1 后再跑一次。</p></li><li><p><strong>再试一个组合。</strong>在项目里，把 <code>merged.add_page(report.pages[page_num])</code> 前面加上 <code>report.pages[page_num].rotate(90)</code>，看看合订本里的正文是否都转了方向。实验完别忘了改回。</p></li></ol>
+<p class="code-note">这一节的骨架还能做：抽取特定页、重排页序、只保留含某关键词的页面（先 <code>extract_text()</code> 判断再 <code>add_page</code>）。参考：<span class="source-ref">教材 §13.2 · PDF 第 270–273 页</span> · <a class="source-ref" href="https://pypdf.readthedocs.io/en/stable/" target="_blank" rel="noopener">pypdf 官方文档</a>。</p>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走四件事，给 PDF 重新装订</h2><p class="sec-dek">读文字用 PdfReader，装订新文件用 PdfWriter；解锁在 Reader 上，加密在 Writer 写出之前。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>PdfReader：读出文字</b><p><code>PdfReader('文件.pdf')</code> → <code>len(reader.pages)</code> 看页数 → <code>reader.pages[i].extract_text()</code> 取文字。加密文件先 <code>reader.decrypt('口令')</code>，返回非 0 才算成功。</p></div><div class="recap-card"><b>PdfWriter：重新装订</b><p><code>PdfWriter()</code> → <code>add_page(page)</code> → <code>write(f)</code>。旋转用 <code>page.rotate(90)</code>，叠加用 <code>page.merge_page(水印页)</code>，加密用 <code>writer.encrypt('口令')</code>（在 write 前）。</p></div><div class="recap-card"><b>旧书 → 新库</b><p>PyPDF2 的 <code>getPage</code>、<code>extractText</code>、<code>addPage</code> 等已过时；在 pypdf 6 用 <code>pages[0]</code>、<code>extract_text()</code>、<code>add_page()</code>。Reader 直接收路径，不一定再 <code>open(..., 'rb')</code>。</p></div><div class="recap-card"><b>合并项目的骨架</b><p>找 <code>.pdf</code> → 排序 → 逐个 <code>PdfReader</code> → <code>range(1, len(pages))</code> 跳过封面 → <code>add_page</code> → <code>write</code>。输出别放回输入文件夹。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课把镜头从“排好版”的 PDF 换到“能编辑”的 Word：用 python-docx 读取段落与 Run，写标题、分页和图片，再给每位客人生成一页邀请函。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>本课不设打卡，按自己的节奏学就好。卡住时，把报错最后一行或你的 PdfReader / PdfWriter 那几行记到学习笔记里；想分享合并后的页数也欢迎。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0028-word-processing.html">下一课：Word 文档自动化 →</a></h3><p>会读 PDF 之后，下一站是能编辑的 Word：段落、Run、样式、分页和图片，一次做一页邀请函。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>extract_text() 出来是空白或乱序？decrypt() 为什么返回 0 或 2？add_page 和 merge_page 到底差在哪？把样本或报错记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材 §13.1–13.2 · PDF 第 263–273 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter13" target="_blank" rel="noopener">Chapter 13 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>A. sheet["A1"].font = Font(bold=True)：用新 Font 整体替换 font 属性。</li>
+<li>reader.pages[0].extract_text()</li>
+<li>C. 只输出原来的第 2 页，并顺时针旋转 90°。</li>
+<li>writer.encrypt("swordfish")（在 write() 之前；也可写 writer.encrypt(user_password="swordfish")）</li>
+<li>1：range(1, len(report.pages)) 跳过下标 0 的封面。</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

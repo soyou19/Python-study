@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 06 课 · 在循环中途改道 | Python 自动化课堂</title>
+  <meta name="description" content="零基础 Python 第 6 课：用 break 提前离开循环、用 continue 跳过当前一轮，并写出一个输入 skip 或 quit 控制的重复问候程序。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0006-break-continue">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开全书地图"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航">
+        <a href="../reference/book-map.html">全书地图</a>
+        <a href="../reference/loops-cheatsheet.html">循环速查</a>
+        <a href="0005-for-range.html">第 05 课</a>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 06 · 教材第 2 章 · §2.7.6–2.7.7</p>
+            <h1 id="lesson-title">让循环<br><span class="accent">中途改道</span></h1>
+            <p class="hero-deck">前两课，循环要么把次数走完，要么等条件变 False。今天认识两个能直接改变路线的语句：break 立刻离开，continue 只跳过这一轮。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>1</b> 个可退出的循环</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">06</div>
+        </div>
+      </section>
+
+      <section class="win-card" aria-label="本课成果">
+        <div>
+          <p class="eyebrow">今天带走的一个本事</p>
+          <p class="win-title">写一个会重复问名字的小程序：输入 skip 就跳过，输入 quit 就结束。</p>
+          <p>你会用 <code>break</code> 提前离开整个循环，用 <code>continue</code> 跳过当前一轮，并知道两者会在哪一行把执行带去哪里。</p>
+        </div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会退出<br>会跳过</span></div>
+      </section>
+
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div>
+            <p class="rail-title">本课路线</p>
+            <nav class="rail-nav" aria-label="本课小节">
+              <a href="#warmup">00　热身：for 还记得吗</a>
+              <a href="#break">01　break：立刻离开循环</a>
+              <a href="#continue">02　continue：只跳过这一轮</a>
+              <a href="#build">03　写出可退出的循环</a>
+              <a href="#wrap">04　收束与下一步</a>
+            </nav>
+          </div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions">
+              <button class="text-button" type="button" data-print>打印本课</button>
+              <button class="text-button" type="button" data-reset-progress>重置本课进度</button>
+            </div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 58–61 页<br><a href="https://automatetheboringstuff.com/1e/chapter2" target="_blank" rel="noopener">官方第 1 版原文 ↗</a></p>
+        </div>
+
+        <article class="lesson-body">
+
+          <!-- 00 -->
+          <section class="chapter" id="warmup" aria-labelledby="h-warmup">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">00</span>
+              <div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">先用 1 分钟，想起 for 和累加器</h2><p class="sec-dek">今天要在 for 和 while 里改道，先确认上一课的 for 还读得顺。</p></div>
+            </header>
+            <article class="exercise quiz" id="check-1" data-exercise="check-1" data-hint="range(1, 4) 给出的值是 1、2、3；total 依次加上它们。" data-success="答对了：1 + 2 + 3 = 6。range(1, 4) 不包含 4。">
+              <div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div>
+              <h3>这段 for 循环会显示什么？</h3>
+              <pre class="prompt-code">total = 0
+<span class="tok-kw">for</span> n <span class="tok-kw">in</span> <span class="tok-fn">range</span>(<span class="tok-num">1</span>, <span class="tok-num">4</span>):
+    total = total + n
+<span class="tok-fn">print</span>(total)</pre>
+              <div class="options" role="group" aria-label="选择输出结果">
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>3</code></button>
+                <button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>6</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>10</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>15</code></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p>
+              <div class="quiz-explanation" hidden><p><code>range(1, 4)</code> 依次给出 1、2、3。total 从 0 开始，依次变成 1、3、6，循环结束后打印 6。</p></div>
+            </article>
+            <p class="code-note">如果这题不确定，回看<a href="0005-for-range.html#accumulate">第 05 课的累加器</a>。</p>
+          </section>
+
+          <!-- 01 -->
+          <section class="chapter" id="break" aria-labelledby="h-break">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">01</span>
+              <div><p class="eyebrow">立刻退出 · 约 7 分钟</p><h2 id="h-break">break：不再等下一轮</h2><p class="sec-dek">遇到 break，当前循环立即结束，跳到循环后面的第一条语句。</p></div>
+            </header>
+            <p class="lead">通常 <code>for</code> 会把所有值取完，<code>while</code> 会等到条件为 False。 <code>break</code> 给循环加了一个<strong>从内部立刻退出</strong>的出口。</p>
+            <figure class="code-card">
+              <figcaption class="code-cap"><span><span class="dot"></span>在 for 循环里遇到 break</span><button class="copy-btn" type="button" data-copy="#break-code">复制代码</button></figcaption>
+              <pre><code id="break-code"><span class="tok-kw">for</span> num <span class="tok-kw">in</span> <span class="tok-fn">range</span>(<span class="tok-num">1</span>, <span class="tok-num">6</span>):
+    <span class="tok-kw">if</span> num == <span class="tok-num">3</span>:
+        <span class="tok-kw">break</span>
+    <span class="tok-fn">print</span>(num)
+<span class="tok-fn">print</span>(<span class="tok-str">'结束'</span>)</code></pre>
+            </figure>
+            <p>运行后只会看到下面三行。num 到 3 时，<code>if</code> 条件为 True，于是执行 <code>break</code>：3 不会打印，4 和 5 也不会再取，执行直接跳到循环后面的 <code>print('结束')</code>。</p>
+            <pre class="term" role="group" aria-label="break 示例输出"><span class="out">1</span>
+<span class="out">2</span>
+<span class="out">结束</span></pre>
+            <div class="callout"><span class="callout-title">break 到底跳到哪里</span><p>它跳出的是<strong>整个循环</strong>，不是只跳出那个 <code>if</code>。循环后面同一缩进层级的代码会继续执行；循环里 <code>break</code> 后面的语句会被跳过。如果有多层嵌套循环，今天先记住：<code>break</code> 只会离开包含它的最内层循环。</p></div>
+            <p>在 <code>while True:</code> 里，条件永远为 True，所以必须靠 <code>break</code> 才能结束。书里用这个模式反复问名字，直到输入正确的词：</p>
+            <figure class="code-card">
+              <figcaption class="code-cap"><span><span class="dot"></span>while True 要配一个出口</span></figcaption>
+              <pre><code><span class="tok-kw">while</span> <span class="tok-num">True</span>:
+    <span class="tok-fn">print</span>(<span class="tok-str">'请输入 quit 结束'</span>)
+    answer = <span class="tok-fn">input</span>()
+    <span class="tok-kw">if</span> answer == <span class="tok-str">'quit'</span>:
+        <span class="tok-kw">break</span>
+<span class="tok-fn">print</span>(<span class="tok-str">'程序结束'</span>)</code></pre>
+            </figure>
+            <p class="code-note">核对依据：<span class="source-ref">教材 §2.7.6 · PDF 第 58–59 页</span>。</p>
+
+            <article class="exercise quiz" id="check-2" data-exercise="check-2" data-hint="num 到 3 时执行 break：它不会被打印，4、5 也不会再处理。" data-success="答对了：只打印 1、2。num 为 3 时 break 立刻退出循环，3、4、5 都被跳过。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div>
+              <h3>这段程序会打印哪些数字？</h3>
+              <pre class="prompt-code">for num in range(1, 6):
+    if num == 3:
+        break
+    print(num)</pre>
+              <div class="options" role="group" aria-label="选择输出序列">
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>1 2 3 4 5</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>1 2 3</code></button>
+                <button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>1 2</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>3 4 5</code></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p>
+              <div class="quiz-explanation" hidden><p>num 为 1、2 时正常打印；num 到 3 时，<code>if num == 3</code> 成立，<code>break</code> 立刻退出整个循环。所以不会再打印 3、4、5。</p></div>
+            </article>
+          </section>
+
+          <!-- 02 -->
+          <section class="chapter" id="continue" aria-labelledby="h-continue">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">02</span>
+              <div><p class="eyebrow">只跳一轮 · 约 7 分钟</p><h2 id="h-continue">continue：这轮先到这儿</h2><p class="sec-dek">遇到 continue，当前这一轮剩下的代码不执行，马上回到循环开头进入下一轮。</p></div>
+            </header>
+            <p class="lead"><code>continue</code> 不会结束循环。它只是把<strong>这一轮的剩余部分</strong>跳过去，然后继续下一轮——在 for 里就是取 range 的下一个值。</p>
+            <figure class="code-card">
+              <figcaption class="code-cap"><span><span class="dot"></span>跳过 3 这一轮</span><button class="copy-btn" type="button" data-copy="#continue-code">复制代码</button></figcaption>
+              <pre><code id="continue-code"><span class="tok-kw">for</span> num <span class="tok-kw">in</span> <span class="tok-fn">range</span>(<span class="tok-num">1</span>, <span class="tok-num">6</span>):
+    <span class="tok-kw">if</span> num == <span class="tok-num">3</span>:
+        <span class="tok-kw">continue</span>
+    <span class="tok-fn">print</span>(num)</code></pre>
+            </figure>
+            <p>输出是 <strong>1、2、4、5</strong>。num 为 3 时，<code>continue</code> 让程序跳过本轮剩下的 <code>print(3)</code>，直接去取下一个值 4；循环并没有结束。</p>
+            <pre class="term" role="group" aria-label="continue 示例输出"><span class="out">1</span>
+<span class="out">2</span>
+<span class="out">4</span>
+<span class="out">5</span></pre>
+            <div class="table-wrap">
+              <table>
+                <caption>表 1 · 两个语句，两个不同的去向。</caption>
+                <thead><tr><th>语句</th><th>对它所在的这一轮做什么</th><th>执行接下来去哪</th></tr></thead>
+                <tbody>
+                  <tr><td><code>break</code></td><td>立刻结束整个循环</td><td>循环后面的第一条语句</td></tr>
+                  <tr><td><code>continue</code></td><td>跳过本轮剩下的代码</td><td>回到循环开头，进入下一轮</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout callout--teal"><span class="callout-title">while 里的 continue 要小心</span><p>在 <code>while</code> 里遇到 <code>continue</code>，还会重新检查循环条件。如果让条件变 False 的更新语句写在 <code>continue</code> 后面，它可能永远被跳过，循环就停不下来。初学时，可以先用 <code>for</code> 练 <code>continue</code>。</p></div>
+            <p class="code-note">核对依据：<span class="source-ref">教材 §2.7.7 · PDF 第 59–61 页</span>。</p>
+
+            <article class="exercise quiz" id="check-3" data-exercise="check-3" data-hint="num 为 3 时 continue 只跳过 print(3)，4、5 还会继续处理。" data-success="答对了：输出 1、2、4、5。continue 只跳过本轮剩下的 print(3)，循环继续处理 4 和 5。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div>
+              <h3>这段程序的输出是哪一组？</h3>
+              <pre class="prompt-code">for num in range(1, 6):
+    if num == 3:
+        continue
+    print(num)</pre>
+              <div class="options" role="group" aria-label="选择输出序列">
+                <button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>1 2 4 5</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>1 2</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>1 2 3 4 5</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>1 2 4</code></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p>
+              <div class="quiz-explanation" hidden><p>只有 num 为 3 的那一轮碰到 continue。它跳过了那一次 <code>print(3)</code>，但 for 会继续取 4、5，所以输出 1、2、4、5。</p></div>
+            </article>
+
+            <article class="exercise answer-check" id="check-4" data-exercise="check-4" data-answers="continue" data-hint="这里只想跳过 3 这一轮，还要继续处理 4 和 5。结束整个循环用的是另一个词。" data-success="正确：continue 只跳过当前这一轮，for 会继续取下一个值。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div>
+              <h3>把横线换成正确的语句，让输出变成 1、2、4、5。</h3>
+              <pre class="question-code">for num in range(1, 6):
+    if num == 3:
+        <span class="tok-cm">__________</span>
+    print(num)</pre>
+              <form class="answer-form" novalidate>
+                <input id="blank-continue" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="填一个 Python 关键字" aria-label="填写跳过当前一轮的关键字" aria-describedby="blank-continue-feedback">
+                <button class="btn" type="submit">检查答案</button>
+              </form>
+              <p class="answer-feedback" id="blank-continue-feedback" data-quiz-feedback aria-live="polite">想一想：是结束整个循环，还是只跳过这一轮？</p>
+              <p class="exercise-hint">只填一个单词，小写，不用加括号或冒号。</p>
+            </article>
+          </section>
+
+          <!-- 03 -->
+          <section class="chapter" id="build" aria-labelledby="h-build">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">03</span>
+              <div><p class="eyebrow">动手写 · 约 9 分钟</p><h2 id="h-build">写出一个能跳过、也能退出的循环</h2><p class="sec-dek">用 while True 反复问名字：skip 跳过这次问候，quit 退出整个循环。</p></div>
+            </header>
+            <p class="lead">把两个关键字放进同一个程序：<code>continue</code> 处理“这次不算，下一轮再来”，<code>break</code> 处理“好，到这里结束”。</p>
+            <figure class="code-card">
+              <figcaption class="code-cap"><span><span class="dot"></span>greeting_loop.py · 完整程序</span><button class="copy-btn" type="button" data-copy="#greeting-code">复制代码</button></figcaption>
+              <pre><code id="greeting-code"><span class="tok-kw">while</span> <span class="tok-num">True</span>:
+    <span class="tok-fn">print</span>(<span class="tok-str">'请输入名字（输入 skip 跳过，输入 quit 结束）：'</span>)
+    name = <span class="tok-fn">input</span>()
+
+    <span class="tok-kw">if</span> name == <span class="tok-str">'skip'</span>:
+        <span class="tok-kw">continue</span>
+    <span class="tok-kw">if</span> name == <span class="tok-str">'quit'</span>:
+        <span class="tok-kw">break</span>
+
+    <span class="tok-fn">print</span>(<span class="tok-str">'你好，'</span> + name)
+
+<span class="tok-fn">print</span>(<span class="tok-str">'再见！'</span>)</code></pre>
+            </figure>
+            <p>读这段程序时，把每个关键字送到的地方说清楚：<code>continue</code> 回到 <code>while True</code> 的下一轮，<code>break</code> 跳到循环外、执行 <code>print('再见！')</code>，普通的 <code>name</code> 则继续走到问候语。注意最后两行 <code>print</code> 的缩进不同：问候语在循环里，再见只在循环结束后出现。</p>
+
+            <article class="exercise quiz" id="check-5" data-exercise="check-5" data-hint="每轮进来先把 count 加 1；当 count 第一次等于 3 时执行 break，然后才 print(count)。" data-success="答对了：count 从 0 加到 3 时执行 break，跳出循环后 print(count) 显示 3。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div>
+              <h3>这段 while True 最后会显示什么？</h3>
+              <pre class="prompt-code">count = 0
+while True:
+    count = count + 1
+    if count == 3:
+        break
+print(count)</pre>
+              <div class="options" role="group" aria-label="选择最终输出">
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>1</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>2</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>4</code></button>
+                <button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>3</code></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p>
+              <div class="quiz-explanation" hidden><p>count 先变成 1、2，都不满足 <code>count == 3</code>；下一轮 count 变成 3，条件成立，执行 <code>break</code> 离开循环，然后才执行循环外的 <code>print(count)</code>，显示 3。</p></div>
+            </article>
+
+            <h3>轮到你：输入四个回答</h3>
+            <ol class="steps">
+              <li><p><strong>保存程序。</strong>新建 <code>greeting_loop.py</code>，输入上面的完整代码并保存。想直接对照，可以打开<a href="../practice/0006-greeting-loop.py">本课示例文件</a>。</p></li>
+              <li><p><strong>运行。</strong>IDLE 中按 <strong>F5</strong>；或在终端进入保存文件的文件夹，输入 <code>python greeting_loop.py</code> 后回车。</p></li>
+              <li><p><strong>依次输入 小明、skip、小红、quit。</strong>小明和小红会被问候；skip 后不会出现问候；quit 后出现“再见！”并结束。</p></li>
+              <li><p><strong>再试一个边界：</strong>程序一启动就输入 <code>quit</code>。它会先显示输入提示行，然后不打印任何问候语，直接显示“再见！”。</p></li>
+            </ol>
+            <pre class="term" role="group" aria-label="重复问候程序的运行示例">请输入名字（输入 skip 跳过，输入 quit 结束）：
+<span class="user-input">小明</span>
+<span class="out">你好，小明</span>
+请输入名字（输入 skip 跳过，输入 quit 结束）：
+<span class="user-input">skip</span>
+请输入名字（输入 skip 跳过，输入 quit 结束）：
+<span class="user-input">小红</span>
+<span class="out">你好，小红</span>
+请输入名字（输入 skip 跳过，输入 quit 结束）：
+<span class="user-input">quit</span>
+<span class="out">再见！</span></pre>
+            <div class="callout callout--teal"><span class="callout-title">为什么不会永远问下去？</span><p><code>while True:</code> 的条件永远为 True，所以它不会靠条件变 False 退出；唯一的出口是 <code>if name == 'quit':</code> 里的 <code>break</code>。输入 <code>skip</code> 只是执行 <code>continue</code>，回到循环开头继续问，并不会结束程序。程序完全按你输入的词走不同的路。</p></div>
+            <p class="code-note">核对依据：<span class="source-ref">教材 §2.7.6–2.7.7 · PDF 第 58–61 页</span>；<a href="https://automatetheboringstuff.com/1e/chapter2" target="_blank" rel="noopener">英文第 1 版 Chapter 2</a>；<a href="https://docs.python.org/zh-cn/3/tutorial/controlflow.html" target="_blank" rel="noopener">Python 官方教程：4. 更多控制流工具</a>。</p>
+          </section>
+
+          <!-- 04 -->
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">04</span>
+              <div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，节奏由你定</h2><p class="sec-dek">break 和 continue 都能改变循环路线，但它们的终点完全不同。</p></div>
+            </header>
+            <div class="recap-grid">
+              <div class="recap-card"><b>break</b><p>立刻结束离它最近的循环，跳到循环后面的第一条语句。常常放在 <code>if</code> 里，按条件退出。</p></div>
+              <div class="recap-card"><b>continue</b><p>不结束循环，只跳过当前这一轮剩下的代码，回到循环开头进入下一轮。</p></div>
+              <div class="recap-card"><b>while True 与安全</b><p>条件永远为 True，必须有 <code>break</code> 之类的出口。真卡住时用 <strong>Ctrl-C</strong> 中断。</p></div>
+            </div>
+            <div class="callout callout--plain"><span class="callout-title">把“改道”带回生活</span><p>“名单里的空行先跳过，下一条”“遇到退出命令就停止”“用户名不对就在这一轮重新问”——这些都可以用 <code>continue</code> 或 <code>break</code> 表达。读循环时，不只问“重复几次”，还要问：“什么情况我该跳过？什么情况我该结束？”</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title">
+              <div>
+                <p class="eyebrow">按你的节奏</p>
+                <h3 id="leave-title">想继续时，直接说“进行下一课”</h3>
+                <p>本课不设打卡，按自己的节奏学就好。若运行卡住、看到报错，或想分享结果，随时把代码或错误最后一行记到学习笔记里。</p>
+              </div>
+              <div class="leave-stamp" aria-hidden="true">继续<br>学习</div>
+            </section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0007-functions.html">下一课：把代码装进函数 →</a></h3><p>用 <code>def</code> 定义自己的函数，用参数接收数据，用 <code>return</code> 把计算结果交回调用处。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong><code>break</code> 和 <code>continue</code> 能不能同时出现在一个循环里？为什么 <code>continue</code> 写在 while 里有时会停不下来？把你写的代码、问题或报错记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸">
+              <p><strong>本课依据</strong>　<span class="source-ref">教材 §2.7.6–2.7.7（PDF 第 58–61 页）</span> · <span class="source-ref">Ctrl-C 中断（PDF 第 60 页）</span></p>
+              <p><strong>拿来核对</strong>　<a href="https://automatetheboringstuff.com/1e/chapter2" target="_blank" rel="noopener">Automate the Boring Stuff · 1st ed. Chapter 2</a> · <a href="https://docs.python.org/zh-cn/3/tutorial/controlflow.html" target="_blank" rel="noopener">Python 官方教程：4. 更多控制流工具</a></p>
+              <p><strong>配套参考</strong>　<a href="../reference/loops-cheatsheet.html">循环速查：while、for 与 break/continue</a> · <a href="../reference/book-map.html">全书学习地图</a> · <a href="0005-for-range.html">上一课：固定次数的循环</a></p>
+            </div>
+            <section class="print-only" aria-label="打印用参考答案">
+              <h2>参考答案与解释</h2>
+              <ol>
+                <li><strong>6</strong>：range(1,4) 给 1、2、3，total 依次变为 1、3、6。</li>
+                <li><strong>1 2</strong>：num 为 3 时 break 立即结束整个循环。</li>
+                <li><strong>1 2 4 5</strong>：continue 只跳过 print(3) 那一轮，循环继续。</li>
+                <li><strong>continue</strong>：只跳过当前这一轮；break 会结束整个循环。</li>
+                <li><strong>3</strong>：count 变成 3 时 break，循环结束后打印 count。</li>
+              </ol>
+            </section>
+          </section>
+
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div>
+        <div><p><a href="../reference/book-map.html">全书地图</a> · <a href="../reference/loops-cheatsheet.html">循环速查</a> · <a href="0005-for-range.html">第 05 课</a></p><p><a href="#main">回到正文 ↑</a></p></div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

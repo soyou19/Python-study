@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 26 课 · Excel 进阶：样式、公式与图表 | Python 自动化课堂</title>
+  <meta name="description" content="数据搬进表格之后，再往前走一步：用字体和版面突出重点，让公式替你计算，把表头冻结起来，最后把数字画成一张条形图。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0026-excel-advanced">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0025-excel-basics.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 26 · 教材第 12 章 · §12.7–12.12</p>
+            <h1 id="lesson-title">让表格<br><span class="accent">会算，也会画</span></h1>
+            <p class="hero-deck">数据搬进表格之后，再往前走一步：用字体和版面突出重点，让公式替你计算，把表头冻结起来，最后把数字画成一张条形图。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>1</b> 张自动计算的乘法表</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">26</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">做一张会自己计算的乘法表：表头加粗、写公式、冻结窗格，再插入一张条形图。</p><p>用 <code>Font</code>、<code>PatternFill</code> 和 <code>Alignment</code> 设样式，用 <code>merge_cells</code>、<code>freeze_panes</code> 调版面，用公式让 Excel 算结果，用 <code>BarChart</code> 把数字画出来。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会美化<br>会画图</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身与今天的工具箱</a>
+<a href="#style">01　样式与版面：字体、宽高、合并、冻结</a>
+<a href="#formula">02　公式：让表格自己算</a>
+<a href="#chart">03　图表与乘法表项目</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 252 页<br><a href="https://automatetheboringstuff.com/1e/chapter12" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">前置回顾 · 约 3 分钟</p><h2 id="h-warmup">先热身：上一课的循环，还接得上吗？</h2><p class="sec-dek">第 25 课用 range 和 max_row 逐行改价。今天继续在同一张表上，让它好看、会算、会画图。</p></div></header>
+<article class="exercise quiz" data-exercise="check-1" data-hint="range 的终点不包含在内；要走到 7，终点要写到 7 + 1。" data-success="对：range(2, ws.max_row + 1) 的终点是 8，所以会依次给出 2、3、4、5、6、7，正好包含最后一行。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>上一课：<code>ws.max_row</code> 是 7。下面哪个 <code>range</code> 能依次给出 2、3、4、5、6、7？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>range(2, ws.max_row)</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>range(2, ws.max_row + 1)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>range(1, ws.max_row)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>range(ws.max_row)</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>range(start, stop)</code> 不包含 <code>stop</code>。<code>ws.max_row</code> 是 7，所以终点写 <code>ws.max_row + 1</code> 才会把第 7 行包含进来；写成 <code>range(2, ws.max_row)</code> 会漏掉最后一行。</p></div></article>
+<p>上一课的项目用 <code>ws.cell(row=..., column=...)</code> 改价格。这一课还是<strong>同一个 openpyxl、同一种工作簿</strong>，只是把重点从“读写数据”换成“版面、公式、图表”。答错可以回看 <a href="0025-excel-basics.html">第 25 课</a>。</p>
+<p class="lead">今天给表格加三样东西：<strong>样式</strong>让它好看，<strong>公式</strong>让它自己算，<strong>图表</strong>让数字一眼可比。</p>
+<div class="table-wrap"><table><caption>表 1 · 本课工具箱。</caption><thead><tr><th>想做的事</th><th>用到的工具</th><th>小节</th></tr></thead><tbody><tr><td>表头加粗、改字号、底色、居中</td><td><code>Font</code>、<code>PatternFill</code>、<code>Alignment</code></td><td>01</td></tr>
+<tr><td>调行高列宽、合并、冻结表头</td><td><code>row_dimensions</code>、<code>column_dimensions</code>、<code>merge_cells</code>、<code>freeze_panes</code></td><td>01</td></tr>
+<tr><td>让单元格自己计算</td><td>以 <code>=</code> 开头的公式字符串；<code>data_only=True</code> 读缓存</td><td>02</td></tr>
+<tr><td>把一行数字画成柱形图</td><td><code>Reference</code>、<code>BarChart</code>、<code>add_chart</code></td><td>03</td></tr></tbody></table></div>
+<div class="callout callout--teal"><span class="callout-title">先对齐版本：教材里的 Style 已经过时</span><p>教材 §12.7 的 <code>from openpyxl.styles import Font, Style</code> 和 <code>cell.style = Style(font=...)</code> 是 openpyxl 2.1.4 的写法。在本课实测的 <strong>3.1.5</strong> 里已经没有 <code>Style</code>，现在把 <code>Font(...)</code> 直接赋给 <code>cell.font</code>。图表也从 <code>openpyxl.charts</code> 改成了 <code>openpyxl.chart</code>。下面统一用当前能跑通的写法。</p></div>
+</section>
+<section class="chapter" id="style" aria-labelledby="h-style"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">样式与版面 · 约 9 分钟</p><h2 id="h-style">让重点一眼可见：字体、宽高、合并与冻结</h2><p class="sec-dek">样式不改数据，只改它“长什么样”。从 Font 开始，再把版面收拾整齐。</p></div></header>
+<p class="lead">先让表头跳出来。给单元格的 <code>.font</code> 赋一个 <code>Font</code> 对象：想加粗就 <code>bold=True</code>，想变大就写 <code>size=24</code>。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>Font 字体、PatternFill 底色、Alignment 对齐</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">from openpyxl.styles import Font, PatternFill, Alignment
+
+ws[&quot;A1&quot;] = &quot;销售月报&quot;
+ws[&quot;A1&quot;].font = Font(name=&quot;Microsoft YaHei&quot;, size=20, bold=True, color=&quot;B45633&quot;)
+ws[&quot;B2&quot;].font = Font(name=&quot;Times New Roman&quot;, bold=True)
+ws[&quot;C2&quot;].font = Font(size=24, italic=True)
+ws[&quot;D2&quot;].fill = PatternFill(&quot;solid&quot;, fgColor=&quot;FFF2CC&quot;)
+ws[&quot;D2&quot;].alignment = Alignment(horizontal=&quot;center&quot;)</code></pre></figure>
+<p><code>name</code> 是字体名，<code>size</code> 是字号（点），<code>bold</code>、<code>italic</code> 是布尔开关，<code>color</code> 是字色（6 位十六进制）。教材表 12-2 列了前四个；<code>color</code> 是常用的补充。<code>PatternFill("solid", fgColor="FFF2CC")</code> 把背景涂成浅黄，<code>Alignment(horizontal="center")</code> 让内容水平居中。三者都是把新建的对象赋给单元格的属性。 <span class="source-ref">教材 §12.7–12.8 · PDF 第 252–254 页</span></p>
+<article class="exercise quiz" data-exercise="check-2" data-hint="Font(bold=True) 先造出一个字体对象，再把它赋给单元格的 font 属性。" data-success="正确：Font(bold=True) 造出字体对象，赋给 A1 的 font 属性。教材的 Style(font=...) 写法在 3.x 已被移除。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>用当前的 openpyxl 3.x，想把 A1 的文字设为粗体，哪一行正确？（已 <code>from openpyxl.styles import Font</code>）</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>ws[&quot;A1&quot;].style = Font(bold=True)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>ws[&quot;A1&quot;].bold = True</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>ws[&quot;A1&quot;].font = Font(bold=True)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>Font(ws[&quot;A1&quot;], bold=True)</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>Font(bold=True)</code> 返回一个字体对象，要把它赋给 <code>cell.font</code>。单元格没有 <code>.bold</code> 属性，<code>Font()</code> 也不接收单元格；<code>Style</code> 只存在于旧版 openpyxl。</p></div></article>
+<h3>给行和列定尺寸，再合并与冻结</h3>
+<p><code>ws.row_dimensions[1].height = 30</code> 把第 1 行的高度调成 30；<code>ws.column_dimensions["B"].width = 20</code> 把 B 列的宽度调成 20。行高用行号作键，列宽用列字母作键。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>行高、列宽、合并单元格、冻结窗格</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">ws.row_dimensions[1].height = 30
+ws.column_dimensions[&quot;B&quot;].width = 20
+ws.merge_cells(&quot;A1:D1&quot;)          # 把 A1 到 D1 并成一个大标题格
+ws[&quot;A1&quot;] = &quot;6 × 6 乘法表&quot;         # 值写进左上角的格子
+ws.freeze_panes = &quot;A2&quot;           # 冻结第 1 行</code></pre></figure>
+<p>行高的范围是 0–409（默认 12.75 磅），列宽是 0–255 个字符（默认 8.43）；设为 0 会把行列隐藏。<code>merge_cells("A1:D1")</code> 把左上到右下合成一格，值放在左上角；<code>unmerge_cells("A1:D1")</code> 可以拆回原样。 <span class="source-ref">教材 §12.10 · PDF 第 255–258 页</span></p>
+<p>冻结窗格能让表头在滚动时一直留在眼前。规则是：你设的那个单元格，<strong>上方的所有行</strong>和<strong>左方的所有列</strong>被冻结，它自己所在的行和列不冻结。</p>
+<div class="table-wrap"><table><caption>表 2 · freeze_panes 的例子（据教材表 12-3）。</caption><thead><tr><th>freeze_panes 设为</th><th>滚动时始终可见的部分</th></tr></thead><tbody><tr><td><code>"A2"</code></td><td>第 1 行</td></tr>
+<tr><td><code>"B1"</code></td><td>A 列</td></tr>
+<tr><td><code>"C1"</code></td><td>A、B 两列</td></tr>
+<tr><td><code>"C2"</code></td><td>第 1 行 + A、B 两列</td></tr>
+<tr><td><code>"A1"</code> 或 <code>None</code></td><td>不冻结</td></tr></tbody></table></div>
+<article class="exercise answer-check" data-exercise="check-3" data-answers="B2||b2||&quot;B2&quot;||'B2'||&quot;b2&quot;||'b2'" data-hint="这个单元格上方的行和左方的列会被冻结；它所在的行和列不冻结。表头是第 1 行，产品名在 A 列。" data-success="正确：B2 上方的第 1 行和左方的 A 列会始终可见，B2 本身不冻结。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>表头是第 1 行，产品名在 A 列。要让第 1 行和 A 列在滚动时始终可见，<code>ws.freeze_panes</code> 应该设成哪个坐标？</h3><form class="answer-form" novalidate><input id="input-check-3" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="填单元格坐标" aria-label="填写 freeze_panes 应该设为哪个单元格坐标" aria-describedby="feedback-check-3"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-3" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">写成类似 A2 的坐标就可以，不需要写等号或 <code>ws.freeze_panes =</code>。</p></article>
+<p>对照表 2：<code>"A2"</code> 只冻结第 1 行，<code>"B1"</code> 只冻结 A 列；<code>"B2"</code> 则把第 1 行和 A 列都冻住。解冻可以设成 <code>None</code> 或 <code>"A1"</code>。</p>
+</section>
+<section class="chapter" id="formula" aria-labelledby="h-formula"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">公式 · 约 5 分钟</p><h2 id="h-formula">让单元格自己会算：公式</h2><p class="sec-dek">以等号开头的字符串就是公式。openpyxl 负责把它写进去，Excel 负责把它算出来。</p></div></header>
+<p class="lead">把 <code>=SUM(A1:A2)</code> 这样的公式，当成普通字符串写进单元格就行。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>把公式当文字写进单元格</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">ws[&quot;A1&quot;] = 200
+ws[&quot;A2&quot;] = 300
+ws[&quot;A3&quot;] = &quot;=SUM(A1:A2)&quot;
+ws[&quot;B1&quot;] = &quot;=A1*2&quot;
+wb.save(&quot;formula.xlsx&quot;)</code></pre></figure>
+<p>在 Excel 里打开这个文件，A3 会显示 500，B1 会显示 400。公式单元格里存的是公式文本，不是算好的数字。openpyxl 读回文件时默认也给你这段文本： <span class="source-ref">教材 §12.9 · PDF 第 254–255 页</span></p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>默认读取：看到的是公式</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">wb_formula = openpyxl.load_workbook(&quot;formula.xlsx&quot;)
+print(wb_formula.active[&quot;A3&quot;].value)     # =SUM(A1:A2)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">默认读取： =SUM(A1:A2)
+data_only=True： None</pre>
+<p>上面第二行是加上 <code>data_only=True</code> 再加载的结果。它读的是文件里保存的“缓存值”，并不会让 openpyxl 现场计算。openpyxl 刚写出的文件里还没有缓存值，所以得到 <code>None</code>。</p>
+<div class="callout"><span class="callout-title">data_only=True 读的是缓存，不是重新计算</span><p><code>data_only=True</code> 只返回 Excel 上次保存时缓存下来的结果。对<strong>刚由 openpyxl 创建并保存</strong>的文件，公式还没有被 Excel 计算过，所以读到 <code>None</code>。教材第 255 页的演示能读到 500；但用本课的 3.1.5 实测，openpyxl 刚保存的文件还读不到结果。只有文件被 Excel 打开、计算并保存后，缓存里才有结果可读。同一个文件可以加载两次：一次看公式，一次用 <code>data_only=True</code> 看缓存值。想用 Python 自己算，就用 Python 代码算，不靠 openpyxl 求值。</p></div>
+<article class="exercise quiz" data-exercise="check-4" data-hint="openpyxl 只把公式字符串写进文件，不会计算它；data_only=True 读的是 Excel 保存过的缓存值。这个文件刚被 Python 写出来，还没在 Excel 里保存过。" data-success="答对了：显示 None。openpyxl 没算这个公式，文件里也没有 Excel 留下的缓存值；不加 data_only 时 A3 读到的是 =SUM(A1:A2)。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>运行下面的程序，最后一行会显示什么？</h3><pre class="prompt-code">import openpyxl
+wb = openpyxl.Workbook()
+ws = wb.active
+ws[&quot;A1&quot;] = 200
+ws[&quot;A2&quot;] = 300
+ws[&quot;A3&quot;] = &quot;=SUM(A1:A2)&quot;
+wb.save(&quot;calc.xlsx&quot;)
+
+check = openpyxl.load_workbook(&quot;calc.xlsx&quot;, data_only=True)
+print(check.active[&quot;A3&quot;].value)</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>None · 还没有缓存</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>500 · SUM 的结果</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>&quot;=SUM(A1:A2)&quot; · 公式文本</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>0 · 未计算时默认值</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>wb.save()</code> 只保存公式字符串，不计算公式。之后马上用 <code>data_only=True</code> 加载，公式格子的缓存值是 <code>None</code>；要读到 500，需要先在 Excel 中打开、计算并保存，或直接用 Python 自己算。</p></div></article>
+</section>
+<section class="chapter" id="chart" aria-labelledby="h-chart"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">图表与项目 · 约 10 分钟</p><h2 id="h-chart">把数字画出来，再做一张乘法表</h2><p class="sec-dek">图表 = 选数据区 → 建图表 → 填数据 → 放到工作表上。最后把整课装进项目。</p></div></header>
+<p class="lead">教材 §12.10.4 用条形图展示一列数。现在的 openpyxl 把图表相关的东西放在 <code>openpyxl.chart</code>：用 <code>Reference</code> 圈出数据，用 <code>BarChart</code> 建图，再用 <code>ws.add_chart()</code> 把图放到工作表上。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>给乘法表的第 6 行（5 的乘法结果）插一张条形图</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">from openpyxl.chart import BarChart, Reference
+
+chart = BarChart()
+chart.title = &quot;5 的乘法结果&quot;
+data = Reference(ws, min_col=2, min_row=6, max_col=7)   # B6:G6
+cats = Reference(ws, min_col=2, min_row=1, max_col=7)   # B1:G1
+chart.add_data(data, from_rows=True, titles_from_data=False)
+chart.set_categories(cats)
+chart.width = 15
+chart.height = 8
+ws.add_chart(chart, &quot;I4&quot;)</code></pre></figure>
+<p>读 <code>Reference</code> 的关键：<code>min_col</code> / <code>max_col</code> 是左、右列的列号，<code>min_row</code> / <code>max_row</code> 是上、下行的行号。这里只写 <code>min_row=6</code>，<code>max_row</code> 默认和它一样，所以选中的是单行 <code>B6:G6</code>。行号和列号都从 1 开始，列用数字（B 列是 2），不是字母。</p>
+<p><code>chart.add_data(data, from_rows=True, titles_from_data=False)</code> 把 B6:G6 变成图表的一个系列。因为数据横着躺在一行里，要写 <code>from_rows=True</code>（按行当作系列）；如果不写，openpyxl 会把 6 个格子拆成 6 个系列。<code>set_categories(cats)</code> 用第 1 行的 1–6 作为横轴标签；<code>chart.title</code>、<code>x_axis.title</code>、<code>y_axis.title</code> 都是可选装饰。<code>ws.add_chart(chart, "I4")</code> 把图表的左上角锚在 I4 附近。想画折线图换成 <code>LineChart</code>，饼图换成 <code>PieChart</code>。 <span class="source-ref">教材 §12.10.4 · PDF 第 258–259 页</span></p>
+<div class="callout callout--teal"><span class="callout-title">教材的 2.1.4 图表写法，现在长这样</span><p>教材里的 <code>openpyxl.charts.Reference</code>、<code>Series</code>、<code>BarChart</code> 在新版位于 <code>openpyxl.chart</code>；当年用 <code>chartObj.drawing.top</code> 摆位置，现在直接给 <code>ws.add_chart(chart, "I4")</code> 一个锚点，并用 <code>chart.width</code>、<code>chart.height</code> 设大小。另外，教材第 259 页提醒“load_workbook 会把图表弄丢”；在本课实测的 3.1.5 里，载入含图表的工作簿再另存，图表仍保留。即使如此，先备份原件仍是好习惯。</p></div>
+<h3>项目：N×N 乘法表（教材的乘法表实践项目）</h3>
+<p>完整程序会生成一张 6×6 的乘法表：第 1 行和第 A 列是乘数标签（加粗），每个积都由公式算出来；表头有底色，列宽为 7，窗格冻结在 B2；右边还有合并标题和一张「5 的乘法结果」条形图。教材的乘法表用命令行接受 N；这里把 N 固定成 6，把注意力留给 openpyxl。 <span class="source-ref">教材乘法表项目 · PDF 第 261 页</span></p>
+<p>完整文件在 <a href="../practice/0026-excel-advanced.py">practice/0026-excel-advanced.py</a>，也在下面。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>0026-excel-advanced.py · 完整程序</span><button class="copy-btn" type="button" data-copy="#code-6">复制代码</button></figcaption><pre><code id="code-6"># 第 26 课 · Excel 进阶：样式、公式与图表
+# 运行：python practice/0026-excel-advanced.py
+# 生成 0026-multiplication-table.xlsx：6×6 乘法表（公式）、样式、合并、冻结窗格和条形图。
+
+from pathlib import Path
+import openpyxl
+from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.utils import get_column_letter
+from openpyxl.chart import BarChart, Reference
+
+N = 6
+HERE = Path(__file__).resolve().parent
+out_file = HERE / &quot;0026-multiplication-table.xlsx&quot;
+
+wb = openpyxl.Workbook()
+ws = wb.active
+ws.title = &quot;乘法表&quot;
+
+# 1) 第 1 行和第 A 列放乘数标签（A1 写一个乘号）
+ws.cell(row=1, column=1, value=&quot;×&quot;)
+for n in range(1, N + 1):
+    ws.cell(row=1, column=n + 1, value=n)
+    ws.cell(row=n + 1, column=1, value=n)
+
+# 2) 公式：每一个积都由“列标题 × 行标题”算出来
+for r in range(2, N + 2):
+    for c in range(2, N + 2):
+        col = get_column_letter(c)
+        ws.cell(row=r, column=c, value=f&quot;={col}1*A{r}&quot;)
+
+# 3) 样式：表头用白色粗体 + 深青底，全部居中；A 列标签也加粗
+header_font = Font(bold=True, color=&quot;FFFFFF&quot;)
+header_fill = PatternFill(&quot;solid&quot;, fgColor=&quot;1D6668&quot;)
+center = Alignment(horizontal=&quot;center&quot;)
+for c in range(1, N + 2):
+    cell = ws.cell(row=1, column=c)
+    cell.font = header_font
+    cell.fill = header_fill
+    cell.alignment = center
+for r in range(2, N + 2):
+    cell = ws.cell(row=r, column=1)
+    cell.font = Font(bold=True)
+    cell.alignment = center
+
+# 4) 列宽：每列 7 个字符宽
+for c in range(1, N + 2):
+    ws.column_dimensions[get_column_letter(c)].width = 7
+
+# 5) 冻结窗格：冻结第 1 行和 A 列（B2 的上方和左方）
+ws.freeze_panes = &quot;B2&quot;
+
+# 6) 在表格右边放一个合并的标题，再放一张条形图
+ws.merge_cells(&quot;I2:K2&quot;)
+ws[&quot;I2&quot;] = &quot;6 × 6 乘法表&quot;
+ws[&quot;I2&quot;].font = Font(size=16, bold=True)
+ws[&quot;I2&quot;].alignment = Alignment(horizontal=&quot;center&quot;)
+
+chart = BarChart()
+chart.title = &quot;5 的乘法结果&quot;
+chart.x_axis.title = &quot;乘数&quot;
+chart.y_axis.title = &quot;积&quot;
+data = Reference(ws, min_col=2, min_row=6, max_col=7)       # 第 6 行：5×1 到 5×6
+cats = Reference(ws, min_col=2, min_row=1, max_col=7)       # 第 1 行：类别 1 到 6
+chart.add_data(data, from_rows=True, titles_from_data=False)   # 这一行横向排列，所以按行取系列
+chart.set_categories(cats)
+chart.legend = None
+chart.width = 15
+chart.height = 8
+ws.add_chart(chart, &quot;I4&quot;)
+
+wb.save(out_file)
+print(&quot;已保存：&quot;, out_file.name)
+
+# 7) 读回来核对：公式、样式、合并、冻结
+check = openpyxl.load_workbook(out_file)
+cs = check[&quot;乘法表&quot;]
+print(&quot;B2 的公式：&quot;, cs[&quot;B2&quot;].value)
+print(&quot;F7 的公式：&quot;, cs[&quot;F7&quot;].value)
+print(&quot;A1 粗体：&quot;, cs[&quot;A1&quot;].font.bold)
+print(&quot;合并区域：&quot;, [str(r) for r in cs.merged_cells.ranges])
+print(&quot;冻结窗格：&quot;, cs.freeze_panes)
+
+# 8) data_only=True 读的是缓存结果：openpyxl 不会算公式，此时还没有缓存
+only = openpyxl.load_workbook(out_file, data_only=True)
+print(&quot;data_only 读 B2：&quot;, only[&quot;乘法表&quot;][&quot;B2&quot;].value)</code></pre></figure>
+<p>运行后应看到：</p>
+<pre class="term" role="group" aria-label="运行输出">已保存： 0026-multiplication-table.xlsx
+B2 的公式： =B1*A2
+F7 的公式： =F1*A7
+A1 粗体： True
+合并区域： ['I2:K2']
+冻结窗格： B2
+data_only 读 B2： None</pre>
+<p>看公式那句：<code>col = get_column_letter(c)</code> 把列号 2 变成字母 B；<code>f"={col}1*A{r}"</code> 为第 2 行第 2 列造出 <code>=B1*A2</code>，正好是 1 × 1。C2 是 <code>=C1*A2</code>（2 × 1），B3 是 <code>=B1*A3</code>（1 × 2）。双层的 <code>for</code> 把 6 × 6 个公式全部写进去。</p>
+<h3>动手：打开文件，再改一改</h3>
+<ol class="steps"><li><p>在课程文件夹里运行 <code>python practice/0026-excel-advanced.py</code>（或在 IDLE 中打开它按 F5）。它会在 practice 文件夹生成 <code>0026-multiplication-table.xlsx</code>。</p></li><li><p>用 Excel 打开它：点任意一个积（比如 B2），编辑栏里应是 <code>=B1*A2</code>，显示的值是 1；滚一滚，确认第 1 行和 A 列的标题不动；右边应能看到条形图和合并后的标题。</p></li><li><p>换一张图看：把脚本里 <code>data = Reference(..., min_row=6, ...)</code> 的 <code>min_row=6</code> 改成 <code>7</code>，把 <code>chart.title</code> 改成 <code>"6 的乘法结果"</code>，再把 <code>cats = Reference(...)</code> 的 <code>min_row=1</code> 保持不变。运行后图表会变成 6×1 到 6×6 的积。</p></li><li><p>换颜色和冻结：把 <code>header_fill</code> 里的 <code>1D6668</code> 换成 <code>B45633</code>；把 <code>ws.freeze_panes = "B2"</code> 改成 <code>"A2"</code>（只冻结第 1 行）。每次改完先预测，再运行、打开文件核对。</p></li></ol>
+<article class="exercise quiz" data-exercise="check-5" data-hint="add_chart 是 Worksheet 对象 ws 的方法，第二个参数是放置位置的锚点单元格坐标。" data-success="正确：ws.add_chart(chart, &quot;I4&quot;) 把图表放到工作表上，左上角锚在 I4 附近。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>图表对象 <code>chart</code> 已经填好数据。要把它放到工作表 <code>ws</code> 上，应该写哪一行？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>wb.add_chart(chart, &quot;I4&quot;)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>chart.add_to_sheet(ws, &quot;I4&quot;)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>ws.charts.append(chart)</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>ws.add_chart(chart, &quot;I4&quot;)</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>add_chart(chart, anchor)</code> 属于 Worksheet；<code>wb.add_chart</code> 和 <code>chart.add_to_sheet</code> 都不存在，<code>ws.charts</code> 也不是这样用的。</p></div></article>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">04</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事：会美化、会算、会画</h2><p class="sec-dek">样式让重点一眼可见，公式让表格自己计算，图表让数字开口说话。把它们装进同一张乘法表，就是你的第一个办公小作品。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>样式与版面</b><p>新建 <code>Font</code>、<code>PatternFill</code>、<code>Alignment</code>，赋给 <code>cell.font</code> / <code>.fill</code> / <code>.alignment</code>；行高列宽用 <code>row_dimensions</code> / <code>column_dimensions</code>；<code>merge_cells</code> 合并，<code>freeze_panes</code> 冻结。</p></div><div class="recap-card"><b>公式</b><p>以 <code>=</code> 开头的字符串写进单元格。默认读到公式文本；<code>data_only=True</code> 读 Excel 保存过的缓存值，openpyxl 自己不算公式。</p></div><div class="recap-card"><b>图表</b><p><code>Reference</code> 选数据区 → <code>BarChart()</code> → <code>add_data(...)</code> 和 <code>set_categories(...)</code> → <code>ws.add_chart(chart, "I4")</code>。数据在一行时要写 <code>from_rows=True</code>。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课换一种办公文件：用 Python 打开 PDF、提取文字，再把多份 PDF 合成一份。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>不用汇报，按自己的节奏把脚本跑一遍。图表没出来或公式读出 None 时，把代码和输出记到学习笔记里，再对照检查。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0027-pdf-processing.html">下一课：PDF 文档自动化 →</a></h3><p>下一课换一种办公文件：用 Python 从 PDF 里提取文字，再把多份文档合成一份。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>为什么 <code>data_only=True</code> 读到 None？<code>Font</code> 和旧版 <code>Style</code> 哪里不同？图表的 <code>Reference</code> 怎么数行列？把代码或报错最后一行记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材第 12 章 §12.7–12.12 · PDF 第 252–262 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter12" target="_blank" rel="noopener">Chapter 12 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>B · range(2, ws.max_row + 1)</li>
+<li>C · ws["A1"].font = Font(bold=True)</li>
+<li>B2（即 ws.freeze_panes = "B2"）</li>
+<li>A · None</li>
+<li>D · ws.add_chart(chart, "I4")</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

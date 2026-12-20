@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 37 课 · GUI 项目：自动填表与安全实践 | Python 自动化课堂</title>
+  <meta name="description" content="零基础 Python 第 37 课：拆解 PyAutoGUI 自动填表项目 formFiller.py，用虚构数据干跑，讲清暂停、隐私与实践边界。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0037-gui-automation-projects">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0036-pyautogui-basics.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 37 · 教材第 18 章 · §18.11–18.14</p>
+            <h1 id="lesson-title">GUI 项目：<br><span class="accent">自动填表与安全实践</span></h1>
+            <p class="hero-deck">把上一课的点击、输入、Tab 和方向键拼成一个自动填表项目：从列表读出每个人，逐项填写，核对页面，再提交。先学会让它安全地停，才配让它自动地跑。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>1</b> 个自动填表项目</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">37</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">看懂并改出一个自动填表流程：先干跑核对每个人的每一步，再谈在测试表单上实跑。</p><p>你会用 <code>for</code> 遍历字典列表，用 <code>typewrite</code> 和 Tab 填文本，用方向键选下拉和单选，用颜色检查等页面，并用暂停、虚拟数据和授权边界保护桌面与他人。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>先核对<br>守边界</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：上一课的防故障</a>
+<a href="#plan">01　拆解自动填表</a>
+<a href="#mechanics">02　输入、选择与提交</a>
+<a href="#safety-boundaries">03　安全、隐私与项目边界</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 384 页<br><a href="https://automatetheboringstuff.com/1e/chapter18" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">先热身：上一课的刹车还在吗</h2><p class="sec-dek">本课的脚本会真的点击和输入。先回忆上一课的安全绳，再写第一行代码。</p></div></header>
+<p>上一课我们设了防线：<code>PAUSE</code> 让每次 PyAutoGUI 调用后慢下来，<code>FAILSAFE</code> 会在鼠标冲向屏幕左上角时触发异常。先确认你还记得怎样叫停程序。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="想一个不用瞄准、把鼠标朝屏幕某个角一甩就能做到的动作。" data-success="正确：把鼠标快速移到屏幕左上角，下一次 PyAutoGUI 调用会抛出 FailSafeException 并停止。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>上一课的安全绳：PyAutoGUI 的 FailSafe 防故障怎样触发？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>按住 Ctrl 再按一下 C 键</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>把鼠标移到屏幕左上角</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>双击屏幕底部的任务栏</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>拔掉网线并等待五秒</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>开启 <code>FAILSAFE</code> 后，鼠标移到屏幕左上角会让 PyAutoGUI 抛出 <code>pyautogui.FailSafeException</code>。Ctrl-C 也能中断程序，但它需要终端有焦点，不是 FailSafe。</p></div></article>
+<p>本课所有表单数据都用虚构内容。在动真实鼠标之前，先在纸上或干跑程序里核对每一步；别把练习变成对真实同事或表单的打扰。</p>
+</section>
+<section class="chapter" id="plan" aria-labelledby="h-plan"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">项目第 1 步 · 约 7 分钟</p><h2 id="h-plan">自动填表：先把步骤拆成一张清单</h2><p class="sec-dek">教材用 Google Docs 示例表单做项目。界面可以变，但“填一条记录”的动作顺序是通用的。</p></div></header>
+<p class="lead">要把几百条记录逐条抄进网页表单？别急着写点击。先把<strong>填一条</strong>的每个动作写下来，再让 <code>for</code> 循环重复它。</p>
+<p>教材的示例表单有 5 项：Name、Greatest Fear(s)、Wizard Powers 下拉菜单、RoboCop 单选按钮、Additional Comments。先点击 Name 输入框拿到焦点，之后每填完一项就用 Tab 跳到下一项——这样只要量第一个输入框的坐标，不用给每个字段都找位置。</p>
+<ol class="steps"><li><p>点击 <strong>Name</strong> 输入框。</p></li><li><p>输入姓名，按 Tab。</p></li><li><p>输入“最大的恐惧”，按 Tab。</p></li><li><p>用<strong>向下键</strong>选魔法来源，按 Tab。</p></li><li><p>用<strong>向右键</strong>选 RoboCop 答案（第 1 个选项用空格），再按 Tab。</p></li><li><p>输入补充备注，按 Tab，把焦点送到 Submit 按钮。</p></li><li><p>按 Enter 提交，等待新页面加载。</p></li><li><p>点击 “Submit another response” 回到空表单，准备下一条。</p></li></ol>
+<p>每条数据用一个字典保存，所有字典放进列表。教材的 <code>formData</code> 长这样（节选，都是虚构示例）：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>formData 的一部分：列表里每个字典是一个人</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">formData = [
+    {'name': 'Alice', 'fear': 'eavesdroppers', 'source': 'wand',
+     'robocop': 4, 'comments': 'Tell Bob I said hi.'},
+    {'name': 'Bob', 'fear': 'bees', 'source': 'amulet',
+     'robocop': 4, 'comments': 'n/a'},
+]</code></pre></figure>
+<p><code>for person in formData:</code> 时，每轮 <code>person</code> 是一个字典：<code>person['name']</code> 取姓名，<code>person['source']</code> 取来源。键名要一致，拼错会立刻得到 <code>KeyError</code>。</p>
+<p>写代码前，先把浏览器最大化，用上一课量坐标的方法找出第一个输入框、Submit 按钮、提交后回表单链接的坐标，并记下 Submit 按钮的 RGB 颜色。换电脑、换浏览器、改字体或窗口没最大化，这些数字都可能变。程序开头设 <code>pyautogui.PAUSE = 0.5</code>，让每次调用之间留半秒。</p>
+<article class="exercise quiz" data-exercise="check-2" data-hint="formData 是列表，for 每次取出其中一个字典；person['name'] 用键取姓名。" data-success="正确，会分两行显示测试甲和测试乙。person 每轮是一个字典，person['name'] 取对应姓名。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>这段干跑会显示什么？</h3><pre class="prompt-code">formData = [
+    {'name': '测试甲', 'fear': '公开演讲'},
+    {'name': '测试乙', 'fear': '蜜蜂'},
+]
+for person in formData:
+    print(person['name'])</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>两行：测试甲，然后测试乙</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>两行：公开演讲，然后蜜蜂</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>一行：测试甲 测试乙</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>报错：字典不能用 for 遍历</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>formData</code> 是列表，循环变量 <code>person</code> 每轮绑定到一个字典。<code>person['name']</code> 取出键 <code>name</code> 的值，所以依次显示这两个姓名；写 <code>person['fear']</code> 才会显示恐惧内容。</p></div></article>
+</section>
+<section class="chapter" id="mechanics" aria-labelledby="h-mechanics"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">项目第 2 步 · 约 9 分钟</p><h2 id="h-mechanics">输入、Tab、方向键与提交</h2><p class="sec-dek">文本字段用 typewrite 加 Tab 跳到下一项；下拉菜单用向下键，单选按钮用向右键或空格。</p></div></header>
+<p class="lead">动作拆好了，现在把它们翻成 PyAutoGUI。下面的坐标和颜色只是教材的占位示例，必须换上你在自己测试屏幕上量到的值。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>先准备：坐标、颜色与 PAUSE（数字只是教材示例）</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">import pyautogui, time
+
+# 教材示例数字：必须在自己测试页面上重测，不要照抄
+nameField = (648, 319)
+submitButton = (651, 817)
+submitButtonColor = (75, 141, 249)
+submitAnotherLink = (760, 224)
+pyautogui.PAUSE = 0.5</code></pre></figure>
+<p>循环开头先留给你 5 秒中止，再用颜色检查等表单加载，然后点击 Name 输入框。填姓名和恐惧时，把 <code>'\t'</code> 接在文字后面，相当于“输入完再按 Tab”。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>循环开头：中止时间 → 等页面 → 点 Name → 填前两项</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">for person in formData:
+    print('5 秒内可按 Ctrl-C 退出……')
+    time.sleep(5)                 # 留给你中止的时间
+    while not pyautogui.pixelMatchesColor(
+            submitButton[0], submitButton[1], submitButtonColor):
+        time.sleep(0.5)           # 等按钮出现预期颜色
+    pyautogui.click(nameField[0], nameField[1])
+    pyautogui.typewrite(person['name'] + '\t')
+    pyautogui.typewrite(person['fear'] + '\t')</code></pre></figure>
+<p><code>time.sleep(5)</code> 不是“页面已加载”的证明，只是给你 5 秒中止。<code>while not pyautogui.pixelMatchesColor(...)</code> 才会反复确认 Submit 位置已经变成预期的 RGB 颜色。教材这个循环没有超时：页面一直不符合就会无限等。实际项目要加最大重试次数或秒数上限，等不到就打印原因并退出。</p>
+<p>下拉菜单 Wizard powers 用向下键选：教材顺序是 <strong>wand 1 次、amulet 2 次、crystal ball 3 次、money 4 次</strong>，每次选完都要按 Tab 进入下一题。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>下拉菜单：按 source 的值向下几次，再 Tab</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">if person['source'] == 'wand':
+    pyautogui.typewrite(['down', '\t'])
+elif person['source'] == 'amulet':
+    pyautogui.typewrite(['down', 'down', '\t'])
+elif person['source'] == 'crystal ball':
+    pyautogui.typewrite(['down', 'down', 'down', '\t'])
+elif person['source'] == 'money':
+    pyautogui.typewrite(['down', 'down', 'down', 'down', '\t'])</code></pre></figure>
+<article class="exercise quiz" data-exercise="check-3" data-hint="crystal ball 是第三个选项，所以从当前选项向下 3 次；选完还要按 Tab 到下一题。" data-success="正确：三次向下键选中 crystal ball，再按 Tab 进入下一题。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>教材的 Wizard powers 下拉菜单：向下 1 次是 wand，2 次是 amulet，3 次是 crystal ball，4 次是 money。某人的 source 是 'crystal ball'。填完上一项后，应把哪个按键列表交给 typewrite？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>['down', 'down', '\t']</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>['down', 'down', 'down', 'down', '\t']</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>['right', 'right', 'right', '\t']</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>['down', 'down', 'down', '\t']</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>教材的映射是 wand 1 次 down、amulet 2 次、crystal ball 3 次、money 4 次，最后都跟一个 Tab。对应列表是 ['down', 'down', 'down', '\t']。</p></div></article>
+<p>RoboCop 是单选按钮：1 号选项用空格选中；2 到 5 号分别先按 1 到 4 次向右键，然后按 Tab 去备注。教材用一串 if/elif；下面是干跑脚本里更短的 helper，规律相同。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>用列表重复代替五个分支：1 号用空格，2–5 号用 right 键</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">def robocop_keys(choice):
+    if choice == 1:
+        return [' ', '\t']              # 空格选中第一个选项
+    return ['right'] * (choice - 1) + ['\t']</code></pre></figure>
+<p><code>['right'] * 3</code> 会得到三个 right 的列表；<code>+ ['\t']</code> 表示选完后按 Tab。使用时调用 <code>pyautogui.typewrite(robocop_keys(person['robocop']))</code>。</p>
+<p>备注同样在末尾加 Tab：<code>pyautogui.typewrite(person['comments'] + '\t')</code>。然后按 Enter 提交，等新页面加载后点击回表单的链接；外层 for 会自动进入下一个人。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>每个 for 循环的末尾：提交 → 等待 → 回到空表单</span><button class="copy-btn" type="button" data-copy="#code-6">复制代码</button></figcaption><pre><code id="code-6">    pyautogui.typewrite(person['comments'] + '\t')
+    pyautogui.press('enter')
+    print('Clicked Submit.')
+    time.sleep(5)                # 教材用固定等待；更稳的是用颜色确认页面已就绪
+    pyautogui.click(submitAnotherLink[0], submitAnotherLink[1])</code></pre></figure>
+<div class="callout"><span class="callout-title">坐标会跑，先测再说</span>浏览器没最大化、换了系统或字体变大，坐标都可能变。永远用 mouseNow 在你自己的屏幕重新量；先在只有虚构数据的测试表单上跑通一条，再考虑下一条。不要拿真实个人资料练手。</div>
+<h3>小项目：用离线干跑排一遍三个人的步骤</h3>
+<p>不碰真实键盘和鼠标，也能验证填表的逻辑：<a href='../practice/0037-gui-automation-projects.py'><code>0037-gui-automation-projects.py</code></a> 读取虚构的 <code>formData</code>，把每个人要发的动作逐条打印出来。它不导入 pyautogui，也不会提交任何表单。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>0037-gui-automation-projects.py · 完整可运行（不需要第三方库）</span><button class="copy-btn" type="button" data-copy="#code-7">复制代码</button></figcaption><pre><code id="code-7">&quot;&quot;&quot;第 37 课 · 自动填表计划的离线干跑。
+
+运行：python 0037-gui-automation-projects.py
+本文件不导入 pyautogui，不会移动鼠标、按键盘或提交任何表单。
+它只把每个人要执行的动作排成清单，帮你先核对逻辑。
+这些姓名和备注都是虚构的测试数据。
+&quot;&quot;&quot;
+
+formData = [
+    {&quot;name&quot;: &quot;测试甲&quot;, &quot;fear&quot;: &quot;公开演讲&quot;, &quot;source&quot;: &quot;wand&quot;,
+     &quot;robocop&quot;: 2, &quot;comments&quot;: &quot;虚构数据，仅供练习。&quot;},
+    {&quot;name&quot;: &quot;测试乙&quot;, &quot;fear&quot;: &quot;蜜蜂&quot;, &quot;source&quot;: &quot;crystal ball&quot;,
+     &quot;robocop&quot;: 4, &quot;comments&quot;: &quot;不要填真实信息。&quot;},
+    {&quot;name&quot;: &quot;测试丙&quot;, &quot;fear&quot;: &quot;断电&quot;, &quot;source&quot;: &quot;money&quot;,
+     &quot;robocop&quot;: 1, &quot;comments&quot;: &quot;先在测试页面核对。&quot;},
+]
+
+SOURCE_KEYS = {
+    &quot;wand&quot;: [&quot;down&quot;],
+    &quot;amulet&quot;: [&quot;down&quot;, &quot;down&quot;],
+    &quot;crystal ball&quot;: [&quot;down&quot;, &quot;down&quot;, &quot;down&quot;],
+    &quot;money&quot;: [&quot;down&quot;, &quot;down&quot;, &quot;down&quot;, &quot;down&quot;],
+}
+
+
+def robocop_keys(choice):
+    &quot;&quot;&quot;返回选择 RoboCop 选项后按 Tab 的按键列表。&quot;&quot;&quot;
+    if choice == 1:
+        return [&quot; &quot;, &quot;\t&quot;]              # 第一个选项用空格选中
+    return [&quot;right&quot;] * (choice - 1) + [&quot;\t&quot;]
+
+
+def text_action(text):
+    &quot;&quot;&quot;模拟 typewrite：文本后加 Tab，跳到下一项。&quot;&quot;&quot;
+    return &quot;typewrite(&quot; + repr(text + &quot;\t&quot;) + &quot;)&quot;
+
+
+for person in formData:
+    print(&quot;=== &quot; + person[&quot;name&quot;] + &quot; ===&quot;)
+    print(&quot;1. click(nameField)  # 点击 Name 输入框&quot;)
+    print(&quot;2. &quot; + text_action(person[&quot;name&quot;]))
+    print(&quot;3. &quot; + text_action(person[&quot;fear&quot;]))
+    print(&quot;4. typewrite(&quot; + repr(SOURCE_KEYS[person[&quot;source&quot;]] + [&quot;\t&quot;]) + &quot;)&quot;)
+    print(&quot;5. typewrite(&quot; + repr(robocop_keys(person[&quot;robocop&quot;])) + &quot;)&quot;)
+    print(&quot;6. &quot; + text_action(person[&quot;comments&quot;]))
+    print(&quot;7. press('enter')  # 提交&quot;)
+    print(&quot;8. 等页面加载后 click(submitAnotherLink)  # 回到空表单&quot;)
+    print()
+
+print(&quot;干跑结束：没有移动真实鼠标，也没有提交任何表单。&quot;)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">=== 测试甲 ===
+1. click(nameField)  # 点击 Name 输入框
+2. typewrite('测试甲\t')
+3. typewrite('公开演讲\t')
+4. typewrite(['down', '\t'])
+5. typewrite(['right', '\t'])
+6. typewrite('虚构数据，仅供练习。\t')
+7. press('enter')  # 提交
+8. 等页面加载后 click(submitAnotherLink)  # 回到空表单
+
+=== 测试乙 ===
+1. click(nameField)  # 点击 Name 输入框
+2. typewrite('测试乙\t')
+3. typewrite('蜜蜂\t')
+4. typewrite(['down', 'down', 'down', '\t'])
+5. typewrite(['right', 'right', 'right', '\t'])
+6. typewrite('不要填真实信息。\t')
+7. press('enter')  # 提交
+8. 等页面加载后 click(submitAnotherLink)  # 回到空表单
+
+=== 测试丙 ===
+1. click(nameField)  # 点击 Name 输入框
+2. typewrite('测试丙\t')
+3. typewrite('断电\t')
+4. typewrite(['down', 'down', 'down', 'down', '\t'])
+5. typewrite([' ', '\t'])
+6. typewrite('先在测试页面核对。\t')
+7. press('enter')  # 提交
+8. 等页面加载后 click(submitAnotherLink)  # 回到空表单
+
+干跑结束：没有移动真实鼠标，也没有提交任何表单。</pre>
+<ol class="steps"><li><p>打开<a href="../practice/0037-gui-automation-projects.py">示例文件</a>，另存一份自己的练习副本，在终端运行 <code>python 0037-gui-automation-projects.py</code>。</p></li><li><p>先核对：测试甲用 wand 所以下移 1 次，robocop 是 2 所以右移 1 次；测试丙的 robocop 是 1，应当用空格选中。</p></li><li><p>改一次：把测试丙的 <code>robocop</code> 改成 5 再运行，找到第 5 步应变成四个 right 加 Tab。想一想为什么是 4 次而不是 5 次。</p></li><li><p>再改一次：把测试甲改成 <code>source: amulet</code>，先预测第 4 步的列表，再运行核对。</p></li></ol>
+</section>
+<section class="chapter" id="safety-boundaries" aria-labelledby="h-safety-boundaries"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">项目收尾与边界 · 约 9 分钟</p><h2 id="h-safety-boundaries">能停下、能解释，才去碰真实桌面</h2><p class="sec-dek">自动填表脚本会向真实焦点窗口发送点击和按键。暂停、测试数据、范围和许可，是四条不能省的安全带。</p></div></header>
+<p class="lead">GUI 自动化对屏幕内容几乎是“盲”的。教材小结说：得到错误指令时，程序应快速崩溃——崩溃很烦，但比继续做错事好得多。</p>
+<div class="table-wrap"><table><caption>表 1 · 自动填表脚本的刹车，再加一个超时上限</caption><thead><tr><th>保护</th><th>写法</th><th>挡住什么</th></tr></thead><tbody><tr><td>每次调用后暂停</td><td><code>pyautogui.PAUSE = 0.5</code></td><td>让每个鼠标或键盘动作之间留出反应时间。</td></tr>
+<tr><td>每轮 5 秒中止窗</td><td><code>print(...)</code> 后 <code>time.sleep(5)</code></td><td>按 Ctrl-C，或把鼠标甩向左上角触发 FailSafe。</td></tr>
+<tr><td>等页面颜色</td><td><code>pyautogui.pixelMatchesColor(...)</code></td><td>Submit 处的颜色不符合预期时，不继续点。</td></tr>
+<tr><td>限制等待次数</td><td>给 while 加最大重试次数或秒数</td><td>教材的 while 等不到颜色会一直等；超时要主动停下。</td></tr></tbody></table></div>
+<p>注意：<code>time.sleep(5)</code> 只是给页面加载留时间，不是“已加载”的证明；颜色检查更接近确认，但也不能无限等。任何等待都应设置上限，等不到就打印原因并停止。</p>
+<article class="exercise answer-check" data-exercise="check-4" data-answers="time.sleep(5)||time.sleep(5.0)" data-hint="这是普通的程序暂停：写 time.sleep(...)，括号里是 5 秒。不是按键，也不是 pyautogui 的函数。" data-success="正确：time.sleep(5) 让程序停 5 秒，你就有机会按 Ctrl-C 或把鼠标快速移到左上角。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>每一轮开始前，程序打印提示并暂停 5 秒，给你按 Ctrl-C 或甩鼠标到左上角的机会。请补全空白处的暂停语句（程序已经 <code>import time</code>）。</h3><pre class="question-code">for person in formData:
+    print('5 秒内可以按 Ctrl-C 退出……')
+    ____________________      # 留出中止机会
+    # ……等待页面颜色、点击并填表</pre><form class="answer-form" novalidate><input id="input-check-4" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：time.sleep(1)" aria-label="填写让每轮开始前暂停 5 秒的语句" aria-describedby="feedback-check-4"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-4" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">用 <code>time</code> 模块的 <code>sleep</code> 函数，把秒数放进括号里。不要写成 <code>pyautogui.PAUSE</code>，它只在 PyAutoGUI 每次调用后生效。</p></article>
+<div class="callout"><span class="callout-title">真实桌面与隐私红线</span>只在你有权使用的电脑和测试表单上练习，数据用虚构的。不要把真实姓名、邮箱、住址、密码或客户资料写进脚本，也不要发给来路不明的表单。如果任务必须处理真实数据：先获得授权，只取必要字段，不截图无关窗口，不把结果发到未授权的地方。别人正在用的电脑、正式业务系统和生产账号，都不要拿来试验。</div>
+<p>正式运行前，问自己四个问题：① 这是测试表单和虚构数据吗？② 浏览器最大化了、坐标和颜色都在本机重测了吗？③ <code>PAUSE</code> 和 <code>FAILSAFE</code> 开着，手能立刻按 Ctrl-C 或把鼠标甩到左上角吗？④ 所有等待都有上限、出错会停下吗？</p>
+<h3>教材的另外三个实践项目：只懂原理，不要求动手</h3>
+<p>教材在 §18.14 还提出三个实践项目。本课只做原理说明，不要求写代码，更不要实际去打扰真实桌面与别人。</p>
+<div class="table-wrap"><table><caption>表 2 · §18.14 的三个实践项目：知道原理与红线即可</caption><thead><tr><th>项目</th><th>教材原理</th><th>边界</th></tr></thead><tbody><tr><td>看起来很忙</td><td>用循环每隔约 10 秒把鼠标移动一点点，让靠“鼠标多久没动”判断空闲的即时通信软件不显示离开。</td><td>这会伪造在线状态。只了解原理，别用来欺骗同事、绕过管理或干扰别人。</td></tr>
+<tr><td>即时通信机器人</td><td>搜索联系人 → 打开消息窗口 → 输入通知；要处理朋友离线、窗口移动或弹窗，发送前用截图与检测确认。</td><td>用测试账号，不群发、不骚扰真实联系人；聊天内容是隐私，遵守平台规则。</td></tr>
+<tr><td>玩游戏机器人</td><td>对游戏画面截图、识别食材、点击对应按钮；教材的附加指南以 Flash 游戏 Sushi Go Round 为例。</td><td>可能违反游戏规则、破坏公平。只把思路当作图像识别和循环的练习，不用于线上多人游戏作弊。</td></tr></tbody></table></div>
+<p>这三个项目和自动填表一样，都是“观察屏幕状态 → 发送点击或按键 → 再观察”。区别在于：你的目的正当吗？获得许可了吗？会不会打扰别人、泄露隐私或破坏规则？</p>
+<article class="exercise quiz" data-exercise="check-5" data-hint="pixelMatchesColor 在给定 x、y 的颜色正好等于指定 RGB 时返回 True；while not 表示不匹配就继续重试。" data-success="正确：它反复检查 Submit 坐标处的像素是不是 submitButtonColor；对上颜色才跳出循环，继续填表。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>教材的自动填表程序在每个 for 循环里都执行下面的等待。它在等什么？</h3><pre class="prompt-code">while not pyautogui.pixelMatchesColor(submitButton[0], submitButton[1], submitButtonColor):
+    time.sleep(0.5)</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>等鼠标自己移动到 Submit 按钮上</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>每隔半秒自动点击一次 Submit</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>等 Submit 位置出现预期的按钮颜色</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>统计屏幕上一共有几种按钮颜色</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>pyautogui.pixelMatchesColor(x, y, 颜色)</code> 在指定位置颜色匹配时返回 <code>True</code>。<code>while not ...</code> 会每 0.5 秒重试，借此判断页面像加载好了；它不是点击，也不会移动鼠标。实际程序要加超时上限。</p></div></article>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，节奏由你定</h2><p class="sec-dek">自动填表不是“让程序乱点”，而是把流程拆小、逐步核对、随时能停。最后带走三件事。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>先拆后写</b><p>把填一条的步骤写成清单：点击 Name → 输入后用 Tab 跳转 → 方向键处理选项 → Enter 提交 → 等页面 → 回空表单；再用 <code>for person in formData</code> 重复。</p></div><div class="recap-card"><b>选项与等待</b><p>wand 1 次 down、amulet 2 次、crystal ball 3 次、money 4 次；RoboCop 1 用空格，2–5 用 1–4 次 right。用 <code>pixelMatchesColor</code> 等页面，并给等待加超时。</p></div><div class="recap-card"><b>安全与边界</b><p><code>PAUSE</code>、每轮 <code>time.sleep(5)</code>、确认与超时是刹车；只在测试表单上用虚构数据，不拿真实隐私或别人的桌面练手。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>这是 GUI 自动化路线的最后一课。可以拿教材 §18.13 的 9 道习题自测，然后回到课程总览，挑一个自己的小任务——从干跑和测试数据开始。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>课程到这里告一段落。想实践时，先确认是你自己的电脑、测试表单和虚构数据；做错或被卡住，把干跑输出或报错记到学习笔记里。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="../reference/book-map.html">回到课程总览 →</a></h3><p>这是 GUI 自动化路线的最后一课。回课程总览按需复习，或挑一个自己的小任务，从一份不碰真实桌面的干跑单开始。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>为什么是 <code>person['name']</code> 不是 <code>person[name]</code>？Tab 跳错了格子怎么办？页面加载慢、颜色对不上怎么办？把你量到的坐标和干跑清单记到学习笔记里，再对照检查。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材第 18 章 §18.11–18.14 · PDF 第 384–392 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter18" target="_blank" rel="noopener">Chapter 18 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>把鼠标移到屏幕左上角，触发 FailSafeException。</li>
+<li>两行：测试甲，然后测试乙。</li>
+<li>['down', 'down', 'down', '\t']：3 次 down 后 Tab。</li>
+<li>time.sleep(5)</li>
+<li>等 submitButton 位置出现预期的按钮颜色（Submit 像加载好了）。</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

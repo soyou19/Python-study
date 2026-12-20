@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>课程总览 · 37 课全目录 | Python 自动化课堂</title>
+  <meta name="description" content="Python 自动化课堂课程首页：共 37 课、18 章、4 个学习阶段，含主教材说明、两条学习路径、PDF 章节页码、完整课表与 8 张速查表。">
+  <meta name="theme-color" content="#f5efe3">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <style>
+    /* Homepage-only additions. Shared course.css is used unchanged. */
+    .catalog-hero { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:clamp(1.2rem,4vw,3.5rem); align-items:center; }
+    .catalog-hero h1 { max-width:12.5em; font-size:clamp(2.3rem,5.4vw,4.6rem); }
+    .catalog-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem 1.15rem; margin-top:1.35rem; }
+    .catalog-actions .btn { text-decoration:none; }
+    .catalog-link { color:var(--accent-dark); font-size:.86rem; font-weight:650; }
+    .catalog-mark { display:grid; place-items:center; align-content:center; width:clamp(9.4rem,16.5vw,12.3rem); aspect-ratio:1; border:1px solid var(--rule-strong); border-radius:50%; background:radial-gradient(circle at 35% 30%,#fffaf0,#efe2cb 72%); box-shadow:inset 0 0 0 .45rem rgba(255,255,255,.32),0 14px 34px rgba(45,36,21,.08); transform:rotate(2.5deg); }
+    .catalog-mark-top, .catalog-mark-bottom { color:var(--muted); font-size:.68rem; font-weight:750; line-height:1.5; letter-spacing:.14em; }
+    .catalog-mark strong { color:var(--accent); font-family:var(--serif); font-size:clamp(4.2rem,8vw,6rem); font-weight:600; line-height:.95; letter-spacing:-.06em; }
+    .book-strip { display:grid; grid-template-columns:auto minmax(0,1fr); gap:1rem 1.1rem; align-items:center; margin-top:1.25rem; padding:1rem 1.2rem; border:1px solid var(--rule); border-radius:14px; background:rgba(255,252,244,.52); }
+    .book-strip-label { display:inline-flex; align-items:center; justify-content:center; padding:.32rem .72rem; border:1px solid var(--rule-strong); border-radius:999px; background:var(--paper-2); color:var(--accent-dark); font-size:.74rem; font-weight:800; line-height:1.5; letter-spacing:.1em; white-space:nowrap; }
+    .book-strip h2 { margin:0; font-family:var(--serif); font-size:clamp(1.08rem,2vw,1.25rem); font-weight:650; line-height:1.45; letter-spacing:-.01em; text-wrap:balance; }
+    .book-strip p { margin:.2rem 0 0; color:var(--muted); font-size:.82rem; line-height:1.7; }
+    .book-strip strong { color:var(--ink-soft); font-weight:700; }
+    .rhythm-panel { position:relative; overflow:hidden; display:grid; grid-template-columns:minmax(0,1.04fr) minmax(0,1fr); gap:1.4rem 2.5rem; align-items:center; margin:1.25rem 0 2.8rem; padding:clamp(1.4rem,3vw,2rem); border-radius:22px; color:#f6efdf; background:linear-gradient(120deg,#122b2a 0%,#1b413c 60%,#275247 100%); box-shadow:var(--shadow); }
+    .rhythm-panel::after { content:""; position:absolute; right:-6rem; top:-8rem; width:20rem; height:20rem; border:1px solid rgba(231,179,110,.25); border-radius:50%; box-shadow:0 0 0 2.4rem rgba(231,179,110,.035),0 0 0 5rem rgba(231,179,110,.025); pointer-events:none; }
+    .rhythm-copy, .rhythm-points { position:relative; z-index:1; }
+    .rhythm-panel .eyebrow { color:var(--gold); }
+    .rhythm-panel h2 { margin:.3rem 0 .5rem; color:#fff8e9; font-family:var(--serif); font-size:clamp(1.55rem,3.2vw,2.3rem); font-weight:650; line-height:1.3; letter-spacing:-.025em; text-wrap:balance; }
+    .rhythm-lead { margin:0; color:#d6e1d8; font-family:var(--sans); font-size:.93rem; line-height:1.8; }
+    .rhythm-points { display:grid; gap:.55rem; margin:0; padding:0; list-style:none; font-family:var(--sans); }
+    .rhythm-points li { display:grid; grid-template-columns:4.7rem minmax(0,1fr); gap:.55rem; align-items:baseline; margin:0; padding:.55rem .72rem; border:1px solid rgba(241,226,195,.2); border-radius:10px; background:rgba(255,255,255,.055); font-size:.82rem; line-height:1.6; }
+    .rhythm-points strong { color:var(--gold); font-weight:750; }
+    .rhythm-points span { color:#d6e1d8; }
+    #rhythm, #catalog, #cheatsheets, .phase, .chapter-card { scroll-margin-top:1.2rem; }
+    .path-overview { margin:0 0 2.9rem; }
+    .section-heading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:.55rem 2rem; margin-bottom:1rem; }
+    .section-heading .ref-section-title { margin:.22rem 0 0; }
+    .section-dek { margin:0; color:var(--muted); font-family:var(--sans); font-size:.82rem; line-height:1.68; }
+    .path-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+    .path-card { display:flex; flex-direction:column; min-width:0; padding:1.3rem 1.4rem 1.1rem; border:1px solid var(--rule); border-top:4px solid var(--accent); border-radius:0 0 16px 16px; background:rgba(255,252,244,.55); color:var(--ink); text-decoration:none; box-shadow:0 8px 24px rgba(38,44,31,.035); transition:border-color .15s ease,background .15s ease,box-shadow .15s ease; }
+    .path-card:hover { border-color:var(--accent); background:#fffaf0; color:var(--ink); box-shadow:0 12px 30px rgba(38,44,31,.07); }
+    .path-card--auto { border-top-color:var(--teal); }
+    .path-card--auto:hover { border-color:var(--teal); background:#f7fbf3; }
+    .path-part { color:var(--accent-dark); font-size:.72rem; font-weight:800; line-height:1.5; letter-spacing:.12em; }
+    .path-card--auto .path-part { color:var(--teal); }
+    .path-card h3 { margin:.18rem 0 .35rem; font-family:var(--serif); font-size:clamp(1.38rem,2.4vw,1.85rem); font-weight:650; line-height:1.32; letter-spacing:-.015em; }
+    .path-range { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem .7rem; margin:.1rem 0 .5rem; color:var(--ink-soft); font-family:var(--sans); font-size:.82rem; font-weight:700; line-height:1.6; }
+    .path-range span { padding:.08rem .55rem; border:1px solid var(--rule); border-radius:999px; background:rgba(255,255,255,.36); color:var(--muted); font-size:.7rem; font-weight:650; }
+    .path-desc { margin:0 0 1rem; color:var(--muted); font-family:var(--sans); font-size:.87rem; line-height:1.72; }
+    .path-foot { display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-top:auto; padding-top:.7rem; border-top:1px solid #d9cebc; color:var(--accent-dark); font-family:var(--sans); font-size:.79rem; font-weight:700; line-height:1.6; }
+    .path-card--auto .path-foot { color:var(--teal); }
+    .path-arrow { flex:0 0 auto; font-size:1rem; line-height:1; }
+    .catalog-heading { display:grid; grid-template-columns:minmax(0,1fr) minmax(17rem,32rem); gap:1rem 2rem; align-items:end; margin-bottom:1.05rem; }
+    .catalog-note { margin:0; padding:.75rem 1rem; border-left:3px solid var(--gold); background:#efe6d5; color:var(--muted); font-family:var(--sans); font-size:.8rem; line-height:1.7; }
+    .catalog-note strong { color:var(--ink-soft); }
+    .phase-jump { display:flex; flex-wrap:wrap; gap:.5rem; margin:0 0 1.7rem; }
+    .phase-jump a { display:inline-flex; align-items:center; gap:.45rem; padding:.36rem .76rem; border:1px solid var(--rule); border-radius:999px; background:rgba(255,252,244,.5); color:var(--ink-soft); font-family:var(--sans); font-size:.8rem; font-weight:650; line-height:1.5; text-decoration:none; transition:border-color .15s ease,background .15s ease; }
+    .phase-jump a:hover { border-color:var(--accent); background:#fffaf0; color:var(--accent-dark); }
+    .phase-jump a span { color:var(--accent-dark); font-family:var(--serif); font-weight:600; letter-spacing:.02em; }
+    .catalog .phase { margin-top:2.25rem; }
+    .phase-head .phase-part { margin:0 0 .22rem; color:var(--accent-dark); font-family:var(--sans); font-size:.72rem; font-weight:750; line-height:1.55; letter-spacing:.015em; }
+    .phase-head h2 { text-wrap:balance; }
+    .chapter-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; align-items:stretch; }
+    .chapter-card { min-width:0; padding:1.05rem 1.1rem .8rem; border:1px solid var(--rule); border-radius:16px; background:rgba(255,252,244,.58); box-shadow:0 7px 21px rgba(38,44,31,.035); }
+    .chapter-head { display:flex; flex-wrap:wrap; align-items:center; gap:.2rem .55rem; }
+    .chapter-head .ch-no { display:inline-block; padding:.08rem .5rem; border:1px solid #d4c3a8; border-radius:999px; background:rgba(239,228,210,.6); color:var(--accent-dark); font-family:var(--sans); font-size:.69rem; font-weight:800; line-height:1.55; letter-spacing:.04em; white-space:nowrap; }
+    .chapter-head h3 { flex:1 1 8rem; min-width:0; margin:0; font-family:var(--serif); font-size:1.2rem; font-weight:650; line-height:1.4; letter-spacing:-.012em; }
+    .chapter-head .ch-pages { color:var(--muted); font-family:var(--mono); font-size:.7rem; line-height:1.6; white-space:nowrap; }
+    .chapter-dek { margin:.28rem 0 .62rem; color:var(--muted); font-family:var(--sans); font-size:.8rem; line-height:1.65; }
+    .lesson-list { margin:0; padding:0; border-top:1px solid #ded3c1; list-style:none; }
+    .lesson-list li { margin:0; padding:0; border-bottom:1px solid #e4dac8; }
+    .lesson-list li:last-child { border-bottom:0; }
+    .lesson-list a { display:grid; grid-template-columns:1.65rem minmax(0,1fr) auto; gap:.3rem .55rem; align-items:start; margin:0 -.4rem; padding:.55rem .4rem; border-radius:8px; color:var(--ink); font-family:var(--sans); font-size:.9rem; font-weight:600; line-height:1.55; text-decoration:none; transition:background .15s ease,color .15s ease; }
+    .lesson-list a:hover { background:#ece1cf; color:var(--accent-dark); }
+    .lesson-num { padding-top:.13rem; color:var(--accent-dark); font-family:var(--mono); font-size:.69rem; font-weight:700; line-height:1.55; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+    .lesson-name { min-width:0; overflow-wrap:break-word; }
+    .lesson-go { color:var(--rule-strong); font-size:.9rem; line-height:1.55; transition:color .15s ease,transform .15s ease; }
+    .lesson-list a:hover .lesson-go { color:var(--accent); transform:translateX(2px); }
+    .catalog-cheats { margin-top:2.8rem; }
+    .cheat-link { display:block; color:var(--ink); text-decoration:none; box-shadow:0 7px 21px rgba(38,44,31,.03); transition:border-color .15s ease,background .15s ease,box-shadow .15s ease; }
+    .cheat-link:hover { border-color:var(--accent); background:#fffaf1; color:var(--ink); box-shadow:0 12px 30px rgba(38,44,31,.07); }
+    .cheat-link h3 { margin:.05rem 0 .25rem; font-family:var(--serif); font-size:1.3rem; font-weight:650; line-height:1.35; letter-spacing:-.015em; }
+    .cheat-link p { margin:0; color:var(--muted); }
+    .cheat-go { display:inline-block; margin-top:.5rem; color:var(--accent-dark); font-family:var(--sans); font-size:.76rem; font-weight:700; }
+    .cheat-link:hover .cheat-go { text-decoration:underline; text-underline-offset:.18em; }
+    .catalog-footnote { margin:1.5rem 0 0; padding-top:1rem; border-top:1px solid var(--rule); color:var(--muted); font-family:var(--sans); font-size:.8rem; line-height:1.8; }
+    .catalog-footnote strong { color:var(--ink-soft); }
+    @media (max-width: 900px) {
+      .rhythm-panel { grid-template-columns:minmax(0,1fr); gap:1.05rem; }
+      .catalog-heading { grid-template-columns:minmax(0,1fr); gap:.75rem; align-items:start; }
+    }
+    @media (max-width: 720px) {
+      .catalog-hero { grid-template-columns:minmax(0,1fr); gap:1rem; }
+      .catalog-mark { display:none; }
+      .catalog-hero h1 { max-width:100%; }
+      .catalog-actions { margin-top:1.1rem; }
+      .book-strip { grid-template-columns:minmax(0,1fr); gap:.45rem; padding:.9rem 1rem; }
+      .book-strip-label { justify-self:start; }
+      .book-strip h2 { font-size:1.12rem; }
+      .rhythm-panel { margin-bottom:2.1rem; border-radius:18px; }
+      .path-grid { grid-template-columns:minmax(0,1fr); }
+      .section-heading { align-items:flex-start; gap:.45rem; }
+      .chapter-grid { grid-template-columns:minmax(0,1fr); gap:.8rem; }
+      .chapter-card { padding:1rem 1rem .68rem; }
+      .phase-head h2 { font-size:1.42rem; }
+      .catalog-cheats { margin-top:2.4rem; }
+    }
+    @media (max-width: 480px) {
+      .book-strip h2 { font-size:1.05rem; }
+      .rhythm-points li { grid-template-columns:minmax(0,1fr); gap:.08rem; }
+      .chapter-head .ch-pages { flex-basis:100%; margin-top:-.12rem; }
+      .chapter-card { padding:.95rem .88rem .55rem; }
+      .lesson-list a { grid-template-columns:1.5rem minmax(0,1fr) auto; padding:.6rem .3rem; font-size:.87rem; }
+      .catalog-note { padding:.65rem .8rem; }
+      .path-card { padding:1.1rem 1.05rem 1rem; }
+      .catalog-hero h1 { font-size:clamp(1.68rem,7.75vw,2.3rem); letter-spacing:-.035em; }
+    }
+    @media (max-width: 340px) {
+      .catalog-hero h1 { font-size:1.55rem; letter-spacing:-.035em; }
+    }
+    @media print {
+      .catalog-hero { display:block; padding-top:0; border-bottom:1.5px solid #333; }
+      .catalog-hero h1 { max-width:none; font-size:29pt; line-height:1.16; }
+      .catalog-hero .ref-dek { color:#222; }
+      .catalog-hero .pill { color:#333; border-color:#aaa; background:#fff; }
+      .catalog-mark, .catalog-actions { display:none !important; }
+      .book-strip { margin-top:.75rem; padding:.55rem .7rem; border-color:#999; background:#fff; break-inside:avoid; }
+      .book-strip-label { border-color:#999; background:#fff; color:#222; }
+      .book-strip h2, .book-strip strong { color:#111; }
+      .book-strip p { color:#333; }
+      .rhythm-panel { display:block; overflow:visible; margin:1rem 0 1.4rem; padding:.8rem 0; border:1px solid #888; border-radius:0; color:#111; background:#fff; box-shadow:none; }
+      .rhythm-panel::after { display:none; }
+      .rhythm-panel .eyebrow { color:#333; }
+      .rhythm-panel h2 { margin:.25rem 0 .35rem; color:#111; font-size:16pt; }
+      .rhythm-lead { color:#222; }
+      .rhythm-points { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4rem; margin-top:.55rem; }
+      .rhythm-points li { display:block; padding:.45rem .55rem; border-color:#aaa; background:#fff; color:#111; font-size:8.8pt; line-height:1.5; }
+      .rhythm-points strong, .rhythm-points span { display:block; color:#111; }
+      .rhythm-points strong { margin-bottom:.08rem; }
+      .path-overview { margin-bottom:1.5rem; }
+      .path-overview .ref-section-title, .catalog .ref-section-title, .catalog-cheats .ref-section-title { font-size:19pt; }
+      .section-dek, .catalog-note { color:#333; }
+      .path-grid { grid-template-columns:1fr 1fr; gap:.65rem; }
+      .path-card { padding:.75rem .85rem; border-color:#999; border-top-width:2px; background:#fff; box-shadow:none; break-inside:avoid; }
+      .path-card h3 { font-size:15pt; }
+      .path-part, .path-card--auto .path-part, .path-foot, .path-card--auto .path-foot { color:#222; }
+      .path-desc, .path-range { color:#333; }
+      .path-range span { border-color:#aaa; color:#333; background:#fff; }
+      .catalog-heading { grid-template-columns:minmax(0,1fr); gap:.4rem; }
+      .catalog-note { padding:.4rem .6rem; border-left-color:#777; background:#fff; }
+      .catalog .phase { margin:1.5rem 0; }
+      .phase-head { margin-bottom:.55rem; break-inside:avoid; break-after:avoid-page; }
+      .phase-head .phase-part { color:#333; }
+      .chapter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.6rem; }
+      .chapter-card { padding:.7rem .75rem .35rem; border-color:#999; background:#fff; box-shadow:none; break-inside:avoid-page; }
+      .chapter-head .ch-no { color:#222; border-color:#999; background:#fff; }
+      .chapter-head h3 { color:#111; font-size:11.5pt; }
+      .chapter-head .ch-pages, .chapter-dek { color:#333; }
+      .chapter-dek { margin-bottom:.35rem; font-size:8.6pt; }
+      .lesson-list { border-top-color:#bbb; }
+      .lesson-list li { border-bottom-color:#ddd; }
+      .lesson-list a { grid-template-columns:1.45rem minmax(0,1fr); margin:0; padding:.35rem .2rem; color:#111; font-size:9.7pt; }
+      .lesson-list a:hover { background:#fff; color:#111; }
+      .lesson-num { color:#333; }
+      .lesson-go { display:none; }
+      .catalog-cheats { margin-top:1.6rem; }
+      .cheat-grid { gap:.6rem; }
+      .cheat-link { padding:.75rem .85rem; border-color:#999; background:#fff; box-shadow:none; break-inside:avoid; }
+      .cheat-link h3 { color:#111; font-size:12pt; }
+      .cheat-link p, .cheat-link .cheat-go { color:#333; }
+      .cheat-card .cheat-tag { color:#333; }
+      .catalog-footnote { margin-top:1rem; padding-top:.55rem; color:#333; border-top-color:#aaa; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="book-map.html"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航">
+        <a href="book-map.html" aria-current="page">课程首页</a>
+        <a href="#rhythm">学习约定</a>
+        <a href="#catalog">37 课目录</a>
+        <a href="#cheatsheets">速查表</a>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <header class="ref-hero catalog-hero">
+        <div class="catalog-hero-copy">
+          <p class="eyebrow">Python 自动化课堂 · 课程首页</p>
+          <h1>37 课，<br>从第一行代码到自动化作品</h1>
+          <p class="ref-dek">从表达式、循环和函数起步，一路走到文件、网页、办公文档与 GUI 自动化。37 课沿着教材 18 章排成 4 个阶段：先打好基础，再把 Python 用到真实的重复任务里。</p>
+          <div class="ref-meta">
+            <span class="pill">全课程 · 37 课</span>
+            <span class="pill">4 个阶段 · 18 章</span>
+            <span class="pill">已有第 01–07 课 · 新增第 08–37 课</span>
+            <span class="pill">主教材：中文第 1 版 · 2016 · 409 页</span>
+          </div>
+          <div class="catalog-actions no-print">
+            <a class="btn" href="#catalog">查看 37 课目录 <span aria-hidden="true">↓</span></a>
+            <a class="catalog-link" href="#rhythm">先看学习约定</a>
+          </div>
+        </div>
+        <div class="catalog-mark" aria-hidden="true">
+          <span class="catalog-mark-top">全课程</span>
+          <strong>37</strong>
+          <span class="catalog-mark-bottom">课 · 4 个阶段</span>
+        </div>
+      </header>
+
+      <section class="book-strip" aria-labelledby="book-title">
+        <span class="book-strip-label">主教材</span>
+        <div>
+          <h2 id="book-title">《Python 编程快速上手——让繁琐工作自动化》</h2>
+          <p>Al Sweigart 著 · 王海鹏 译 · 人民邮电出版社<br><strong>中文第 1 版（2016 年）· 409 页 · 18 章 + 3 个附录</strong></p>
+        </div>
+      </section>
+
+      <section class="rhythm-panel" id="rhythm" aria-labelledby="rhythm-title">
+        <div class="rhythm-copy">
+          <p class="eyebrow">学习方式</p>
+          <h2 id="rhythm-title">按自己的节奏，一次 20–30 分钟</h2>
+          <p class="rhythm-lead">学习进度由你掌握：不设打卡，不必向任何人汇报；遇到问题时，先读报错、查文档，再把问题整理清楚。</p>
+        </div>
+        <ul class="rhythm-points" aria-label="学习约定的三个要点">
+          <li><strong>自己掌握</strong><span>按自己的节奏，学习时间由你决定</span></li>
+          <li><strong>无需打卡</strong><span>不用提交学习进度，想继续就打开下一课</span></li>
+          <li><strong>主动求解</strong><span>卡住时先读报错、查文档，再带着复现步骤去搜索或提问</span></li>
+        </ul>
+      </section>
+
+      <section class="path-overview" aria-labelledby="path-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">学习路径</p>
+            <h2 id="path-title" class="ref-section-title">两条主线，四段旅程</h2>
+          </div>
+          <p class="section-dek">页码从 PDF 封面算起，和阅读器里的页序一致。</p>
+        </div>
+        <div class="path-grid">
+          <a class="path-card" href="#phase-1">
+            <span class="path-part">基础篇</span>
+            <h3>先学会写程序</h3>
+            <p class="path-range">第 1–6 章 <span>阶段 01</span></p>
+            <p class="path-desc">从表达式、条件、循环和函数起步，再认识列表、字典与字符串。</p>
+            <span class="path-foot">第 01–15 课 · PDF 28–134 <span class="path-arrow" aria-hidden="true">↓</span></span>
+          </a>
+          <a class="path-card path-card--auto" href="#phase-2">
+            <span class="path-part">自动化任务</span>
+            <h3>把重复工作交给 Python</h3>
+            <p class="path-range">第 7–18 章 <span>阶段 02–04</span></p>
+            <p class="path-desc">从正则、文件与调试出发，走到网页、办公文档、时间、消息、图像和 GUI。</p>
+            <span class="path-foot">第 16–37 课 · PDF 136–392 <span class="path-arrow" aria-hidden="true">↓</span></span>
+          </a>
+        </div>
+      </section>
+
+      <section class="catalog" id="catalog" aria-labelledby="catalog-title">
+        <header class="catalog-heading">
+          <div>
+            <p class="eyebrow">完整课表</p>
+            <h2 class="ref-section-title" id="catalog-title">37 课，按 18 章排好</h2>
+          </div>
+          <p class="catalog-note"><strong>怎么读页码：</strong>本页一律用 PDF 阅读器页序（封面是第 1 页），不是书页上的印刷页码。第 01–07 课已有，第 08–37 课为新增；各章页码已对照教材书签目录核对。</p>
+        </header>
+        <nav class="phase-jump no-print" aria-label="快速跳到学习阶段">
+          <a href="#phase-1"><span>01</span>打地基</a>
+          <a href="#phase-2"><span>02</span>文本与文件</a>
+          <a href="#phase-3"><span>03</span>办公自动化</a>
+          <a href="#phase-4"><span>04</span>时间、图像与界面</a>
+        </nav>
+
+        <section class="phase" id="phase-1" aria-labelledby="phase-1-title">
+          <header class="phase-head">
+            <span class="phase-index">01</span>
+            <div>
+              <p class="phase-part">基础篇 · 第 1–6 章 · 第 01–15 课 · PDF 28–134</p>
+              <h2 id="phase-1-title">打地基：把程序读明白，也写得出</h2>
+              <p>从表达式、条件、循环到函数、列表、字典和字符串，先练好基本功。</p>
+            </div>
+          </header>
+          <div class="chapter-grid">
+            <article class="chapter-card" id="ch1">
+              <header class="chapter-head">
+                <span class="ch-no">第 01 章</span>
+                <h3>Python 基础</h3>
+                <span class="ch-pages">PDF 28–41</span>
+              </header>
+              <p class="chapter-dek">表达式、变量、数据类型与第一个程序；学会 <code>input()</code>、<code>len()</code> 和类型转换。</p>
+              <ol class="lesson-list">
+                <li id="lesson-01"><a href="../lessons/0001-expressions-variables-print.html"><span class="lesson-num">01</span><span class="lesson-name">让 Python 替你算一笔账</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+                <li id="lesson-02"><a href="../lessons/0002-input-len-conversion.html"><span class="lesson-num">02</span><span class="lesson-name">让程序开口问你</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+              </ol>
+            </article>
+            <article class="chapter-card" id="ch2">
+              <header class="chapter-head">
+                <span class="ch-no">第 02 章</span>
+                <h3>控制流</h3>
+                <span class="ch-pages">PDF 42–67</span>
+              </header>
+              <p class="chapter-dek">用布尔值和 <code>if / elif / else</code> 做选择；用 <code>while</code>、<code>for</code>、<code>range()</code> 与跳转语句控制重复。</p>
+              <ol class="lesson-list">
+                <li id="lesson-03"><a href="../lessons/0003-conditions-and-if.html"><span class="lesson-num">03</span><span class="lesson-name">让程序学会选择</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+                <li id="lesson-04"><a href="../lessons/0004-while-loops.html"><span class="lesson-num">04</span><span class="lesson-name">让程序重复做事</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+                <li id="lesson-05"><a href="../lessons/0005-for-range.html"><span class="lesson-num">05</span><span class="lesson-name">固定次数的循环</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+                <li id="lesson-06"><a href="../lessons/0006-break-continue.html"><span class="lesson-num">06</span><span class="lesson-name">在循环中途改道</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+              </ol>
+            </article>
+            <article class="chapter-card" id="ch3">
+              <header class="chapter-head">
+                <span class="ch-no">第 03 章</span>
+                <h3>函数</h3>
+                <span class="ch-pages">PDF 68–82</span>
+              </header>
+              <p class="chapter-dek">用 <code>def</code> 封装代码，理解参数、返回值、作用域、<code>None</code> 与异常，再做一个小游戏。</p>
+              <ol class="lesson-list">
+                <li id="lesson-07"><a href="../lessons/0007-functions.html"><span class="lesson-num">07</span><span class="lesson-name">把代码装进函数</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+                <li id="lesson-08"><a href="../lessons/0008-scope-none-exceptions.html"><span class="lesson-num">08</span><span class="lesson-name">函数的边界：作用域、None 与异常</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+                <li id="lesson-09"><a href="../lessons/0009-guess-number.html"><span class="lesson-num">09</span><span class="lesson-name">项目：猜数字游戏</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+              </ol>
+            </article>
+            <article class="chapter-card" id="ch4">
+              <header class="chapter-head">
+                <span class="ch-no">第 04 章</span>
+                <h3>列表</h3>
+                <span class="ch-pages">PDF 83–103</span>
+              </header>
+              <p class="chapter-dek">把一组数据装进列表，分清引用与复制，再认识不可变的元组。</p>
+              <ol class="lesson-list">
+                <li id="lesson-10"><a href="../lessons/0010-list-basics.html"><span class="lesson-num">10</span><span class="lesson-name">列表：把一组数据装进变量</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+                <li id="lesson-11"><a href="../lessons/0011-list-references-tuples.html"><span class="lesson-num">11</span><span class="lesson-name">列表引用、复制与元组</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+              </ol>
+            </article>
+            <article class="chapter-card" id="ch5">
+              <header class="chapter-head">
+                <span class="ch-no">第 05 章</span>
+                <h3>字典和结构化数据</h3>
+                <span class="ch-pages">PDF 104–117</span>
+              </header>
+              <p class="chapter-dek">用键找到值，把列表和字典嵌套起来，为库存清单建模。</p>
+              <ol class="lesson-list">
+                <li id="lesson-12"><a href="../lessons/0012-dictionary-basics.html"><span class="lesson-num">12</span><span class="lesson-name">字典：用键找到值</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+                <li id="lesson-13"><a href="../lessons/0013-nested-data-inventory.html"><span class="lesson-num">13</span><span class="lesson-name">嵌套数据与库存清单</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+              </ol>
+            </article>
+            <article class="chapter-card" id="ch6">
+              <header class="chapter-head">
+                <span class="ch-no">第 06 章</span>
+                <h3>字符串操作</h3>
+                <span class="ch-pages">PDF 118–134</span>
+              </header>
+              <p class="chapter-dek">练好下标、切片与常用方法，用字符串项目做口令箱和表格打印。</p>
+              <ol class="lesson-list">
+                <li id="lesson-14"><a href="../lessons/0014-string-basics.html"><span class="lesson-num">14</span><span class="lesson-name">字符串：下标、切片与常用方法</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+                <li id="lesson-15"><a href="../lessons/0015-string-projects.html"><span class="lesson-num">15</span><span class="lesson-name">字符串项目：口令箱与表格打印</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+              </ol>
+            </article>
+          </div>
+        </section>
+
+        <section class="phase" id="phase-2" aria-labelledby="phase-2-title">
+          <header class="phase-head">
+            <span class="phase-index">02</span>
+            <div>
+              <p class="phase-part">自动化任务 · 第 7–10 章 · 第 16–22 课 · PDF 136–209</p>
+              <h2 id="phase-2-title">文本与文件：开始处理真实内容</h2>
+              <p>用正则查找文本，读写、整理与备份文件，再用断言和日志定位问题。</p>
+            </div>
+          </header>
+          <div class="chapter-grid">
+            <article class="chapter-card" id="ch7">
+              <header class="chapter-head">
+                <span class="ch-no">第 07 章</span>
+                <h3>模式匹配与正则表达式</h3>
+                <span class="ch-pages">PDF 136–157</span>
+              </header>
+              <p class="chapter-dek">用 <code>re</code> 查找、分组和替换文本模式，提取电话与邮箱。</p>
+              <ol class="lesson-list">
+                <li id="lesson-16"><a href="../lessons/0016-regex-basics.html"><span class="lesson-num">16</span><span class="lesson-name">正则表达式：用模式找文本</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+                <li id="lesson-17"><a href="../lessons/0017-regex-projects.html"><span class="lesson-num">17</span><span class="lesson-name">正则表达式实战：提取电话和邮箱</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+              </ol>
+            </article>
+            <article class="chapter-card" id="ch8">
+              <header class="chapter-head">
+                <span class="ch-no">第 08 章</span>
+                <h3>读写文件</h3>
+                <span class="ch-pages">PDF 158–177</span>
+              </header>
+              <p class="chapter-dek">认识路径，学会文本文件的读写，再做测验卷和多重剪贴板。</p>
+              <ol class="lesson-list">
+                <li id="lesson-18"><a href="../lessons/0018-file-paths-io.html"><span class="lesson-num">18</span><span class="lesson-name">文件路径与文本读写</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+                <li id="lesson-19"><a href="../lessons/0019-file-projects.html"><span class="lesson-num">19</span><span class="lesson-name">文件项目：测验卷与多重剪贴板</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+              </ol>
+            </article>
+            <article class="chapter-card" id="ch9">
+              <header class="chapter-head">
+                <span class="ch-no">第 09 章</span>
+                <h3>组织文件</h3>
+                <span class="ch-pages">PDF 178–193</span>
+              </header>
+              <p class="chapter-dek">用 <code>shutil</code>、<code>os</code> 与 <code>zipfile</code> 复制、移动、遍历和备份，给文件批量改名。</p>
+              <ol class="lesson-list">
+                <li id="lesson-20"><a href="../lessons/0020-file-organization.html"><span class="lesson-num">20</span><span class="lesson-name">组织文件：复制、移动、遍历</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+                <li id="lesson-21"><a href="../lessons/0021-zip-and-file-projects.html"><span class="lesson-num">21</span><span class="lesson-name">压缩、改名与备份项目</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+              </ol>
+            </article>
+            <article class="chapter-card" id="ch10">
+              <header class="chapter-head">
+                <span class="ch-no">第 10 章</span>
+                <h3>调试</h3>
+                <span class="ch-pages">PDF 194–209</span>
+              </header>
+              <p class="chapter-dek">用断言和日志追踪程序状态，把「哪里不对」变成可验证的线索。</p>
+              <ol class="lesson-list">
+                <li id="lesson-22"><a href="../lessons/0022-debugging.html"><span class="lesson-num">22</span><span class="lesson-name">调试：断言与日志</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+              </ol>
+            </article>
+          </div>
+        </section>
+
+        <section class="phase" id="phase-3" aria-labelledby="phase-3-title">
+          <header class="phase-head">
+            <span class="phase-index">03</span>
+            <div>
+              <p class="phase-part">自动化任务 · 第 11–14 章 · 第 23–29 课 · PDF 210–298</p>
+              <h2 id="phase-3-title">办公自动化：把常用软件交给 Python</h2>
+              <p>抓取网页、驱动浏览器，再处理 Excel、PDF、Word、CSV 与 JSON。</p>
+            </div>
+          </header>
+          <div class="chapter-grid">
+            <article class="chapter-card" id="ch11">
+              <header class="chapter-head">
+                <span class="ch-no">第 11 章</span>
+                <h3>从 Web 抓取信息</h3>
+                <span class="ch-pages">PDF 210–236</span>
+              </header>
+              <p class="chapter-dek">用 <code>requests</code> 与 <code>BeautifulSoup</code> 抓取网页，再用 <code>Selenium</code> 做浏览器自动化。</p>
+              <ol class="lesson-list">
+                <li id="lesson-23"><a href="../lessons/0023-web-requests-soup.html"><span class="lesson-num">23</span><span class="lesson-name">Web 抓取：requests 与 BeautifulSoup</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+                <li id="lesson-24"><a href="../lessons/0024-selenium-downloads.html"><span class="lesson-num">24</span><span class="lesson-name">浏览器自动化：Selenium 与下载项目</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+              </ol>
+            </article>
+            <article class="chapter-card" id="ch12">
+              <header class="chapter-head">
+                <span class="ch-no">第 12 章</span>
+                <h3>处理 Excel 电子表格</h3>
+                <span class="ch-pages">PDF 237–262</span>
+              </header>
+              <p class="chapter-dek">用 <code>openpyxl</code> 读写工作簿；再进一步，处理样式、公式与图表。</p>
+              <ol class="lesson-list">
+                <li id="lesson-25"><a href="../lessons/0025-excel-basics.html"><span class="lesson-num">25</span><span class="lesson-name">Excel 基础：openpyxl 读写</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+                <li id="lesson-26"><a href="../lessons/0026-excel-advanced.html"><span class="lesson-num">26</span><span class="lesson-name">Excel 进阶：样式、公式与图表</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+              </ol>
+            </article>
+            <article class="chapter-card" id="ch13">
+              <header class="chapter-head">
+                <span class="ch-no">第 13 章</span>
+                <h3>处理 PDF 和 Word 文档</h3>
+                <span class="ch-pages">PDF 263–284</span>
+              </header>
+              <p class="chapter-dek">读写 PDF 和 Word 文档，让重复的文档处理变成一小段程序。</p>
+              <ol class="lesson-list">
+                <li id="lesson-27"><a href="../lessons/0027-pdf-processing.html"><span class="lesson-num">27</span><span class="lesson-name">PDF 文档自动化</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+                <li id="lesson-28"><a href="../lessons/0028-word-processing.html"><span class="lesson-num">28</span><span class="lesson-name">Word 文档自动化</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+              </ol>
+            </article>
+            <article class="chapter-card" id="ch14">
+              <header class="chapter-head">
+                <span class="ch-no">第 14 章</span>
+                <h3>处理 CSV 文件和 JSON 数据</h3>
+                <span class="ch-pages">PDF 285–298</span>
+              </header>
+              <p class="chapter-dek">用 <code>csv</code> 与 <code>json</code> 读写数据，调用 API，把表格和接口接起来。</p>
+              <ol class="lesson-list">
+                <li id="lesson-29"><a href="../lessons/0029-csv-json.html"><span class="lesson-num">29</span><span class="lesson-name">CSV、JSON 与 API 数据</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+              </ol>
+            </article>
+          </div>
+        </section>
+
+        <section class="phase" id="phase-4" aria-labelledby="phase-4-title">
+          <header class="phase-head">
+            <span class="phase-index">04</span>
+            <div>
+              <p class="phase-part">自动化任务 · 第 15–18 章 · 第 30–37 课 · PDF 299–392</p>
+              <h2 id="phase-4-title">时间、图像与界面：让自动化走得更远</h2>
+              <p>安排时间与调度，收发邮件短信，处理图像，并用 GUI 控制鼠标键盘。</p>
+            </div>
+          </header>
+          <div class="chapter-grid">
+            <article class="chapter-card" id="ch15">
+              <header class="chapter-head">
+                <span class="ch-no">第 15 章</span>
+                <h3>保持时间、计划任务和启动程序</h3>
+                <span class="ch-pages">PDF 299–321</span>
+              </header>
+              <p class="chapter-dek">认识时间与日期，从秒表学起，再学习调度、多线程、外部程序和计划任务。</p>
+              <ol class="lesson-list">
+                <li id="lesson-30"><a href="../lessons/0030-time-scheduling.html"><span class="lesson-num">30</span><span class="lesson-name">时间、日期与秒表</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+                <li id="lesson-31"><a href="../lessons/0031-threads-processes.html"><span class="lesson-num">31</span><span class="lesson-name">多线程、外部程序与计划任务</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+              </ol>
+            </article>
+            <article class="chapter-card" id="ch16">
+              <header class="chapter-head">
+                <span class="ch-no">第 16 章</span>
+                <h3>发送电子邮件和短信</h3>
+                <span class="ch-pages">PDF 322–344</span>
+              </header>
+              <p class="chapter-dek">用 SMTP 与 IMAP 处理邮件，用 Twilio 发送短信与通知。</p>
+              <ol class="lesson-list">
+                <li id="lesson-32"><a href="../lessons/0032-email-smtp-imap.html"><span class="lesson-num">32</span><span class="lesson-name">电子邮件自动化：SMTP 与 IMAP</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+                <li id="lesson-33"><a href="../lessons/0033-sms-twilio.html"><span class="lesson-num">33</span><span class="lesson-name">短信与通知：Twilio 入门</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+              </ol>
+            </article>
+            <article class="chapter-card" id="ch17">
+              <header class="chapter-head">
+                <span class="ch-no">第 17 章</span>
+                <h3>操作图像</h3>
+                <span class="ch-pages">PDF 345–368</span>
+              </header>
+              <p class="chapter-dek">用 Pillow 裁剪、缩放、旋转与绘图，再做图像绘制和批量处理项目。</p>
+              <ol class="lesson-list">
+                <li id="lesson-34"><a href="../lessons/0034-pillow-basics.html"><span class="lesson-num">34</span><span class="lesson-name">图像处理：Pillow 基础</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+                <li id="lesson-35"><a href="../lessons/0035-image-projects.html"><span class="lesson-num">35</span><span class="lesson-name">图像绘制与批量项目</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+              </ol>
+            </article>
+            <article class="chapter-card" id="ch18">
+              <header class="chapter-head">
+                <span class="ch-no">第 18 章</span>
+                <h3>用 GUI 自动化控制键盘和鼠标</h3>
+                <span class="ch-pages">PDF 369–392</span>
+              </header>
+              <p class="chapter-dek">用 PyAutoGUI 控制鼠标键盘，结合截图与图像识别自动填表，并练习安全实践。</p>
+              <ol class="lesson-list">
+                <li id="lesson-36"><a href="../lessons/0036-pyautogui-basics.html"><span class="lesson-num">36</span><span class="lesson-name">GUI 自动化：控制鼠标与键盘</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+                <li id="lesson-37"><a href="../lessons/0037-gui-automation-projects.html"><span class="lesson-num">37</span><span class="lesson-name">GUI 项目：自动填表与安全实践</span><span class="lesson-go" aria-hidden="true">→</span></a></li>
+              </ol>
+            </article>
+          </div>
+        </section>
+
+      </section>
+
+      <section class="catalog-cheats" id="cheatsheets" aria-labelledby="cheatsheets-title">
+        <header class="section-heading">
+          <div>
+            <p class="eyebrow">随手速查</p>
+            <h2 class="ref-section-title" id="cheatsheets-title">忘了语法，就翻这一排</h2>
+          </div>
+          <p class="section-dek">8 张速查表，按学习阶段排好；忘记时查一眼，再回到练习。</p>
+        </header>
+        <div class="cheat-grid">
+          <a class="cheat-card cheat-link" href="python-basics-cheatsheet.html">
+            <span class="cheat-tag">第 1 章 · Python 基础</span>
+            <h3>Python 基础速查</h3>
+            <p>表达式、变量、数据类型、print()、input()、len() 与类型转换。</p>
+            <span class="cheat-go">打开速查 →</span>
+          </a>
+          <a class="cheat-card cheat-link" href="control-flow-cheatsheet.html">
+            <span class="cheat-tag">第 2 章 · 条件与分支</span>
+            <h3>控制流速查</h3>
+            <p>布尔值、比较运算、逻辑运算与 if / elif / else。</p>
+            <span class="cheat-go">打开速查 →</span>
+          </a>
+          <a class="cheat-card cheat-link" href="loops-cheatsheet.html">
+            <span class="cheat-tag">第 2 章 · 循环</span>
+            <h3>循环速查</h3>
+            <p>while、for、range()、break、continue 与累加器。</p>
+            <span class="cheat-go">打开速查 →</span>
+          </a>
+          <a class="cheat-card cheat-link" href="functions-cheatsheet.html">
+            <span class="cheat-tag">第 3 章 · 函数</span>
+            <h3>函数速查</h3>
+            <p>def、参数、return，以及函数的基本写法。</p>
+            <span class="cheat-go">打开速查 →</span>
+          </a>
+          <a class="cheat-card cheat-link" href="data-structures-cheatsheet.html">
+            <span class="cheat-tag">第 4–6 章 · 数据结构</span>
+            <h3>列表、字典与字符串速查</h3>
+            <p>列表、元组、字典与字符串的常用操作，一页对照。</p>
+            <span class="cheat-go">打开速查 →</span>
+          </a>
+          <a class="cheat-card cheat-link" href="regex-files-debug-cheatsheet.html">
+            <span class="cheat-tag">第 7–10 章 · 文本与文件</span>
+            <h3>正则、文件与调试速查</h3>
+            <p>模式匹配、读写与组织文件，以及断言和日志。</p>
+            <span class="cheat-go">打开速查 →</span>
+          </a>
+          <a class="cheat-card cheat-link" href="web-office-cheatsheet.html">
+            <span class="cheat-tag">第 11–14 章 · 网页与办公</span>
+            <h3>网页与办公速查</h3>
+            <p>网页抓取、浏览器自动化，以及 Excel、PDF、Word、CSV 与 JSON。</p>
+            <span class="cheat-go">打开速查 →</span>
+          </a>
+          <a class="cheat-card cheat-link" href="time-media-gui-cheatsheet.html">
+            <span class="cheat-tag">第 15–18 章 · 时间与界面</span>
+            <h3>时间、通信、图像与 GUI 速查</h3>
+            <p>时间与调度、邮件短信、Pillow 图像处理与 PyAutoGUI。</p>
+            <span class="cheat-go">打开速查 →</span>
+          </a>
+        </div>
+        <p class="catalog-footnote"><strong>附注：</strong>教材正文到第 18 章 PDF 第 392 页为止；附录 A 安装第三方模块（393–394）、附录 B 运行程序（395–397）、附录 C 习题答案（398–409）可在需要时回查。章节页序按教材书签目录核对。</p>
+      </section>
+    </main>
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div>
+          <p><strong>Python 自动化课堂</strong> · 37 课，按自己的节奏，一步一步来。</p>
+          <p>以《Python 编程快速上手——让繁琐工作自动化》（中文第 1 版）为主线。</p>
+        </div>
+        <div>
+          <p><a href="#rhythm">学习约定</a> · <a href="#catalog">37 课目录</a> · <a href="#cheatsheets">速查表</a></p>
+          <p><a href="#main">回到顶部 ↑</a></p>
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

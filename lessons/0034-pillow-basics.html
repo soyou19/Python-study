@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 34 课 · 图像处理：Pillow 基础 | Python 自动化课堂</title>
+  <meta name="description" content="你不需要逐张打开修图软件。学会用 Pillow 看清像素和坐标，就能让同一段 Python 代码为成百上千张图片裁剪、缩放、加上徽标。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0034-pillow-basics">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0033-sms-twilio.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 34 · 教材第 17 章 · §17.1–17.3</p>
+            <h1 id="lesson-title">让图片<br><span class="accent">批量听你的</span></h1>
+            <p class="hero-deck">你不需要逐张打开修图软件。学会用 Pillow 看清像素和坐标，就能让同一段 Python 代码为成百上千张图片裁剪、缩放、加上徽标。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>1</b> 个批量徽标脚本</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">34</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">把一个文件夹里的图片等比缩到 300 像素内，并在右下角盖上一枚透明徽标。</p><p>用 Image.open() 打开图片，用 crop()、copy()、paste()、resize()/thumbnail() 和像素方法在副本上修改，再 save() 到另一个文件夹。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会开图<br>会盖章</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：Twilio 发短信参数</a>
+<a href="#pixels">01　像素、RGBA 与 Box</a>
+<a href="#edit">02　打开、裁剪、粘贴与变换</a>
+<a href="#logo">03　项目：批量加徽标</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 345 页<br><a href="https://automatetheboringstuff.com/1e/chapter17" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">先用 1 分钟，把 Twilio 的调用找回来</h2><p class="sec-dek">上一课用 Twilio 把短信发出去。开始图像课之前，先分清正文、发送号码和接收号码。</p></div></header>
+<p>上一课发短信时，先创建 Twilio 客户端，再调用 <code>client.messages.create(body=..., from_=..., to=...)</code>。这三个关键词各管什么？答对就把它留在记忆里，答错可以马上回看。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="body 是短信里读到的字；from_ 是发出去的那一端，to 是收短信的那一端。" data-success="答对了：body 是正文，from_ 是发出号码，to 是接收号码。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>上一课用 Twilio 发短信：<code>client.messages.create(body=..., from_=..., to=...)</code>。这三个关键词从左到右各是什么？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>正文、接收号码、发送号码</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>发送号码、正文、接收号码</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>正文、发送号码、接收号码</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>接收号码、正文、发送号码</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>client = Client(...)</code> 建好客户端后，发送时 <code>body</code> 放短信正文，<code>from_</code> 放发出这条短信的 Twilio 号码，<code>to</code> 放接收者号码。<code>from_</code> 末尾的下划线不能省，因为 <code>from</code> 是 Python 的关键字。</p></div></article>
+<p>如果记不清了，回看<a href="0033-sms-twilio.html">第 33 课：短信与通知</a>。</p>
+</section>
+<section class="chapter" id="pixels" aria-labelledby="h-pixels"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">图像基础 · 约 7 分钟</p><h2 id="h-pixels">先认清：像素、RGBA 和 Box</h2><p class="sec-dek">把图片想成一张坐标纸：每个格子有一个颜色。Pillow 用元组来描述颜色和矩形。</p></div></header>
+<p class="lead">在 Python 眼里，图片是一个 <strong>Image 对象</strong>：有宽高，由许多带颜色的<strong>像素</strong>排成网格。先学会描述一个像素和一个矩形，就能指挥 Pillow。</p>
+<p>使用前先安装 Pillow（已装可跳过）。在命令行运行 <code>python -m pip install pillow</code>，这不是 Python 的 <code>&gt;&gt;&gt;</code> 提示符。安装包叫 Pillow，导入时却写 <code>from PIL import Image</code>；<code>PIL</code> 是它早期名字的缩写，这样写是为了兼容旧代码。</p>
+<p>每个像素的颜色常用 <strong>RGBA 四元组</strong> <code>(红, 绿, 蓝, alpha)</code> 表示：四个 0 到 255 的整数。前三个数决定颜色，最后的 <code>alpha</code> 决定透明度：255 完全不透明，0 完全透明。例如不透明纯红是 <code>(255, 0, 0, 255)</code>。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>颜色名 → RGBA 四元组</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">from PIL import ImageColor
+
+print(ImageColor.getcolor('red', 'RGBA'))
+print(ImageColor.getcolor('chocolate', 'RGBA'))</code></pre></figure>
+<p>运行后显示下面两行。颜色名不区分大小写，也不必死记数值：<code>ImageColor.getcolor()</code> 会把标准颜色名换成四元组。</p>
+<pre class="term" role="group" aria-label="运行输出">(255, 0, 0, 255)
+(210, 105, 30, 255)</pre>
+<p>接着看位置。坐标原点 <code>(0, 0)</code> 在图片的<strong>左上角</strong>：<strong>x 向右增加，y 向下增加</strong>（和数学课上的 y 轴方向相反）。矩形区域用 <strong>Box 元组</strong> <code>(left, top, right, bottom)</code> 描述。</p>
+<div style="margin:1.35rem 0;padding:1rem 1rem .7rem;border:1px solid var(--rule);border-radius:14px;background:rgba(255,252,244,.55)">
+<svg viewBox="0 0 430 245" role="img" aria-labelledby="ch17-box-title ch17-box-desc" style="display:block;width:100%;max-width:520px;height:auto;margin:0 auto;font-family:Aptos,'Segoe UI',sans-serif">
+<title id="ch17-box-title">Pillow 的坐标与 Box</title>
+<desc id="ch17-box-desc">原点在左上角，x 向右，y 向下。虚线矩形表示一个 Box 区域，包含左上角，不包含右下边界。</desc>
+<rect x="70" y="35" width="290" height="170" rx="4" fill="#fbf7ed" stroke="#ac9a7f" stroke-width="1.5"/>
+<rect x="128" y="78" width="150" height="86" fill="#e7b36e" fill-opacity=".35" stroke="#b45633" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="203" y="126" text-anchor="middle" font-size="15" fill="#172522">Box 区域</text>
+<text x="128" y="69" font-size="13" fill="#854022">(left, top)</text>
+<text x="278" y="180" text-anchor="end" font-size="13" fill="#854022">(right, bottom)</text>
+<line x1="70" y1="221" x2="390" y2="221" stroke="#b45633" stroke-width="2"/>
+<polygon points="398,221 384,215 384,227" fill="#b45633"/>
+<line x1="52" y1="205" x2="52" y2="25" stroke="#b45633" stroke-width="2"/>
+<polygon points="52,16 46,30 58,30" fill="#b45633"/>
+<text x="392" y="208" font-size="13" fill="#854022">x →</text>
+<text x="21" y="25" font-size="13" fill="#854022">y ↓</text>
+<circle cx="70" cy="35" r="4" fill="#1d6668"/>
+<text x="80" y="27" font-size="13" fill="#1d6668">(0, 0) 左上角</text>
+</svg>
+<p class="code-note" style="text-align:center;margin:.45rem 0 0">原点在左上角：x 向右增，y 向下增。裁剪区域包含左、上，不含右、下。</p>
+</div>
+<p>Box 的规则是“包含头、不包含尾”：左、上边界算在内，右、下边界不算。例如 <code>(20, 30, 120, 90)</code> 裁出的图是 <code>120 − 20 = 100</code> 像素宽、<code>90 − 30 = 60</code> 像素高。</p>
+<p><code>Image.open('照片.png')</code> 读取图片，返回一个 Image 对象；<code>im.size</code> 是 <code>(宽, 高)</code> 元组，<code>im.format</code> 是格式名（如 PNG、JPEG）。<code>Image.new('RGBA', (宽, 高), 颜色)</code> 则创建一张空白图：颜色省略时是透明黑 <code>(0, 0, 0, 0)</code>，也可以直接写颜色名。</p>
+<article class="exercise quiz" data-exercise="check-2" data-hint="没有给背景颜色时，新图是透明的；透明在 RGBA 里用 alpha = 0 表示。" data-success="答对了：默认背景是透明黑 (0, 0, 0, 0)。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>运行 <code>im = Image.new('RGBA', (100, 100))</code> 后，<code>im.getpixel((0, 0))</code> 会返回什么？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>(0, 0, 0, 0)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>(255, 255, 255, 255)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>(255, 0, 0, 255)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>(0, 0, 0, 255)</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>Image.new()</code> 不写颜色时，背景色默认是 <code>(0, 0, 0, 0)</code>：红绿蓝都是 0，alpha 也是 0，所以完全透明。若想要白底，可以写 <code>Image.new('RGBA', (100, 100), 'white')</code>。</p></div></article>
+<p>想把当前 Image 对象写进文件，用 <code>im.save('新文件.png')</code>。图片也可以放在别的文件夹：给 <code>Image.open()</code> 一个完整路径即可。</p>
+</section>
+<section class="chapter" id="edit" aria-labelledby="h-edit"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">打开、变换、另存 · 约 10 分钟</p><h2 id="h-edit">四个动作：打开、裁剪、贴上、变换</h2><p class="sec-dek">有的方法返回新图，有的方法直接改原图。把这一点分清，就能放心在副本上实验。</p></div></header>
+<p class="lead">上一节认识了图和坐标，现在让图动起来。记住一条规矩：<strong>返回新图的方法</strong>不会改原图；<strong>直接改原图的方法</strong>通常返回 <code>None</code>。</p>
+<p><code>Image.open('文件.png')</code> 得到 Image 对象。下面的程序从一张自制的深蓝图开始，把复制、粘贴、裁剪、缩略和旋转跑一遍。你可以把它保存为 <code>pillow_basics.py</code> 后运行。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>一次运行：复制、粘贴、裁剪、缩略、旋转</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">from PIL import Image
+
+photo = Image.new('RGBA', (120, 80), 'navy')  # 120 宽、80 高
+backup = photo.copy()                          # 独立副本
+
+logo = Image.new('RGBA', (30, 20), 'gold')
+photo.paste(logo, (90, 60))                    # 左上角放在 (90, 60)，直接改 photo
+
+print(photo.getpixel((95, 65)))                # 贴过的金色像素
+print(backup.getpixel((95, 65)))               # 副本仍是深蓝
+
+crop = photo.crop((80, 50, 120, 80))           # 右、下边界不含
+print(crop.size)
+
+thumb = photo.copy()
+print(thumb.thumbnail((60, 60)))               # 原地修改，返回 None
+print(thumb.size)
+print(photo.rotate(90, expand=True).size)
+
+photo.save('pillow-basics-demo.png')</code></pre></figure>
+<p>运行后终端会依次显示：</p>
+<pre class="term" role="group" aria-label="运行输出">(255, 215, 0, 255)
+(0, 0, 128, 255)
+(40, 30)
+None
+(60, 40)
+(80, 120)</pre>
+<p>看到 <code>None</code> 了吗？<code>photo.paste()</code> 和 <code>thumb.thumbnail()</code> 都是<strong>原地修改</strong>：改动就在调用它们的那个对象里，没有新图返回。所以 <code>thumb.size</code> 变成了 <code>(60, 40)</code>，而没动过的 <code>photo</code> 仍是 <code>(120, 80)</code>。<code>backup</code> 是 <code>copy()</code> 出来的独立副本，所以 <code>photo</code> 被贴了金色方块，<code>backup</code> 在同一个位置仍读到深蓝色。</p>
+<div class="table-wrap"><table><caption>表 1 · Pillow 常用方法：先看它改谁。</caption><thead><tr><th>写法</th><th>做什么</th><th>调用后谁变了</th></tr></thead><tbody><tr><td><code>im.crop(box)</code></td><td>取出 Box 内的图像</td><td>返回新图，<code>im</code> 不变</td></tr>
+<tr><td><code>im.copy()</code></td><td>复制一张独立图像</td><td>返回新图，<code>im</code> 不变</td></tr>
+<tr><td><code>im.paste(图, (x, y), 遮罩)</code></td><td>把图的左上角贴在 (x, y)</td><td><b>直接改 im</b>，返回 <code>None</code></td></tr>
+<tr><td><code>im.resize((宽, 高))</code></td><td>把图拉成指定的宽高</td><td>返回新图，<code>im</code> 不变</td></tr>
+<tr><td><code>im.thumbnail((宽上限, 高上限))</code></td><td>等比缩小到上限以内</td><td><b>直接改 im</b>，返回 <code>None</code></td></tr>
+<tr><td><code>im.rotate(角度, expand=True)</code></td><td>逆时针旋转；expand 扩大画布</td><td>返回新图，<code>im</code> 不变</td></tr>
+<tr><td><code>im.transpose(Image.FLIP_LEFT_RIGHT)</code></td><td>左右镜像；可换 <code>FLIP_TOP_BOTTOM</code> 上下翻转</td><td>返回新图，<code>im</code> 不变</td></tr></tbody></table></div>
+<p><code>im.transpose(Image.FLIP_LEFT_RIGHT)</code> 返回左右镜像的新图，上下颠倒则用 <code>Image.FLIP_TOP_BOTTOM</code>。<code>resize((宽, 高))</code> 要你给出目标的宽和高，不保证保持比例；<code>thumbnail()</code> 只给宽高上限，自动保持比例。两者都要求整数尺寸。<code>rotate(90, expand=True)</code> 是逆时针 90°：120×80 的图变成 80×120。教材是较早的 Pillow；在今天的版本里，<code>rotate(90)</code> 默认保留原画布大小，要得到完整旋转后的画布就加上 <code>expand=True</code>。</p>
+<p>像素也能单独读写：<code>getpixel((x, y))</code> 返回该点的颜色，<code>putpixel((x, y), 颜色元组)</code> 修改它。<code>putpixel()</code> 不能直接写 <code>'red'</code> 这样的颜色名：先用 <code>ImageColor.getcolor('red', 'RGBA')</code> 转好，或直接写 <code>(255, 0, 0, 255)</code>。例如 <code>photo.putpixel((0, 0), (255, 0, 0, 255))</code> 会把左上角改成不透明红色。</p>
+<div class="callout callout--teal"><span class="callout-title">透明徽标为什么要传第三个参数</span><p><code>im.paste(logo, (x, y), logo)</code> 的最后这个 <code>logo</code> 是<strong>遮罩</strong>：它告诉 paste 哪些像素该复制、哪些保持底图。带上透明通道的徽标必须传它，透明的地方才会露出底图；忘记传，透明区可能被贴成不透明色块。贴完后记得调用 <code>im.save(...)</code>，否则硬盘上的文件不会变。</p></div>
+<article class="exercise quiz" data-exercise="check-3" data-hint="右边界和下边界不算在裁剪结果里：宽 = right − left，高 = bottom − top。" data-success="答对了：宽 60、高 60。80 − 20 = 60，90 − 30 = 60。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>从一张图中执行 <code>small = im.crop((20, 30, 80, 90))</code>，<code>small.size</code> 是什么？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>宽 80，高 90</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>宽 59，高 59</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>宽 50，高 60</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>宽 60，高 60</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>crop()</code> 的 Box 是 <code>(left, top, right, bottom)</code>，包含左、上，不包含右、下。所以宽度是 <code>80 - 20 = 60</code>，高度是 <code>90 - 30 = 60</code>。返回的是新图，原来的 <code>im</code> 不变。</p></div></article>
+<article class="exercise answer-check" data-exercise="check-4" data-answers="thumbnail" data-hint="这个方法直接改调用它的图，返回 None；它守住比例，把图装进宽高上限里。" data-success="正确：thumbnail 会原地等比缩小 photo，并返回 None。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>把 <code>photo</code> 原地等比缩小到不超过 60×60 像素，而且不再需要旧图。补全方法名：</h3><pre class="question-code">photo.__________((60, 60))</pre><form class="answer-form" novalidate><input id="input-check-4" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="方法名" aria-label="填写 photo 点号后面的缩略图方法名" aria-describedby="feedback-check-4"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-4" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">填一个全小写的方法名；它原地修改图并返回 None。</p></article>
+</section>
+<section class="chapter" id="logo" aria-labelledby="h-logo"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">动手项目 · 约 9 分钟</p><h2 id="h-logo">小项目：给一个文件夹的图片批量加徽标</h2><p class="sec-dek">把“打开 → 按比例缩小 → 贴徽标 → 另存”放进 for 循环。原图一张也不改。</p></div></header>
+<p class="lead">现在把方法连成流水线。项目目标：给输入文件夹里的图片按<strong>最长边不超过 300 像素</strong>等比缩小，并在右下角贴上透明徽标，另存到新文件夹。</p>
+<p>打开<a href="../practice/0034-pillow-basics.py">本课的完整示例 0034-pillow-basics.py</a>。它不需要你先找素材：会在自己旁边建立 <code>ch17-logo-demo/</code>，生成两张练习图和一枚透明徽标，再把结果存进 <code>ch17-logo-demo/with_logo/</code>。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>0034-pillow-basics.py · 完整脚本</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3"># 第 34 课示例：批量给图片缩小并加上透明徽标
+# 运行：python 0034-pillow-basics.py
+# 脚本会自己准备练习素材，结果存到 ch17-logo-demo/with_logo/。
+from pathlib import Path
+from PIL import Image
+
+BASE = Path(__file__).resolve().parent / 'ch17-logo-demo'
+source = BASE / 'input'
+out = BASE / 'with_logo'
+source.mkdir(parents=True, exist_ok=True)
+out.mkdir(parents=True, exist_ok=True)
+
+# --- 准备演示素材（做真实项目时换成你自己的图片） ---
+for name, size, color in [
+    ('wide.png', (360, 240), '#d8a25e'),
+    ('tall.png', (240, 420), '#6c8c9c'),
+]:
+    Image.new('RGB', size, color).save(source / name)
+
+badge = Image.new('RGBA', (64, 64), (255, 255, 255, 0))
+center = Image.new('RGBA', (32, 32), (180, 86, 51, 255))
+badge.paste(center, (16, 16))
+badge.save(source / 'logo.png')
+
+# --- 批量缩放并加徽标 ---
+logo = Image.open(source / 'logo.png')
+logo_w, logo_h = logo.size
+SIZE = 300
+
+for path in sorted(source.iterdir()):
+    if path.name == 'logo.png' or path.suffix.lower() not in ('.png', '.jpg'):
+        continue
+
+    im = Image.open(path)
+    w, h = im.size
+
+    if max(w, h) &gt; SIZE:
+        scale = SIZE / max(w, h)
+        w = int(w * scale)
+        h = int(h * scale)
+        im = im.resize((w, h))
+
+    x = w - logo_w
+    y = h - logo_h
+    im.paste(logo, (x, y), logo)
+    im.save(out / path.name)
+    print(path.name, '-&gt;', (w, h), '徽标左上角', (x, y))
+
+logo.close()</code></pre></figure>
+<p>在脚本所在的文件夹运行 <code>python 0034-pillow-basics.py</code>，会看到：</p>
+<pre class="term" role="group" aria-label="运行输出">tall.png -&gt; (171, 300) 徽标左上角 (107, 236)
+wide.png -&gt; (300, 200) 徽标左上角 (236, 136)</pre>
+<p>代码分成两段：前半段只是在“准备演示素材”，做真实项目时换成你自己的图片文件夹。后半段才是批处理。第一次看时抓住四个动作：</p>
+<ol class="steps"><li><p><code>Path(__file__).resolve().parent</code> 找到脚本所在的文件夹，<code>/ 'ch17-logo-demo'</code> 拼出素材目录；<code>mkdir(exist_ok=True)</code> 让目录不存在就建、已存在也不报错。</p></li><li><p><code>sorted(source.iterdir())</code> 逐个取出目录里的条目。若文件名是 <code>logo.png</code> 或后缀不是 <code>.png</code>/<code>.jpg</code>，<code>continue</code> 跳过；<code>suffix.lower()</code> 让 <code>.PNG</code> 这样的大写后缀也能认出来。</p></li><li><p>打开图片后，先取 <code>w, h = im.size</code>。如果 <code>max(w, h) &gt; 300</code>，算 <code>scale = 300 / max(w, h)</code>，把两边都乘这个比例并用 <code>int()</code> 取整，再 <code>im = im.resize((w, h))</code>。最长边因此正好是 300。</p></li><li><p>贴徽标的左上角在 <code>(w - logo_w, h - logo_h)</code>：右下角减去徽标自己的宽高。用 <code>im.paste(logo, (x, y), logo)</code> 保留透明区，最后 <code>im.save(out / path.name)</code> 写入另一个文件夹。原文件夹里的图一张都没被覆盖。</p></li></ol>
+<div class="callout callout--plain"><span class="callout-title">和教材对照</span><p>教材 §17.3 的原始项目用 <code>SQUARE_FIT_SIZE = 300</code>、<code>LOGO_FILENAME = 'catlogo.png'</code> 这样的常量，并示范了完整的 <code>resizeAndAddLogo.py</code>。这里把缩放条件写成 <code>max(w, h) &gt; SIZE</code>：只要最长边超限就缩，横幅和竖图都不会超限；同时用 <code>lower()</code> 兼容大写后缀。理解后再回看教材第 357–362 页，就能对上每一步。</p></div>
+<article class="exercise quiz" data-exercise="check-5" data-hint="像素的 alpha 除了表示透明，也能告诉 paste 哪些地方该复制、哪些地方该保留底图。" data-success="答对了：第三个参数是遮罩，透明处会露出底图。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>批量脚本里写 <code>im.paste(logo, (x, y), logo)</code>，第三个 <code>logo</code> 起什么作用？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>把徽标放大到和底图一样大</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>把徽标当遮罩，只贴不透明的像素</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>在粘贴后自动把图保存成 PNG</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>自动把徽标移到右下角</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>paste(图, 位置, 遮罩)</code> 的第三个参数是遮罩。这里把带透明通道的 <code>logo</code> 自己当遮罩，透明的像素就不会盖住底图。省略它，透明区可能变成不透明的色块；贴完后仍要另外调用 <code>im.save(...)</code> 才会写到硬盘。</p></div></article>
+<p>想多练一步：把 <code>SIZE</code> 改成 200 再运行，先预测 <code>wide.png</code> 与 <code>tall.png</code> 的新尺寸；或者去掉 <code>paste</code> 的第三个参数，打开输出图对比徽标周围的透明区。</p>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，节奏由你定</h2><p class="sec-dek">从 RGBA 和坐标两个基础出发，把开图、缩放、加徽标、另存串成一条能重复运行的流水线。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>像素 = 坐标 + 颜色</b><p>RGBA 是四个 0–255 的整数 (红, 绿, 蓝, 透明度)。alpha 为 0 的像素看不见；Image.new() 不写颜色就是透明黑。</p></div><div class="recap-card"><b>Box 是 (左, 上, 右, 下)</b><p>原点在左上角，x 向右、y 向下。裁剪时包含左、上边界，不含右、下边界，所以宽 = 右 − 左、高 = 下 − 上。</p></div><div class="recap-card"><b>先 copy，再改，再 save</b><p>crop()、copy()、resize()、rotate()、transpose() 返回新图；paste()、putpixel()、thumbnail() 直接改原图，而且返回 None。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课用 ImageDraw 在图上画形状和文字，把批处理升级：支持更多格式、识别照片文件夹、生成定制座位卡。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>图像处理最稳的节奏是：预测一下、运行、打开输出看看。卡住时，把代码和报错的最后一行记到学习笔记里。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0035-image-projects.html">下一课：图像绘制与批量项目 →</a></h3><p>下一课拿起 ImageDraw 的画笔：画形状、写姓名、做座位卡，并把徽标流程和照片文件夹识别改成实用的批处理。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>from PIL import Image 的 PIL 为什么不是 Pillow？paste 后原图为什么变了？徽标贴上去却变成白底怎么修？把代码或报错记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材 §17.1–17.3 · PDF 第 345–362 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter17" target="_blank" rel="noopener">Chapter 17 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>正文、发送号码、接收号码</li>
+<li>(0, 0, 0, 0)</li>
+<li>宽 60，高 60</li>
+<li>thumbnail</li>
+<li>把徽标当遮罩，只贴不透明的像素</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

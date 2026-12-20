@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 19 课 · 文件项目：测验卷与多重剪贴板 | Python 自动化课堂</title>
+  <meta name="description" content="这一课把 open、路径和随机数拼起来：先学会用 shelve 与 pprint.pformat 保存变量，再做出随机测验卷，并看懂多重剪贴板、Mad Libs 与正则查找。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0019-file-projects">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0018-file-paths-io.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 19 · 教材第 8 章 · §8.3–8.9</p>
+            <h1 id="lesson-title">把文件变成<br><span class="accent">趁手的小工具</span></h1>
+            <p class="hero-deck">这一课把 open、路径和随机数拼起来：先学会用 shelve 与 pprint.pformat 保存变量，再做出随机测验卷，并看懂多重剪贴板、Mad Libs 与正则查找。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>2</b> 个可运行示例</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">19</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">做出一个随机出卷器：为 3 份测验卷写出不同的题目顺序和选项，并把答案单独存好。</p><p>你会用 shelve 保存变量、用 pprint.pformat 把数据变成可导入的文本，再读懂随机出卷、多重剪贴板、Mad Libs 与正则查找的套路。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会存<br>会出卷</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：文件读写三步</a>
+<a href="#savevars">01　shelve 与 pprint.pformat</a>
+<a href="#quiz">02　项目：随机测验卷</a>
+<a href="#more-projects">03　多重剪贴板、Mad Libs 与正则查找</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 168 页<br><a href="https://automatetheboringstuff.com/1e/chapter8" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">上一课的文件三步，还顺手吗</h2><p class="sec-dek">先用 1 分钟回顾：写模式与添加模式一起用，会发生什么？</p></div></header>
+<p>下面这段程序把两行写进 note.txt。先自己推一遍，再选输出。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="'w' 会清空旧内容再写，'a' 在末尾接着写；别忽略字符串里的换行符。" data-success="答对了：输出两行，先是“第一行”，再是“第二行”。'w' 写入第一行，'a' 在末尾追加第二行。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>这段程序会在屏幕上显示什么？</h3><pre class="prompt-code">with open('note.txt', 'w', encoding='utf-8') as f:
+    f.write('第一行\n')
+
+with open('note.txt', 'a', encoding='utf-8') as f:
+    f.write('第二行\n')
+
+with open('note.txt', encoding='utf-8') as f:
+    print(f.read())</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>第一行、第二行，各占一行</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>第一行第二行，连在一起</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>只有第一行</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>只有第二行</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>第一次以 <code>'w'</code> 打开，写入“第一行”和换行符；第二次以 <code>'a'</code> 打开，在末尾追加“第二行”和换行符。<code>read()</code> 把整个文件读回来，<code>print()</code> 就显示两行。</p></div></article>
+<p><span class="code-note">如果这题需要回看，打开 <a href="0018-file-paths-io.html#readwrite">第 18 课的“读写与关闭”</a>。这一课要用的 open、with 和文件模式都在那里。</span></p>
+</section>
+<section class="chapter" id="savevars" aria-labelledby="h-savevars"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">保存变量 · 约 7 分钟</p><h2 id="h-savevars">程序关掉以后，变量还能回来吗？</h2><p class="sec-dek">文件不只存手写的文字，还能存 Python 的数据：一种存成可重新打开的 shelf，一种存成能 import 的 .py 文本。</p></div></header>
+<p class="lead">上一课的 todo.txt 存下来还是一个大字符串。如果有一个列表或字典，想下次原样取回，就需要能把 Python 数据保存下来的工具。教材给了两种：shelve 和 pprint.pformat。<span class="source-ref">教材 §8.3–8.4 · PDF 第 168–170 页</span></p>
+<h3>① shelve：把 shelf 当成字典来用</h3>
+<p>shelve 模块把一个 Python 变量存进 shelf 文件。打开后它用起来像字典：用 <code>shelf['键'] = 值</code> 保存，用 <code>shelf['键']</code> 取回；用完要关闭。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>shelve_example.py · 保存一个列表，重新打开再取回</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">import shelve
+
+with shelve.open('mydata') as shelf:
+    cats = ['Zophie', 'Pooka', 'Simon']
+    shelf['cats'] = cats
+
+with shelve.open('mydata') as shelf:
+    print(shelf['cats'])
+    print(list(shelf.keys()))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">['Zophie', 'Pooka', 'Simon']
+['cats']</pre>
+<p>这里的 <code>with shelve.open('mydata') as shelf:</code> 和上一课的 with open 一样：离开缩进块时自动 close。也可以按书上的写法：<code>shelfFile = shelve.open('mydata')</code>，操作完再 <code>shelfFile.close()</code>。在 Windows 上运行后，目录里会出现 <code>mydata.bak</code>、<code>mydata.dat</code>、<code>mydata.dir</code> 三个文件（具体文件名可能因 Python 和系统略有不同）：它们是 shelf 的二进制数据文件，不用打开看，交给 shelve 处理就好。</p>
+<p><code>shelf.keys()</code> 和 <code>shelf.values()</code> 返回的像列表但不是真正的列表，交给 <code>list()</code> 就能得到普通列表，例如 <code>list(shelf.keys())</code>。shelve 适合保存程序以后还要用的列表、字典等 Python 数据。</p>
+<h3>② pprint.pformat：把数据变成可读的代码文本</h3>
+<p>pprint 模块里，<code>pprint.pprint(数据)</code> 会把格式漂亮的文本直接打印到屏幕；<code>pprint.pformat(数据)</code> 则<strong>返回同样的文本字符串</strong>，但不打印。只要在它前面接上 <code>cats = </code> 写进一个 <code>.py</code> 文件，那个文件就成了一个可以 import 的模块。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>pformat_example.py · 把 cats 变成 myCats.py，再通过 import 取回</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">import pprint
+
+cats = [{'name': 'Zophie', 'desc': 'chubby'},
+        {'name': 'Pooka', 'desc': 'fluffy'}]
+
+text = pprint.pformat(cats)
+print(text)
+
+with open('myCats.py', 'w', encoding='utf-8') as f:
+    f.write('cats = ' + text + '\n')
+
+# myCats.py 已在当前文件夹里，可以像普通模块一样 import
+import myCats
+print(myCats.cats[0]['name'])</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">[{'desc': 'chubby', 'name': 'Zophie'}, {'desc': 'fluffy', 'name': 'Pooka'}]
+Zophie</pre>
+<p><code>pformat</code> 返回的字符串既方便人读，又是合法的 Python 代码。当前版本的 Python 会把字典的键按字母顺序排好，所以输出里 desc 在 name 前面、和你输入的顺序不同；这不是写错了，也不必背顺序。注意：<code>pprint.pprint(cats)</code> 的返回值是 <code>None</code>，不能拿来写入文件。</p>
+<div class="table-wrap"><table><caption>表 1 · 两种“保存变量”的办法。书里建议：多数程序保存数据用 shelve；需要人也能读、能编辑时用 pformat。</caption><thead><tr><th>工具</th><th>存成什么</th><th>怎么取回</th><th>适合</th></tr></thead><tbody><tr><td><code>shelve</code></td><td>shelf 数据文件（二进制）</td><td><code>shelve.open(...)[键]</code></td><td>程序自己保存、加载 Python 数据</td></tr>
+<tr><td><code>pprint.pformat</code></td><td>一段可读的文本，再写成 .py</td><td>先 <code>import</code> 该模块，再取变量</td><td>想打开看看，或手工修改</td></tr></tbody></table></div>
+<article class="exercise quiz" data-exercise="check-2" data-hint="shelf 像字典：shelf['cats'] 取回原来的列表，再用 [1] 取列表的第二个元素（下标从 0 开始）。" data-success="答对了：shelf['cats'] 取回保存的列表，[1] 是第二个元素 Pooka。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>重新打开 shelf 后，这段程序会打印什么？</h3><pre class="prompt-code">import shelve
+
+with shelve.open('mydata') as shelf:
+    shelf['cats'] = ['Zophie', 'Pooka', 'Simon']
+
+with shelve.open('mydata') as shelf:
+    print(shelf['cats'][1])</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>Zophie</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>Simon</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>['Zophie', 'Pooka', 'Simon']</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>Pooka</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>shelve 把列表原样存进 shelf，重新打开后仍能按字典的方式取回。<code>['Zophie', 'Pooka', 'Simon'][1]</code> 是 <code>Pooka</code>（下标从 0 开始）。</p></div></article>
+<article class="exercise answer-check" data-exercise="check-3" data-answers="pprint.pformat(cats)||pprint.pformat(cats,)||pprint.pformat(cats);||pprint.pformat(cats, width=80)" data-hint="模块名是 pprint，要用的函数是 pformat，把 cats 作为参数传进去。" data-success="正确。pprint.pformat(cats) 返回一段易读又符合 Python 语法的文本；接上 'cats = ' 写进 myCats.py，以后 import myCats 就能取出 cats。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>下面想把 <code>cats</code> 保存成能被 import 的 myCats.py。横线上应该调用什么，才能得到一段合法的 Python 代码文本？</h3><pre class="question-code">import pprint
+
+cats = [{'name': 'Zophie', 'desc': 'chubby'}]
+text = ____________________      # 要一段字符串
+
+with open('myCats.py', 'w', encoding='utf-8') as f:
+    f.write('cats = ' + text + '\n')</pre><form class="answer-form" novalidate><input id="input-check-3" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="填写一个完整的函数调用" aria-label="填写把 cats 变成 Python 代码文本的 pprint 调用" aria-describedby="feedback-check-3"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-3" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">用 <code>pprint.pformat</code>，别用只会打印的 <code>pprint.pprint</code>。</p></article>
+<p>想亲手运行这两段？打开 <a href="../practice/0019-shelf-demo.py">practice/0019-shelf-demo.py</a>，在终端运行 <code>python practice/0019-shelf-demo.py</code>。它会在练习文件旁边生成 0019_shelf_demo 文件夹，输出像下面这样：</p>
+<pre class="term" role="group" aria-label="运行输出">shelf 里取回的列表： ['Zophie', 'Pooka', 'Simon']
+shelf 的键： ['cats']
+pformat 返回的文本：
+[{'desc': 'chubby', 'name': 'Zophie'}, {'desc': 'fluffy', 'name': 'Pooka'}]
+已写入： myCats.py
+shelf 生成的文件： ['mydata.bak', 'mydata.dat', 'mydata.dir']</pre>
+<p>这里的 shelf 数据文件和 myCats.py 都生成在 0019_shelf_demo 文件夹里；myCats.py 你可以用记事本打开，看看 pformat 写出的代码长什么样。</p>
+</section>
+<section class="chapter" id="quiz" aria-labelledby="h-quiz"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">项目一 · 约 8 分钟</p><h2 id="h-quiz">随机出卷：题目和答案都交给文件</h2><p class="sec-dek">用字典当题库，用 random 打乱顺序，用 open 写出一份份不同的试卷和答案。</p></div></header>
+<p class="lead">教材里的地理老师要给 35 名学生各出一份 50 题的小测验，并让每份试卷的题目顺序都不同。我们用同一套算法做一个迷你版：3 份卷子，每份 6 题。<span class="source-ref">教材 §8.5 · PDF 第 170–174 页</span></p>
+<p>题库是一个字典：键是省份，值是该省省会。把省份名单拿出来、用 <code>random.shuffle()</code> 打乱，再按顺序出题，每份卷子的题目顺序就不同了。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>题库和打乱后的省份顺序（摘自完整程序）</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">import random
+
+capitals = {'浙江': '杭州', '江苏': '南京', '安徽': '合肥',
+            '福建': '福州', '江西': '南昌', '山东': '济南'}
+
+provinces = list(capitals.keys())
+random.shuffle(provinces)</code></pre></figure>
+<p>每道题需要一个正确答案和 3 个干扰项。做法是：复制所有省会，删掉正确答案，再随机抽 3 个；把这 3 个和正确答案拼在一起，打乱它们的顺序。每道题的核心代码如下：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>生成一道题的四个选项（摘自完整程序）</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">province = provinces[question_num]
+correct_answer = capitals[province]
+
+wrong_answers = list(capitals.values())
+del wrong_answers[wrong_answers.index(correct_answer)]
+answer_options = random.sample(wrong_answers, 3) + [correct_answer]
+random.shuffle(answer_options)</code></pre></figure>
+<p>一步一步看：<code>list(capitals.values())</code> 复制一份省会列表；<code>wrong_answers.index(correct_answer)</code> 找到正确答案的位置，<code>del wrong_answers[...]</code> 把它删掉；<code>random.sample(列表, 3)</code> 从剩下的值里<strong>不重复地</strong>随机抽 3 个；最后 <code>random.shuffle(answer_options)</code> 直接打乱这个列表本身，它不返回新列表。</p>
+<p>写答案时，要知道正确答案对应 A、B、C、D 中的哪个字母。打完乱的 <code>answer_options</code> 里，用 <code>.index(correct_answer)</code> 找到位置，再拿 <code>'ABCD'[位置]</code> 取出字母。每份试卷写两个文件：一个是卷子，一个是答案；文件名里带编号，例如 quiz1.txt 和 quiz_answers1.txt，这样 3 份卷子不会互相覆盖。</p>
+<article class="exercise quiz" data-exercise="check-4" data-hint="先找到正确答案在打乱后的 answer_options 里排第几。index() 返回位置；'ABCD'[位置] 才是字母。" data-success="答对了：answer_options.index(correct_answer) 找到正确答案在列表中的位置（0 到 3），再用 'ABCD'[位置] 取字母。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>答案选项已经打乱并存进 <code>answer_options</code>，正确省会保存在 <code>correct_answer</code>。要得到正确选项对应的字母（'A' 到 'D'），哪一句写对了？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>'ABCD'[correct_answer]</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>'ABCD'[answer_options.index(correct_answer)]</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>'ABCD'.index(correct_answer)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>answer_options.index('ABCD')</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>answer_options.index(correct_answer)</code> 返回正确答案在打乱后列表里的下标（0 到 3）；<code>'ABCD'[下标]</code> 再把数字换成字母。正确答案的位置会随 shuffle 改变，所以答案不能写死。</p></div></article>
+<h3>轮到你了：生成 3 份迷你测验卷</h3>
+<ol class="steps"><li><p>打开 <a href="../practice/0019-file-projects.py">practice/0019-file-projects.py</a>，在终端运行 <code>python practice/0019-file-projects.py</code>。</p></li><li><p>它会生成 0019_quiz_output 文件夹，里面有 3 份试卷和 3 份答案。程序还会读回第 1 份卷第 1 题和答案。</p></li><li><p>打开任意一份 quizN.txt 看看：每份卷子都有 6 道题，每题的 A–D 四个选项都不一样，正确答案的位置也不是固定的。再对照 quiz_answersN.txt 检查。</p></li><li><p>多运行几次：题目顺序和选项顺序通常会重新变化。再想一想：如果把 <code>random.shuffle(provinces)</code> 删掉，会发生什么？</p></li></ol>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>0019-file-projects.py · 完整程序（会在脚本旁生成 0019_quiz_output 文件夹）</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5"># 第 19 课：随机测验卷（迷你版）
+# 运行方式：python practice/0019-file-projects.py
+# 为 3 份试卷各出 6 道“某省的省会是哪里？”题，并把答案另存。
+
+import os
+import random
+
+capitals = {
+    '浙江': '杭州', '江苏': '南京', '安徽': '合肥',
+    '福建': '福州', '江西': '南昌', '山东': '济南',
+}
+
+base = os.path.dirname(os.path.abspath(__file__))
+out_dir = os.path.join(base, '0019_quiz_output')
+os.makedirs(out_dir, exist_ok=True)
+
+for quiz_num in range(3):
+    number = quiz_num + 1
+    quiz_file = open(os.path.join(out_dir, 'quiz' + str(number) + '.txt'), 'w', encoding='utf-8')
+    key_file = open(os.path.join(out_dir, 'quiz_answers' + str(number) + '.txt'), 'w', encoding='utf-8')
+
+    quiz_file.write('姓名：________  日期：________\n')
+    quiz_file.write('地理小测 · 第 ' + str(number) + ' 份\n\n')
+
+    provinces = list(capitals.keys())
+    random.shuffle(provinces)
+
+    for question_num in range(len(provinces)):
+        province = provinces[question_num]
+        correct_answer = capitals[province]
+
+        wrong_answers = list(capitals.values())
+        del wrong_answers[wrong_answers.index(correct_answer)]
+        answer_options = random.sample(wrong_answers, 3) + [correct_answer]
+        random.shuffle(answer_options)
+
+        quiz_file.write(str(question_num + 1) + '. ' + province + '的省会是？\n')
+        for i in range(4):
+            quiz_file.write('    ' + 'ABCD'[i] + '. ' + answer_options[i] + '\n')
+        quiz_file.write('\n')
+
+        letter = 'ABCD'[answer_options.index(correct_answer)]
+        key_file.write(str(question_num + 1) + '. ' + letter + '\n')
+
+    quiz_file.close()
+    key_file.close()
+
+print('已生成 3 份试卷和 3 份答案。')
+print('文件：', sorted(os.listdir(out_dir)))
+print()
+print('--- 第 1 份试卷的第一题 ---')
+with open(os.path.join(out_dir, 'quiz1.txt'), encoding='utf-8') as f:
+    lines = f.readlines()
+print(''.join(lines[3:8]), end='')
+print('--- 第 1 份答案的前 3 题 ---')
+with open(os.path.join(out_dir, 'quiz_answers1.txt'), encoding='utf-8') as f:
+    print(''.join(f.readlines()[:3]), end='')</code></pre></figure>
+<p>下面是一次实际运行的输出。因为用了随机数，你的题目、选项和答案顺序不会与这里完全相同；核对重点是：3 份卷子、3 份答案，每份 6 题，答案字母对得上。</p>
+<pre class="term" role="group" aria-label="运行输出">已生成 3 份试卷和 3 份答案。
+文件： ['quiz1.txt', 'quiz2.txt', 'quiz3.txt', 'quiz_answers1.txt', 'quiz_answers2.txt', 'quiz_answers3.txt']
+
+--- 第 1 份试卷的第一题 ---
+1. 江苏的省会是？
+    A. 南京
+    B. 福州
+    C. 南昌
+    D. 济南
+--- 第 1 份答案的前 3 题 ---
+1. A
+2. C
+3. D</pre>
+<p>程序里 <code>for i in range(4)</code> 依次取 0、1、2、3，<code>'ABCD'[i]</code> 就得到 A、B、C、D 四个字母。每个文件在循环末尾都用 <code>close()</code> 关闭，和上一课的手动三步一致。想验证答案，可以打开 quiz1.txt 和 quiz_answers1.txt 对照着看。</p>
+</section>
+<section class="chapter" id="more-projects" aria-labelledby="h-more-projects"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">更多文件项目 · 约 7 分钟</p><h2 id="h-more-projects">同一套文件功夫，还能做出什么</h2><p class="sec-dek">多重剪贴板用命令行参数和 shelf 记住几段文字；Mad Libs 把读到的模板改成新故事；正则查找在整叠文本里找匹配的行。</p></div></header>
+<p class="lead">剩下的三个实践项目，用的是同一套老本事：读文件、写文件、循环、条件。我们逐个看懂它们的思路。<span class="source-ref">教材 §8.6、§8.9 · PDF 第 174–177 页</span></p>
+<h3>项目二：多重剪贴板</h3>
+<p>你常要反复复制粘贴几段文字？多重剪贴板给每段文字起一个关键词，存在 shelf 里。比如用下面的命令运行：</p>
+<div class="table-wrap"><table><caption>表 2 · 完整命令是 python practice/0019-multiclipboard.py 加上左列的参数。教材里把文件命名为 mcb.pyw，是为了双击运行时不出终端窗口。</caption><thead><tr><th>在终端输入的参数</th><th>它做什么</th></tr></thead><tbody><tr><td><code>save spam</code></td><td>把当前剪贴板的内容存到关键词 spam</td></tr>
+<tr><td><code>spam</code></td><td>把关键词 spam 的内容放回剪贴板</td></tr>
+<tr><td><code>list</code></td><td>把全部关键词放进剪贴板</td></tr></tbody></table></div>
+<p>程序通过 <code>sys.argv</code> 读取命令行参数。<code>sys.argv</code> 是 Python 自动准备好的列表：<code>sys.argv[0]</code> 是脚本名，<code>sys.argv[1]</code> 是第一个参数，后面依次类推。注意，命令里的 <code>python</code> 本身不在这个列表里。</p>
+<div class="table-wrap"><table><caption>表 3 · sys.argv 的第 0 项是脚本名；参数从下标 1 开始。</caption><thead><tr><th>在终端里输入</th><th>sys.argv 里的内容</th><th>len(sys.argv)</th></tr></thead><tbody><tr><td><code>python mcb.py save spam</code></td><td><code>['mcb.py', 'save', 'spam']</code></td><td>3</td></tr>
+<tr><td><code>python mcb.py spam</code></td><td><code>['mcb.py', 'spam']</code></td><td>2</td></tr>
+<tr><td><code>python mcb.py list</code></td><td><code>['mcb.py', 'list']</code></td><td>2</td></tr></tbody></table></div>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>多重剪贴板的核心逻辑（摘自完整文件）</span><button class="copy-btn" type="button" data-copy="#code-6">复制代码</button></figcaption><pre><code id="code-6">import shelve, pyperclip, sys
+
+with shelve.open('mcb') as mcb_shelf:
+    if len(sys.argv) == 3 and sys.argv[1].lower() == 'save':
+        mcb_shelf[sys.argv[2]] = pyperclip.paste()
+    elif len(sys.argv) == 2:
+        if sys.argv[1].lower() == 'list':
+            pyperclip.copy(str(list(mcb_shelf.keys())))
+        elif sys.argv[1] in mcb_shelf:
+            pyperclip.copy(mcb_shelf[sys.argv[1]])</code></pre></figure>
+<p>所以：<code>len(sys.argv) == 3</code> 且 <code>sys.argv[1].lower() == 'save'</code> 时，就用 <code>sys.argv[2]</code> 当关键词，把 <code>pyperclip.paste()</code> 读到的剪贴板文字存进 shelf。只有一个参数时：若是 list，就把 <code>str(list(mcb_shelf.keys()))</code> 放进剪贴板；否则如果这个关键词在 shelf 里，就把对应的文字复制回剪贴板。</p>
+<div class="callout"><span class="callout-title">运行前要安装 pyperclip</span><p>多重剪贴板要读写系统剪贴板，用到第三方库 <code>pyperclip</code>，它不是 Python 自带的。在终端先运行 <code>pip install pyperclip</code> 再试；没有安装也不影响本课其他示例，可以先读懂代码。完整程序在 <a href="../practice/0019-multiclipboard.py">practice/0019-multiclipboard.py</a>；它比上面的核心片段多了定位 shelf 文件位置和找不到关键词时的提示。</p></div>
+<article class="exercise quiz" data-exercise="check-5" data-hint="sys.argv[0] 是脚本名，真正的第一个参数在 [1]。数一数 save 和 spam 各排第几。" data-success="答对了：sys.argv[1] 是 'save'，sys.argv[2] 是关键词 'spam'。程序会把剪贴板的内容存到 mcb_shelf['spam']。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>运行 <code>python practice/0019-multiclipboard.py save spam</code> 时，<code>sys.argv[1]</code> 和 <code>sys.argv[2]</code> 分别是什么？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>'python' 和 '0019-multiclipboard.py'</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>'0019-multiclipboard.py' 和 'save'</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>'save' 和 'spam'</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>'spam' 和 'save'</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>sys.argv[0]</code> 是脚本的路径（你写的是 practice/0019-multiclipboard.py）；后面依次是 <code>'save'</code> 和 <code>'spam'</code>。于是 <code>len(sys.argv) == 3</code>、<code>sys.argv[1] == 'save'</code>，程序用 <code>sys.argv[2]</code> 的 'spam' 作键。注意 python 本身不在 sys.argv 里。</p></div></article>
+<h3>项目三：Mad Libs —— 给故事换词</h3>
+<p>书里的 Mad Libs 程序读入一个带占位词的模板，例如：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>madlibs.txt · 故事模板（NOUN 出现两次）</span><button class="copy-btn" type="button" data-copy="#code-7">复制代码</button></figcaption><pre><code id="code-7">The ADJECTIVE panda walked to the NOUN and then VERB. A nearby NOUN was unaffected by these events.</code></pre></figure>
+<p>它会对 ADJECTIVE、NOUN、VERB、NOUN 逐一询问用户，用 <code>re.sub(占位词, 用户输入, story, count=1)</code> 每次只替换当前这一个占位词，然后把新故事打印并保存成另一个文本文件。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>madlibs.py · 读模板 → 逐个替换 → 写新文件</span><button class="copy-btn" type="button" data-copy="#code-8">复制代码</button></figcaption><pre><code id="code-8">import re
+
+with open('madlibs.txt', encoding='utf-8') as f:
+    story = f.read()
+
+for word in ['ADJECTIVE', 'NOUN', 'VERB', 'NOUN']:
+    replacement = input(word + '：')
+    story = re.sub(word, replacement, story, count=1)
+
+print(story)
+
+with open('madlibs_result.txt', 'w', encoding='utf-8') as f:
+    f.write(story)</code></pre></figure>
+<p>依次输入 silly、chandelier、screamed、pickup truck 后，得到的新故事是（已实测）：</p>
+<pre class="term" role="group" aria-label="运行输出">The silly panda walked to the chandelier and then screamed. A nearby pickup truck was unaffected by these events.</pre>
+<p>这里复用第 7 章的正则替换：<code>re.sub(...)</code> 把匹配到的占位词换掉，<code>count=1</code> 表示每次只换当前一个。模板里有两个 NOUN，循环里就让 NOUN 出现两次，于是两个位置依次被替换。原模板没有被改掉，结果写进了新文件 madlibs_result.txt。</p>
+<h3>项目四：正则表达式查找</h3>
+<p>最后一个小工具会问你要找的正则表达式，然后打开文件夹里所有 <code>.txt</code> 文件，逐行检查；匹配的行就打印出来，并带上文件名。重点是：<code>os.listdir('.')</code> 列出当前文件夹的名字，<code>endswith('.txt')</code> 筛选文本文件，<code>re.search(正则, 每一行)</code> 判断是否匹配。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>regex_search.py · 在所有 .txt 里逐行查找匹配内容</span><button class="copy-btn" type="button" data-copy="#code-9">复制代码</button></figcaption><pre><code id="code-9">import os
+import re
+
+pattern = input('要查找的正则表达式：')
+
+for filename in sorted(os.listdir('.')):
+    if filename.endswith('.txt'):
+        with open(filename, encoding='utf-8') as f:
+            for line in f:
+                if re.search(pattern, line):
+                    print(filename + '：' + line.rstrip('\n'))</code></pre></figure>
+<p>例如，在一个含 a.txt、b.txt 和 readme.md 的文件夹里查找 <code>[A-C]-&#92;d+</code>，会打印 a.txt 和 b.txt 里带订单号的两行，而 .md 文件因为不以 .txt 结尾会被跳过。</p>
+<div class="callout callout--teal"><span class="callout-title">看出共同套路了吗？</span><p>四个项目看起来不一样，骨架却很像：<strong>拿到输入</strong>（题库加 random、命令行参数、用户输入、正则表达式）→ <strong>用循环和条件处理</strong> → <strong>把结果写进文件或打印出来</strong>。先抓住这条骨架，再去读代码，就不会被几十行细节淹没。</p></div>
+<p>学有余力：给多重剪贴板加一个 <code>delete</code> 命令，删掉一个或全部关键词（教材 §8.9.1 的练习题）；或者给 Mad Libs 的模板加一个 ADVERB 占位词。下一课会学遍历文件夹，正好可以让正则查找走遍子文件夹。</p>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事：存得下、拆得开、用得上</h2><p class="sec-dek">shelve 记住 Python 变量，pformat 留下可读的代码；项目再把这些工具和循环、随机数、正则拼在一起。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>shelve：存 Python 数据</b><p>像字典一样用键存取变量；with 或 close 收尾。Windows 上常见 .bak/.dat/.dir 等二进制数据文件，交给 shelve 用，不要用记事本改。</p></div><div class="recap-card"><b>pprint.pformat：变成代码文本</b><p>返回可读又合法的 Python 代码字符串，写进 myCats.py 后可以 import。pprint.pprint 只打印，返回 None。</p></div><div class="recap-card"><b>项目套路：输入 → 处理 → 输出</b><p>字典当题库，random.shuffle / sample 打乱与抽样；sys.argv 读命令行参数；re.sub / re.search 处理文本；最后写文件或打印。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课会把这些文件操作带到“组织文件”的场景：复制、移动、遍历文件夹。还想练手的话，给多重剪贴板加上 delete 命令，或者用 Mad Libs 生成一个自己的故事。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>本课代码比上一课长，不需要一次全背。先运行迷你测验卷，再挑一个项目读一读它的流程；卡住就把代码和报错最后一行记到学习笔记里。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0020-file-organization.html">下一课：组织文件：复制、移动、遍历 →</a></h3><p>下一课学习用 shutil 和 os 复制、移动、改名、删除文件，并遍历整个文件夹——把硬盘上的文件整理得井井有条。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>shelve 生成的 .bak/.dat/.dir 文件是什么？为什么每份试卷的答案顺序都不同？pyperclip 装不上怎么办？把你的问题或代码记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材 §8.3–8.9 · PDF 第 168–177 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter8" target="_blank" rel="noopener">Chapter 8 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>第一行、第二行，各占一行：'w' 写入，'a' 追加。</li>
+<li><strong>Pooka</strong>：shelf['cats'] 取回列表，下标 1 是第二个元素。</li>
+<li><code>pprint.pformat(cats)</code>：返回字符串，再用 'cats = ' + text 写进 myCats.py。</li>
+<li><code>'ABCD'[answer_options.index(correct_answer)]</code>：先找位置，再取字母。</li>
+<li><code>sys.argv[1]</code> 是 'save'，<code>sys.argv[2]</code> 是 'spam'。</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

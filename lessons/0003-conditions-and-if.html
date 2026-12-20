@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 03 课 · 让程序学会选择 | Python 自动化课堂</title>
+  <meta name="description" content="零基础 Python 第 3 课：用布尔值、比较操作符和 if / elif / else 写出会按年龄作出判断的小程序。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0003-conditions-and-if">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开全书地图"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航">
+        <a href="../reference/book-map.html">全书地图</a>
+        <a href="../reference/control-flow-cheatsheet.html">第 2 章速查</a>
+        <a href="0002-input-len-conversion.html">第 02 课</a>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 03 · 教材第 2 章 · §2.1–2.3、§2.5–2.7.3</p>
+            <h1 id="lesson-title">让程序<br><span class="accent">学会选择</span></h1>
+            <p class="hero-deck">前两课，程序从第一行一路执行到最后一行。今天加一个岔路口：条件成立就走这一边，否则走另一边。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>1</b> 个会判断的小程序</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">03</div>
+        </div>
+      </section>
+
+      <section class="win-card" aria-label="本课成果">
+        <div>
+          <p class="eyebrow">今天带走的一个本事</p>
+          <p class="win-title">告诉程序一个年龄，它会自己选择回答：儿童、青少年，还是成年人。</p>
+          <p>你会用比较操作符得到 <code>True</code> / <code>False</code>，再用 <code>if / elif / else</code> 让程序只走其中一条路。</p>
+        </div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会比较 · 会分支</span></div>
+      </section>
+
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div>
+            <p class="rail-title">本课路线</p>
+            <nav class="rail-nav" aria-label="本课小节">
+              <a href="#warmup">00　热身：上一课还在吗</a>
+              <a href="#conditions">01　条件：真或假</a>
+              <a href="#branch">02　if / elif / else</a>
+              <a href="#build">03　写出年龄判断器</a>
+              <a href="#wrap">04　收束与自测</a>
+            </nav>
+          </div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions">
+              <button class="text-button" type="button" data-print>打印本课</button>
+              <button class="text-button" type="button" data-reset-progress>重置本课进度</button>
+            </div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 42–55 页<br><a href="https://automatetheboringstuff.com/1e/chapter2" target="_blank" rel="noopener">官方第 1 版原文 ↗</a></p>
+        </div>
+
+        <article class="lesson-body">
+
+          <!-- 00 -->
+          <section class="chapter" id="warmup" aria-labelledby="h-warmup">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">00</span>
+              <div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">两分钟，把上一课接上</h2><p class="sec-dek">先用一题确认：从 input() 到 print() 的转换链，你还能读到底。</p></div>
+            </header>
+            <p>上一课的 <code>hello.py</code> 会问名字和年龄，也见过 <code>input()</code> 读入文字。现在把 <code>input()</code> 得到的文字变成数字、算完再变回文字——最后一步之后，Python 会显示什么？</p>
+            <article class="exercise quiz" id="check-1" data-exercise="check-1" data-hint="从里向外读：input() 得到文字 '14'；int() 变成 14；加 1 得到 15；最后 str() 只是变回文字。" data-success="答对了：屏幕显示 15。input() → '14'，int() → 14，加 1 → 15，str() 变回文字，print() 显示 15。">
+              <div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div>
+              <h3>用户输入 <code>14</code>，屏幕会显示什么？</h3>
+              <pre class="prompt-code">age = <span class="tok-fn">input</span>()
+<span class="tok-fn">print</span>(<span class="tok-fn">str</span>(<span class="tok-fn">int</span>(age) + <span class="tok-num">1</span>))</pre>
+              <div class="options" role="group" aria-label="选择输出结果">
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>14</code></button>
+                <button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>15</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>16</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>99</code></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p>
+              <div class="quiz-explanation" hidden><p><code>input()</code> 先得到字符串 <code>'14'</code>；<code>int()</code> 把它变成 <code>14</code>；加 1 得 <code>15</code>；<code>str()</code> 只是把结果变成文字，送进 <code>print()</code> 后仍然显示 15。</p></div>
+            </article>
+            <div class="callout callout--teal"><span class="callout-title">如果这题不确定</span><p>回到<a href="0002-input-len-conversion.html#convert">第 02 课的“文字和数字之间”</a>，看一遍那条从 <code>'11'</code> 到 <code>12</code> 再到 <code>'12'</code> 的流水线，再回来。后面的条件判断会继续使用 <code>int(input())</code>。</p></div>
+          </section>
+
+          <!-- 01 -->
+          <section class="chapter" id="conditions" aria-labelledby="h-conditions">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">01</span>
+              <div><p class="eyebrow">读懂条件 · 约 7 分钟</p><h2 id="h-conditions">条件：Python 回答 True 或 False</h2><p class="sec-dek">分支之前，先学会提出一个是非问题。</p></div>
+            </header>
+            <p class="lead">程序可以不从头到尾机械地执行每一行：它可以<strong>根据条件选择</strong>接下来执行哪一块。今天只学“选择”这一种控制流；循环和重复留到下一课。</p>
+            <p><strong>布尔值</strong>只有两种：<code>True</code>（真）和 <code>False</code>（假）。它们不用引号，第一个字母大写。把它们输入交互式环境，Python 会直接显示这个值：</p>
+            <pre class="term" role="group" aria-label="布尔值示例"><span class="prompt">&gt;&gt;&gt; </span>5 &gt; 3
+<span class="out">True</span>
+<span class="prompt">&gt;&gt;&gt; </span>5 &lt; 3
+<span class="out">False</span></pre>
+            <p><strong>比较操作符</strong>会比较左右两边，然后求值成一个布尔值。它们和你上一课见过的数学符号很像，但“等于”要写两个等号：</p>
+            <div class="table-wrap">
+              <table>
+                <caption>表 1 · 六个比较操作符。每个表达式最终只会得到 True 或 False。</caption>
+                <thead><tr><th>操作符</th><th>读作</th><th>例子</th><th>结果</th></tr></thead>
+                <tbody>
+                  <tr><td><code>==</code></td><td>等于</td><td><code>42 == 42</code></td><td class="num">True</td></tr>
+                  <tr><td><code>!=</code></td><td>不等于</td><td><code>2 != 3</code></td><td class="num">True</td></tr>
+                  <tr><td><code>&lt;</code></td><td>小于</td><td><code>42 &lt; 100</code></td><td class="num">True</td></tr>
+                  <tr><td><code>&gt;</code></td><td>大于</td><td><code>42 &gt; 100</code></td><td class="num">False</td></tr>
+                  <tr><td><code>&lt;=</code></td><td>小于或等于</td><td><code>42 &lt;= 42</code></td><td class="num">True</td></tr>
+                  <tr><td><code>&gt;=</code></td><td>大于或等于</td><td><code>43 &gt;= 42</code></td><td class="num">True</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout"><span class="callout-title">一个等号，两个等号</span><p><code>age = 18</code> 是<strong>赋值</strong>：把 18 存进变量。 <code>age == 18</code> 是<strong>比较</strong>：问“它是不是 18？”前者改变数据，后者只得到 True 或 False。</p></div>
+            <p>比较也会看数据类型：数字 <code>42</code> 和字符串 <code>'42'</code> 不相等，所以 <code>42 == '42'</code> 得到 <code>False</code>。字符串比较区分大小写，<code>'hello' == 'Hello'</code> 也是 <code>False</code>。
+<span class="source-ref">教材 §2.1–2.2 · PDF 第 43–45 页</span></p>
+            <div class="callout callout--plain"><span class="callout-title">只需认识：and、or、not（先不背真值表）</span><p><code>and</code> 要两边都为 True；<code>or</code> 只要一边为 True；<code>not</code> 把 True 变 False、把 False 变 True。例如 <code>7 &gt; 5 and 3 &lt; 4</code> 是 True，<code>not (3 &lt; 4)</code> 是 False。今天先能把这类表达式读成一句话就够了；后面的课程遇到组合条件时再回来查。</p></div>
+
+            <article class="exercise quiz" id="check-2" data-exercise="check-2" data-hint="逐个读：> 表示大于，>= 表示大于或等于，!= 表示不等于。" data-success="答对了：9 >= 9 为 True；5 > 9、5 == '5'、4 != 4 都是 False。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div>
+              <h3>下面哪个表达式求值为 <code>True</code>？</h3>
+              <div class="options" role="group" aria-label="选择结果为 True 的表达式">
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>5 &gt; 9</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>5 == '5'</code></button>
+                <button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>9 &gt;= 9</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>4 != 4</code></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p>
+              <div class="quiz-explanation" hidden><p><code>9 &gt;= 9</code> 的意思是“9 大于或等于 9”。等于也符合“大于或等于”，所以是 True；<code>5</code> 和 <code>'5'</code> 类型不同，不相等。</p></div>
+            </article>
+          </section>
+
+          <!-- 02 -->
+          <section class="chapter" id="branch" aria-labelledby="h-branch">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">02</span>
+              <div><p class="eyebrow">让程序分岔 · 约 8 分钟</p><h2 id="h-branch">if / elif / else：走其中一条路</h2><p class="sec-dek">条件放在 if 后面；冒号和缩进告诉 Python 哪些代码属于这一支。</p></div>
+            </header>
+            <p class="lead"><code>if</code> 语句先算条件：如果是 <code>True</code> 就执行缩进的那一块；如果是 <code>False</code> 就跳过它。</p>
+            <figure class="code-card">
+              <figcaption class="code-cap"><span><span class="dot"></span>最小例子：只有 if</span><button class="copy-btn" type="button" data-copy="#if-code">复制代码</button></figcaption>
+              <pre><code id="if-code">age = <span class="tok-num">18</span>
+<span class="tok-kw">if</span> age &gt;= <span class="tok-num">18</span>:
+    <span class="tok-fn">print</span>(<span class="tok-str">'你是成年人。'</span>)</code></pre>
+            </figure>
+            <ol class="steps">
+              <li><p><strong><code>if</code> + 条件 + 冒号</strong>：<code>if age &gt;= 18:</code> 是一行的开头。冒号不能丢，它是代码块开始的信号。</p></li>
+              <li><p><strong>下一行必须缩进</strong>：通常用 4 个空格。缩进的代码属于这个条件；缩进一回到原来的层级，这个块就结束。</p></li>
+              <li><p><strong>只有条件为 True 才执行</strong>：这里 18 &gt;= 18 为 True，所以打印“你是成年人。”；如果 age 是 15，这一行就会被跳过，什么也不显示。</p></li>
+            </ol>
+            <div class="callout callout--teal"><span class="callout-title">缩进不是装饰</span><p>Python 靠缩进判断哪些代码属于同一个代码块。少打或多打空格，都可能得到 <code>IndentationError</code>。一行写完冒号后，按一次 Tab 或打 4 个空格，然后保持同一块里每行对齐。</p></div>
+
+            <h3>给 if 再配一条 otherwise 路：else</h3>
+            <p><code>else</code> 的意思是“否则”。它没有条件，只有冒号；当上面的 <code>if</code> 条件为 False 时，才会执行 <code>else</code> 下面缩进的代码。</p>
+            <figure class="code-card">
+              <figcaption class="code-cap"><span><span class="dot"></span>if 与 else · 两条路中一定走一条</span></figcaption>
+              <pre><code>age = <span class="tok-num">15</span>
+<span class="tok-kw">if</span> age &gt;= <span class="tok-num">18</span>:
+    <span class="tok-fn">print</span>(<span class="tok-str">'你是成年人。'</span>)
+<span class="tok-kw">else</span>:
+    <span class="tok-fn">print</span>(<span class="tok-str">'你还不是成年人。'</span>)</code></pre>
+            </figure>
+            <p>如果 <code>age</code> 是 15，条件为 False，所以跳过第一块，执行 <code>else</code> 块，显示“你还不是成年人。”。
+<span class="source-ref">教材 §2.7.1–2.7.2 · PDF 第 48–50 页</span></p>
+
+            <h3>需要三条或更多路：elif</h3>
+            <p><code>elif</code> 是 “else if” 的缩写：前面的条件都不成立时，再检查这个新条件。它总是跟在 <code>if</code> 或另一个 <code>elif</code> 后面；如果最后加一个 <code>else</code>，就能保证有且只有一条路会被执行。</p>
+            <figure class="code-card">
+              <figcaption class="code-cap"><span><span class="dot"></span>if → elif → else · 从上往下，只走第一条成立的路</span></figcaption>
+              <pre><code>age = <span class="tok-num">15</span>
+<span class="tok-kw">if</span> age &lt; <span class="tok-num">12</span>:
+    <span class="tok-fn">print</span>(<span class="tok-str">'儿童'</span>)
+<span class="tok-kw">elif</span> age &lt; <span class="tok-num">18</span>:
+    <span class="tok-fn">print</span>(<span class="tok-str">'青少年'</span>)
+<span class="tok-kw">else</span>:
+    <span class="tok-fn">print</span>(<span class="tok-str">'成年人'</span>)</code></pre>
+            </figure>
+            <p><strong>执行顺序很重要。</strong>Python 从上往下检查：15 不满足 <code>age &lt; 12</code>，接着满足 <code>age &lt; 18</code>，于是打印“青少年”，并<strong>跳过剩下的 elif 和 else</strong>。一旦有一条成立，后面的条件就不再看。
+<span class="source-ref">教材 §2.7.3 · PDF 第 50–54 页</span></p>
+            <div class="inline-pairs">
+              <div class="mini-card"><span class="mini-label">条件为 True</span><strong>执行缩进块</strong><p class="small muted">然后跳过这个 if/elif 链里其余的块。</p></div>
+              <div class="mini-card"><span class="mini-label">条件为 False</span><strong>继续往下检查</strong><p class="small muted">下一个 elif；若都不成立且存在 else，就执行 else。</p></div>
+            </div>
+
+            <article class="exercise quiz" id="check-3" data-exercise="check-3" data-hint="Python 从上往下检查。10 < 18 已经成立，后面的 elif 就没有机会被检查了。" data-success="答对了：10 < 18 先成立，所以显示‘青少年’，后面的 elif 根本不会检查。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div>
+              <h3>这段程序的顺序被改过了。它会显示什么？</h3>
+              <pre class="prompt-code">age = 10
+<span class="tok-kw">if</span> age &lt; 18:
+    <span class="tok-fn">print</span>('青少年')
+<span class="tok-kw">elif</span> age &lt; 12:
+    <span class="tok-fn">print</span>('儿童')</pre>
+              <div class="options" role="group" aria-label="选择输出内容">
+                <button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>青少年</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>儿童</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>两个都显示</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>什么都不显示</code></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p>
+              <div class="quiz-explanation" hidden><p>先检查 <code>10 &lt; 18</code>，它是 True，程序立刻打印“青少年”；即使 <code>10 &lt; 12</code> 也为 True，<code>elif</code> 也不会再被检查。所以条件要从最具体、最严格的那一端开始排。</p></div>
+            </article>
+          </section>
+
+          <!-- 03 -->
+          <section class="chapter" id="build" aria-labelledby="h-build">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">03</span>
+              <div><p class="eyebrow">动手写 · 约 9 分钟</p><h2 id="h-build">写出一个会判断年龄的小程序</h2><p class="sec-dek">把输入接上 if / elif / else，让同一个人根据年龄得到不同的回答。</p></div>
+            </header>
+            <p class="lead">把刚才的分支装进一个完整文件。我们只加一条真实规则：12 岁以下是儿童，12–17 岁是青少年，18 岁及以上是成年人。</p>
+            <figure class="code-card">
+              <figcaption class="code-cap"><span><span class="dot"></span>age_choices.py · 完整程序</span><button class="copy-btn" type="button" data-copy="#age-code">复制代码</button></figcaption>
+              <pre><code id="age-code"><span class="tok-fn">print</span>(<span class="tok-str">'请输入年龄：'</span>)
+ageText = <span class="tok-fn">input</span>()
+age = <span class="tok-fn">int</span>(ageText)
+
+<span class="tok-kw">if</span> age &lt; <span class="tok-num">12</span>:
+    <span class="tok-fn">print</span>(<span class="tok-str">'儿童'</span>)
+<span class="tok-kw">elif</span> age &lt; <span class="tok-num">18</span>:
+    <span class="tok-fn">print</span>(<span class="tok-str">'青少年'</span>)
+<span class="tok-kw">else</span>:
+    <span class="tok-fn">print</span>(<span class="tok-str">'成年人'</span>)</code></pre>
+            </figure>
+            <p>第三行先把 <code>ageText</code> 从字符串转换成整数，这样后面的 <code>age &lt; 12</code> 才能做数字比较。然后 Python 从上往下看三条路：只会执行第一条成立的分支，之后立刻离开整条判断链。</p>
+            <pre class="term" role="group" aria-label="年龄判断程序的运行示例">请输入年龄：
+<span class="user-input">15</span>
+<span class="out">青少年</span></pre>
+            <p class="code-note">核对依据：<span class="source-ref">教材 §2.7.1–2.7.3 · PDF 第 48–54 页</span>；<a href="https://automatetheboringstuff.com/1e/chapter2" target="_blank" rel="noopener">英文第 1 版 Chapter 2</a>。</p>
+
+            <article class="exercise answer-check" id="check-4" data-exercise="check-4" data-answers="age < 18||age <= 17||18 > age||age >= 12 and age < 18||age >= 12 and age <= 17||12 <= age < 18||12 <= age and age < 18||age < 18 and age >= 12||age <= 17 and age >= 12||12 <= age <= 17||12 <= age and age <= 17||age > 11 and age < 18||age > 11 and age <= 17" data-hint="这一行已经有 elif 和后面的冒号，你只填条件。前面的 age < 12 已经排除了更小的年龄；这里只要卡住上界：小于 18。" data-success="正确。前面的条件为 False 时才会检查这里，所以 age < 18 正好接住 12–17 岁。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div>
+              <h3>把条件补全，让 12–17 岁进入“青少年”这一支。</h3>
+              <pre class="question-code">age = int(input())
+if age &lt; 12:
+    print('儿童')
+elif <span class="tok-cm">______________</span>:
+    print('青少年')
+else:
+    print('成年人')</pre>
+              <form class="answer-form" novalidate>
+                <input id="blank-elif" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="填写 elif 的条件" aria-label="填写 elif 后面的条件" aria-describedby="blank-elif-feedback">
+                <button class="btn" type="submit">检查答案</button>
+              </form>
+              <p class="answer-feedback" id="blank-elif-feedback" data-quiz-feedback aria-live="polite">先看上下两个分支，再填。</p>
+              <p class="exercise-hint">只写条件，不写 <code>elif</code>，也不用写末尾的冒号。</p>
+            </article>
+
+            <article class="exercise quiz" id="check-5" data-exercise="check-5" data-hint="12 不小于 12，所以第一条是 False。继续看下一条：12 小于 18 吗？" data-success="正确：12 < 12 是 False；12 < 18 是 True，所以显示‘青少年’。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div>
+              <h3>在完整的 <code>age_choices.py</code> 里输入 <code>12</code>，会显示哪一项？</h3>
+              <div class="options" role="group" aria-label="选择程序输出">
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>儿童</code></button>
+                <button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>青少年</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>成年人</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>什么都不显示</code></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p>
+              <div class="quiz-explanation" hidden><p><code>12 &lt; 12</code> 是 False，所以跳过“儿童”；<code>12 &lt; 18</code> 是 True，因此打印“青少年”。注意边界：<code>&lt;</code> 不包含它后面的那个数。</p></div>
+            </article>
+
+            <h3>轮到你：运行并试三个数</h3>
+            <ol class="steps">
+              <li><p><strong>保存程序。</strong>新建 <code>age_choices.py</code>，输入上面的完整代码并保存。想直接对照，可打开<a href="../practice/0003-age-choices.py">本课示例文件</a>。</p></li>
+              <li><p><strong>运行。</strong>IDLE 中按 <strong>F5</strong>；或打开终端，在保存文件的文件夹输入 <code>python age_choices.py</code> 后回车。</p></li>
+              <li><p><strong>依次输入 8、12、18。</strong>每次运行只输入一个数，按回车。你应该依次看到：<strong>儿童、青少年、成年人</strong>。</p></li>
+              <li><p><strong>多想一步。</strong>再试 11 和 17：11 走哪条路？17 呢？如果把第一条改成 <code>age &lt;= 12</code>，12 岁会变成哪一类？</p></li>
+            </ol>
+            <div class="table-wrap">
+              <table>
+                <caption>表 2 · 三组核对值。边界附近的 12 和 18 最值得试。</caption>
+                <thead><tr><th>输入 age</th><th>先检查 age &lt; 12</th><th>再检查 age &lt; 18</th><th>显示</th></tr></thead>
+                <tbody>
+                  <tr><td class="num">8</td><td>True → 执行并结束</td><td>不会检查</td><td><strong>儿童</strong></td></tr>
+                  <tr><td class="num">12</td><td>False → 继续</td><td>True → 执行并结束</td><td><strong>青少年</strong></td></tr>
+                  <tr><td class="num">18</td><td>False → 继续</td><td>False → 去 else</td><td><strong>成年人</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout callout--teal"><span class="callout-title">这就是“边界测试”</span><p>8 和 15 这种远离边界的值容易对；真正容易暴露错误的是刚好落在边界上的 12 和 18。先试边界，再试普通值，是写条件时很实用的小习惯。</p></div>
+            <p class="code-note">核对依据：<span class="source-ref">教材 §2.7.3 · PDF 第 54–55 页</span>；<a href="https://docs.python.org/zh-cn/3/tutorial/controlflow.html" target="_blank" rel="noopener">Python 官方教程：更多控制流工具</a>。</p>
+          </section>
+
+          <!-- 04 -->
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">04</span>
+              <div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，再回头检验</h2><p class="sec-dek">条件、分支、缩进，是以后所有程序决定的基础。</p></div>
+            </header>
+            <div class="recap-grid">
+              <div class="recap-card"><b>条件</b><p>比较操作符得到 <code>True</code> 或 <code>False</code>。 <code>==</code> 问是否相等；<code>=</code> 才是把值存进变量。</p></div>
+              <div class="recap-card"><b>if / elif / else</b><p>从上往下，只执行第一个成立的分支；都不成立且没有 <code>else</code> 时，就一条也不执行。</p></div>
+              <div class="recap-card"><b>冒号与缩进</b><p><code>if 条件:</code> 后面换行并缩进 4 个空格。同一代码块里的每一行要对齐。</p></div>
+            </div>
+            <div class="callout callout--plain"><span class="callout-title">把判断带回生活</span><p>想想你每天会做的决定：满多少元包邮？分数低于多少要补考？时间超过几点算迟到？把其中一个说成“如果……否则……”的句子，它就可以变成下一段 Python 代码。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title">
+              <div>
+                <p class="eyebrow">把结果留给笔记</p>
+                <h3 id="leave-title">8、12、18 岁分别显示了什么？</h3>
+                <p>跑完 <code>age_choices.py</code> 后记下三次输出。如果看到报错，把最后一行完整记下来；如果 12 或 18 岁的结果和你预想不同，也把你的推理写下来。</p>
+              </div>
+              <div class="leave-stamp" aria-hidden="true">记录<br>即可</div>
+            </section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0004-while-loops.html">下一课：让程序重复做事 →</a></h3><p>用 <code>while</code> 和计数变量写一个会重复、也会自己停下的倒计时器；教材第 2 章后半的循环从这一课开始。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>为什么 12 岁不是儿童？<code>elif</code> 和再写一个 <code>if</code> 有什么区别？为什么少一个空格就报错？把你写的代码、疑问或完整报错记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸">
+              <p><strong>本课依据</strong>　<span class="source-ref">教材 §2.1–2.2（PDF 第 43–45 页）</span> · <span class="source-ref">§2.5–2.7.3（PDF 第 47–55 页）</span></p>
+              <p><strong>拿来核对</strong>　<a href="https://automatetheboringstuff.com/1e/chapter2" target="_blank" rel="noopener">Automate the Boring Stuff · 1st ed. Chapter 2</a> · <a href="https://docs.python.org/zh-cn/3/tutorial/controlflow.html" target="_blank" rel="noopener">Python 官方教程：4. 更多控制流工具</a></p>
+              <p><strong>配套参考</strong>　<a href="../reference/control-flow-cheatsheet.html">第 2 章速查：条件与 if</a> · <a href="../reference/book-map.html">全书学习地图</a> · <a href="0002-input-len-conversion.html">上一课：让程序开口问你</a></p>
+            </div>
+            <section class="print-only" aria-label="打印用参考答案">
+              <h2>参考答案与解释</h2>
+              <ol>
+                <li><strong>15</strong>：<code>'14'</code> → <code>14</code> → <code>15</code> → <code>'15'</code>，打印 15。</li>
+                <li><strong><code>9 &gt;= 9</code></strong>：等于也满足“大于或等于”，所以为 True。</li>
+                <li><strong>青少年</strong>：<code>10 &lt; 18</code> 先成立，后面的 <code>elif</code> 不再检查。</li>
+                <li><strong><code>age &lt; 18</code></strong>（也可用 <code>age &lt;= 17</code> 或等价写法）：接住 12–17 岁。</li>
+                <li><strong>青少年</strong>：12 &lt; 12 为 False，12 &lt; 18 为 True。</li>
+              </ol>
+            </section>
+          </section>
+
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div>
+        <div><p><a href="../reference/book-map.html">全书地图</a> · <a href="../reference/control-flow-cheatsheet.html">第 2 章速查</a> · <a href="0002-input-len-conversion.html">第 02 课</a></p><p><a href="#main">回到正文 ↑</a></p></div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

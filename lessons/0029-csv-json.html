@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 29 课 · CSV、JSON 与 API 数据 | Python 自动化课堂</title>
+  <meta name="description" content="第 29 课：用 csv.reader / csv.writer 读写 CSV、删表头、Excel 转 CSV，再用 json.loads 解析 API 天气数据。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0029-csv-json">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0028-word-processing.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 29 · 教材第 14 章 · §14.1–14.9</p>
+            <h1 id="lesson-title">把表格和接口<br><span class="accent">读进程序里</span></h1>
+            <p class="hero-deck">CSV 是纯文本的电子表格，JSON 是网页接口常用的数据格式。这一课用 Python 自带的 csv 与 json 模块，把两者读进来、写出去，再从天气数据里取出想要的那几格。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>3</b> 个动手项目</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">29</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">读一份 CSV、删掉表头；再把 JSON 天气数据里今天和未来两天的预报打印出来。</p><p>用 <code>csv.reader</code> 和 <code>csv.writer</code> 搬动表格行，用 <code>json.loads</code> 把 API 返回的文字变成字典，然后用下标一层层取出字段。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会读表<br>会取数</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：从 Word 回到文本</a>
+<a href="#csv">01　CSV：读一行，写一行</a>
+<a href="#projects">02　项目：删表头与 Excel 转 CSV</a>
+<a href="#json-api">03　JSON、API 与天气数据</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 285 页<br><a href="https://automatetheboringstuff.com/1e/chapter14" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">先热身：从 Word 的段落回到文本</h2><p class="sec-dek">先用一道 python-docx 的题回看上一课的 Paragraph 与 Run；再回到最朴素的 open() 与 for 循环，为读取 CSV 热身。</p></div></header>
+<p>上一课的 Word 用 Paragraph 和 Run 把文字与样式分开：<code>para.text</code> 是整段文字，<code>para.runs</code> 是样式相同的文字段。这一课换成「给程序读」的纯文本数据文件，可以回到最朴素的 <code>open()</code> 和 <code>for</code> 循环，把文本一行行读出来——这也是第 8 章「读写文件」的直接基础。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="para.text 是整段合并后的文字，不分样式；len(para.runs) 数的是样式段，不是字数。" data-success="答对了：para.text 合成整段文字，len(para.runs) 为 3——这就是上一课的三层结构。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>上一课用 python-docx 读 Word。若 <code>note.docx</code> 的第 1 段由 3 个 Run 依次组成：<code>'Python '</code>（普通）、<code>'自动化'</code>（加粗）、<code>'课堂'</code>（普通），下面的程序会显示什么？</h3><pre class="prompt-code">import docx
+
+doc = docx.Document('note.docx')
+para = doc.paragraphs[0]
+print(para.text)
+print(len(para.runs))</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>第一行：Python 自动化课堂；第二行：3</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>第一行：Python 自动化课堂；第二行：1</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>第一行：Python ；第二行：3</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>第一行：自动化；第二行：1</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>para.text</code> 是整段的纯文本，不细分样式；<code>para.runs</code> 才是样式分段。这个段落由 3 个 Run 组成，所以 <code>len(para.runs)</code> 是 3。想单独读某一种样式的文字，才用 <code>para.runs[i].text</code>。</p></div></article>
+<p>上一课要区分的是<strong>段</strong>和 <strong>Run</strong>；这一课要区分的是<strong>行</strong>和<strong>格子</strong>。不管哪种，<code>for</code> 循环一次给你一行文字；<code>strip()</code> 去掉行尾的换行符，接下来的 <code>csv.reader</code> 再把一行切成多个格子。</p>
+<p class="code-note">刚才的题不确定？回看 <a href="0028-word-processing.html">第 28 课 · Word 文档自动化</a>。文件里有中文时，<code>open()</code> 记得写 <code>encoding='utf-8'</code>。</p>
+</section>
+<section class="chapter" id="csv" aria-labelledby="h-csv"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">第一站 · CSV · 约 8 分钟</p><h2 id="h-csv">CSV：一行一条记录，一格一个字符串</h2><p class="sec-dek">逗号分隔的纯文本。读进来是「列表的列表」，写出去时只要交给 writer 一行数据。</p></div></header>
+<p class="lead"><strong>CSV</strong>（Comma-Separated Values，逗号分隔的值）是电子表格的纯文本版：一行是一条记录，逗号把一行里的单元格隔开。它没有字体颜色、公式和多个工作表；换来的是——任何文本编辑器都能打开，任何程序都容易读。</p>
+<p>下面是一份 <code>fruits.csv</code> 的全部内容。第一行是<strong>表头</strong>（每一列的名字），后面两行才是数据：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>fruits.csv · 用记事本打开就是这样</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">fruit,price,count
+苹果,3.5,4
+香蕉,2,6</code></pre></figure>
+<p>不要自己用 <code>split(',')</code>。如果格子内容本来就有逗号，比如 <code>Hello, world!</code>，CSV 会用一对双引号把整个格子包起来；<code>split()</code> 不懂这种转义，会把它撕成两格。Python 自带的 <code>csv</code> 模块懂——<code>import csv</code> 就能用，不用安装。 <span class="source-ref">教材 §14.1 · PDF 第 285–289 页</span></p>
+<div class="flow-chain" role="group" aria-label="从 CSV 文件到列表的列表：打开文件、交给 csv.reader、再用 list 收成列表">
+  <div class="flow-step"><span class="flow-label">磁盘上的文件</span><code>fruits.csv</code><small>纯文本，逗号分隔</small></div>
+  <span class="flow-arrow" aria-hidden="true">→</span>
+  <div class="flow-step"><span class="flow-label">打开文件</span><code>open(...)</code><small>拿到文件对象 f</small></div>
+  <span class="flow-arrow" aria-hidden="true">→</span>
+  <div class="flow-step"><span class="flow-label">交给 csv</span><code>csv.reader(f)</code><small>Reader：一次给一行列表</small></div>
+  <span class="flow-arrow" aria-hidden="true">→</span>
+  <div class="flow-step flow-step--hot"><span class="flow-label">存成 Python 数据</span><code>list(reader)</code><small>列表的列表，每格是字符串</small></div>
+</div>
+<p>把文件读成 Python 数据，先看完整的最小读法：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>读取 CSV：rows 是「列表的列表」</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">import csv
+
+with open('fruits.csv', encoding='utf-8', newline='') as f:
+    rows = list(csv.reader(f))
+
+print(rows[0])
+print(rows[1][2])
+print(type(rows[1][2]))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">['fruit', 'price', 'count']
+4
+&lt;class 'str'&gt;</pre>
+<p><code>csv.reader(f)</code> 接收的是<strong>文件对象 f</strong>，不是文件名字符串。它返回的 Reader 可以逐行迭代；<code>list(reader)</code> 把它一次性变成「列表的列表」，于是 <code>rows[1][2]</code> 就是第 2 行、第 3 列（下标从 0 开始，第 0 行是表头）。打印出来虽只是 <code>4</code>，它的类型却是字符串 <code>'4'</code>——要算加法就用 <code>int('4')</code>。Reader 只能遍历一次；想再读，重新 <code>csv.reader(f)</code>。</p>
+<p>文件大时不要先 <code>list()</code>，直接 <code>for row in reader</code> 一行一行处理。 <code>reader.line_num</code> 会告诉你当前读到第几行（从 1 开始）：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>逐行读，并用 reader.line_num 看行号</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">import csv
+
+with open('fruits.csv', encoding='utf-8', newline='') as f:
+    reader = csv.reader(f)
+    for row in reader:
+        print(reader.line_num, row[0])</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">1 fruit
+2 苹果
+3 香蕉</pre>
+<article class="exercise quiz" data-exercise="check-2" data-hint="rows[1] 是第二行（表头是第 0 行）；[2] 再从这一行里挑第 3 个。" data-success="答对了：rows[1] 是第二行 ['苹果', '3.5', '4']，取 [2] 得 '4'；rows[2][0] 是 '香蕉'，print 用空格把两个值隔开。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>还是用上面的 <code>fruits.csv</code>（表头 + 两行数据）。运行下面程序，会显示什么？</h3><pre class="prompt-code">import csv
+
+with open('fruits.csv', encoding='utf-8', newline='') as f:
+    rows = list(csv.reader(f))
+
+print(rows[1][2], rows[2][0])</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>3.5 苹果</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>2 香蕉</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>4 香蕉</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>6 香蕉</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>rows[1] 是 <code>['苹果', '3.5', '4']</code>，它的 <code>[2]</code> 是字符串 <code>'4'</code>；<code>rows[2][0]</code> 是 <code>'香蕉'</code>。print 接到两个值，默认用一个空格隔开，所以显示 <code>4 香蕉</code>。</p></div></article>
+<h3>写回去：writer 替你处理引号</h3>
+<p><code>csv.writer(f)</code> 返回 Writer 对象，<code>writerow(列表)</code> 写一行。列表里的每个元素变成一个格子；遇到带逗号的字段，Writer 还会自动加引号。<code>writerow()</code> 的返回值是写入的字符数，一般不用接住。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>写 CSV：open 时别忘 newline=''</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">import csv
+
+with open('out.csv', 'w', encoding='utf-8', newline='') as f:
+    writer = csv.writer(f)
+    writer.writerow(['水果', '价格'])
+    writer.writerow(['苹果', '3.5'])
+    writer.writerow(['Hello, world!', '2'])</code></pre></figure>
+<p>写出的 <code>out.csv</code> 是：</p>
+<pre class="term" role="group" aria-label="运行输出">水果,价格
+苹果,3.5
+&quot;Hello, world!&quot;,2</pre>
+<div class="callout callout--teal"><span class="callout-title">newline='' 和 encoding='utf-8' 别省</span><p>写 CSV 时，<code>open()</code> 要加 <code>newline=''</code>：不加，Windows 上每行之间可能多出一个空行。加 <code>encoding='utf-8'</code> 才能正确读写中文。读文件时也推荐带 <code>newline=''</code>。读文件用默认的只读模式；写文件用 <code>'w'</code>，同名的旧文件会被清空重写。再配合 <code>with</code>，文件用完会自动关闭。</p></div>
+<p>还有两个关键字参数能改变文件的长相：</p>
+<div class="table-wrap"><table><caption>表 · csv.writer 的两个关键字参数。</caption><thead><tr><th>参数</th><th>决定什么</th><th>默认</th><th>换一种写法</th></tr></thead><tbody><tr><td><code>delimiter</code></td><td>同一行里格子之间的分隔字符</td><td>逗号</td><td><code>delimiter='\t'</code>：制表符（Tab）</td></tr>
+<tr><td><code>lineterminator</code></td><td>每一行末尾写什么</td><td>换行符</td><td><code>lineterminator='\n\n'</code>：每行后空一行</td></tr></tbody></table></div>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>写出 fruits.tsv：制表符分隔，每行后空一行</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">import csv
+
+with open('fruits.tsv', 'w', encoding='utf-8', newline='') as f:
+    writer = csv.writer(f, delimiter='\t', lineterminator='\n\n')
+    writer.writerow(['苹果', '3.5', '4'])
+    writer.writerow(['香蕉', '2', '6'])</code></pre></figure>
+<p>这份 <code>fruits.tsv</code> 用 <code>repr()</code> 看是 <code>'苹果\t3.5\t4\n\n香蕉\t2\t6\n\n'</code>——格子之间是制表符，两行之间空了一行。这样的文件叫 TSV（制表符分隔的值）。要读它，记得也给 <code>csv.reader</code> 传 <code>delimiter='\t'</code>。</p>
+<article class="exercise answer-check" data-exercise="check-3" data-answers="'\t'||&quot;\t&quot;" data-hint="delimiter 需要一个字符串：一对引号里放反斜杠和 t，也就是 '\t'（双引号也可以）。" data-success="正确。delimiter='\t' 把格子之间的分隔符从逗号换成制表符；lineterminator='\n\n' 让每行之后空一行。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>想让格子之间用<strong>制表符</strong>分隔（TSV），横线处该填什么？</h3><pre class="question-code">import csv
+
+with open('fruits.tsv', 'w', encoding='utf-8', newline='') as f:
+    writer = csv.writer(f, delimiter=______, lineterminator='\n\n')
+    writer.writerow(['苹果', '3.5', '4'])</pre><form class="answer-form" novalidate><input id="input-check-3" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="填写 delimiter 的值" aria-label="填写用制表符作为分隔符时，delimiter 关键字参数的值" aria-describedby="feedback-check-3"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-3" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">字符串可以用单引号或双引号；反斜杠加字母 t 是一个转义写法，代表制表符。</p></article>
+<p>依据：<span class="source-ref">教材 §14.1 · PDF 第 285–289 页</span>；<a href="https://docs.python.org/zh-cn/3/library/csv.html" target="_blank" rel="noopener">Python 文档：csv — CSV 文件读写</a>。</p>
+</section>
+<section class="chapter" id="projects" aria-labelledby="h-projects"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">第二站 · 项目 · 约 7 分钟</p><h2 id="h-projects">项目：给一批 CSV 删表头，再把 Excel 工作表转成 CSV</h2><p class="sec-dek">读一行、判断一下、再写出去。把刚才的两个动作接起来，就能替几百个文件干活。</p></div></header>
+<p class="lead">一个文件夹里可能有几百份 CSV，每份第一行都是标题。下游程序只要数据，不要表头。手工删要一下午；用 csv 模块，一个循环就能替整个文件夹做完。</p>
+<h3>项目 A：给文件夹里的 CSV 删表头</h3>
+<p>先把任务拆成三步：</p>
+<ol class="steps"><li><p><strong>找文件。</strong>用 <code>os.listdir('.')</code> 列出当前文件夹；不是 <code>.csv</code> 结尾的文件用 <code>continue</code> 跳过。</p></li><li><p><strong>读并跳过表头。</strong>用 <code>csv.reader</code> 读；<code>reader.line_num == 1</code> 时 <code>continue</code>，其余行 <code>append</code> 到 <code>rows</code>。</p></li><li><p><strong>写到新文件夹。</strong>用 <code>os.makedirs('headerRemoved', exist_ok=True)</code> 建好输出文件夹，再用 <code>csv.writer</code> 把 <code>rows</code> 写进去。原文件不动。</p></li></ol>
+<div class="callout callout--teal"><span class="callout-title">先备份，再运行</span><p>写文件的程序有破坏力：路径写错、模式写成 <code>'w'</code>，都可能覆盖数据。这个程序把结果另存到 <code>headerRemoved/</code>，不改原文件，是更安全的做法。想改原文件前，先备份。还要注意：同一个文件不能在读它的 <code>with</code> 还没结束时就用 <code>'w'</code> 打开——先把要保留的行读完，再开写。</p></div>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>删除表头 · 把结果写到 headerRemoved/ 文件夹</span><button class="copy-btn" type="button" data-copy="#code-6">复制代码</button></figcaption><pre><code id="code-6">import csv, os
+
+os.makedirs('headerRemoved', exist_ok=True)
+
+for filename in os.listdir('.'):
+    if not filename.endswith('.csv'):
+        continue
+
+    print('正在处理 ' + filename)
+    rows = []
+    with open(filename, encoding='utf-8', newline='') as f:
+        reader = csv.reader(f)
+        for row in reader:
+            if reader.line_num == 1:
+                continue
+            rows.append(row)
+
+    out_path = os.path.join('headerRemoved', filename)
+    with open(out_path, 'w', encoding='utf-8', newline='') as f:
+        writer = csv.writer(f)
+        writer.writerows(rows)</code></pre></figure>
+<p>把它保存成 <code>removeCsvHeader.py</code>，放进数据文件夹，在终端 <code>cd</code> 到那个文件夹再运行（<code>os.listdir('.')</code> 的 <code>.</code> 是你运行程序时所在的文件夹）。运行后，<code>headerRemoved/</code> 里会生成同名的 CSV，每个都少了表头。<code>writer.writerows(rows)</code> 是「对 rows 里的每一行调用 writerow」的简写。</p>
+<p>想直接对照运行：打开 <a href="../practice/0029-remove-header.py"><code>0029-remove-header.py</code></a>，它读取配套的 <a href="../practice/0029-students.csv"><code>0029-students.csv</code></a>，把去掉表头的结果写到 <code>practice/0029-output/headerRemoved/</code>。在 <code>practice</code> 文件夹里运行 <code>python 0029-remove-header.py</code> 即可——它只写新文件，不改原 CSV。</p>
+<article class="exercise quiz" data-exercise="check-4" data-hint="line_num 从 1 开始数。要跳过这一行、继续读下一行，用哪个关键字？" data-success="答对了：表头那一行的 line_num 是 1；continue 结束本轮，后面的数据照常收进 rows。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>删表头程序的内层循环如下。横线处放哪一段，才能跳过第一行、保留其余行？</h3><pre class="prompt-code">for row in reader:
+    ____________________
+    rows.append(row)</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>if reader.line_num == 0: continue</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>if reader.line_num == 1: break</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>if reader.line_num == 1: pass</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>if reader.line_num == 1: continue</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>line_num</code> 从 1 开始，读到表头时等于 1。<code>continue</code> 跳过本轮，去读下一行；<code>break</code> 会结束整个循环；<code>pass</code> 什么也不做；<code>line_num</code> 不会等于 0。</p></div></article>
+<h3>项目 B：把 Excel 的每张工作表写成 CSV</h3>
+<p>第 12 章的 <code>openpyxl</code> 能读 <code>.xlsx</code>。一个工作簿可能有多个工作表，而 CSV 一次只能装一张表。所以：每个 <code>.xlsx</code> 的每张工作表，各写一个 CSV，文件名是 <code>&lt;Excel 文件名&gt;_&lt;工作表标题&gt;.csv</code>，例如 <code>prices_Fruits.csv</code>。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>Excel → CSV：每张工作表写成一个文件（需 openpyxl）</span><button class="copy-btn" type="button" data-copy="#code-7">复制代码</button></figcaption><pre><code id="code-7">from pathlib import Path
+import csv
+from openpyxl import load_workbook
+
+for excel_path in Path('.').glob('*.xlsx'):
+    wb = load_workbook(excel_path, data_only=True)
+    for sheet in wb.worksheets:
+        out_name = excel_path.stem + '_' + sheet.title + '.csv'
+        with open(out_name, 'w', encoding='utf-8', newline='') as f:
+            writer = csv.writer(f)
+            for row in sheet.iter_rows(values_only=True):
+                writer.writerow(row)
+    wb.close()</code></pre></figure>
+<p>其中 <code>sheet.iter_rows(values_only=True)</code> 逐行给出单元格的值；<code>wb.worksheets</code> 是全部工作表。教材这段用的是旧版 openpyxl 的 <code>get_sheet_names()</code>、<code>get_sheet_by_name()</code>——新版已改成上面的写法，这里在 openpyxl 3.1.5 上实际跑通过。</p>
+<p>openpyxl 是第三方库：还没装时，先在终端运行 <code>pip install openpyxl</code>。配套文件：<a href="../practice/0029-excel-to-csv.py"><code>0029-excel-to-csv.py</code></a> 与工作簿 <a href="../practice/0029-prices.xlsx"><code>0029-prices.xlsx</code></a>（含「水果报价」「备注」两张表）。在 <code>practice</code> 文件夹里运行 <code>python 0029-excel-to-csv.py</code>，两份 CSV 会出现在 <code>practice/0029-output/</code>。</p>
+<p>依据：<span class="source-ref">教材 §14.2 · PDF 第 289–292 页</span>；<span class="source-ref">教材 §14.8 · PDF 第 297–298 页</span>。</p>
+</section>
+<section class="chapter" id="json-api" aria-labelledby="h-json-api"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">第三站 · JSON 与 API · 约 8 分钟</p><h2 id="h-json-api">JSON 与 API：把返回的文字变成字典</h2><p class="sec-dek">网页接口把数据装在 JSON 里送来。json.loads 拆开外壳，剩下的就是你会用的字典、列表和字符串。</p></div></header>
+<p class="lead">CSV 适合整齐的表格；网页接口（API）送来的数据常常是嵌套的：字典里套列表，列表里再套字典。这种数据的通用格式叫 <strong>JSON</strong>（JavaScript Object Notation）。它不是 Python，但长得很像——记住几个转换规则，就能直接用。</p>
+<p>先看一段 JSON 文本（教材里的示例）：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>一段 JSON 文本：键和字符串都用双引号</span><button class="copy-btn" type="button" data-copy="#code-8">复制代码</button></figcaption><pre><code id="code-8">{
+  &quot;name&quot;: &quot;Zophie&quot;,
+  &quot;isCat&quot;: true,
+  &quot;miceCaught&quot;: 0,
+  &quot;felineIQ&quot;: null
+}</code></pre></figure>
+<p>把它交给 <code>json.loads()</code>（loads = load string，读字符串），就得到 Python 字典。JSON 里的小写 <code>true</code>、<code>false</code>、<code>null</code>，会变成 <code>True</code>、<code>False</code>、<code>None</code>。JSON 的字符串只能用双引号，Python 的字典打印时用单引号——这只是写法差别。</p>
+<div class="table-wrap"><table><caption>表 · JSON 与 Python 的对应：json.loads 往右走，json.dumps 往左走。</caption><thead><tr><th>JSON 里</th><th>Python 里</th><th>说明</th></tr></thead><tbody><tr><td><code>"Zophie"</code></td><td><code>'Zophie'</code></td><td>字符串；JSON 只能用双引号</td></tr>
+<tr><td><code>true</code></td><td><code>True</code></td><td>布尔值，Python 里首字母大写</td></tr>
+<tr><td><code>null</code></td><td><code>None</code></td><td>表示没有值</td></tr>
+<tr><td><code>[1, 2]</code></td><td><code>[1, 2]</code></td><td>数组 ↔ 列表</td></tr>
+<tr><td><code>{"a": 1}</code></td><td><code>{'a': 1}</code></td><td>对象 ↔ 字典</td></tr></tbody></table></div>
+<p>反过来，<code>json.dumps(值)</code>（dump string）把 Python 值变回 JSON 字符串。它们都只和<strong>字符串</strong>打交道，不会帮你读写文件（从文件读要另用 <code>json.load(f)</code>）。试试看：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>json.loads 与 json.dumps 都只和字符串打交道</span><button class="copy-btn" type="button" data-copy="#code-9">复制代码</button></figcaption><pre><code id="code-9">import json
+
+text = '{&quot;city&quot;: &quot;成都&quot;, &quot;days&quot;: [22, 18], &quot;rain&quot;: false}'
+data = json.loads(text)
+print(data['city'])
+print(data['days'][1])
+print(data['rain'])
+print(json.dumps(data, ensure_ascii=False))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">成都
+18
+False
+{&quot;city&quot;: &quot;成都&quot;, &quot;days&quot;: [22, 18], &quot;rain&quot;: false}</pre>
+<p><code>json.dumps()</code> 默认会把中文转成 <code>\uXXXX</code> 这样的转义码；加 <code>ensure_ascii=False</code> 就保留中文。JSON 能表示的值只有：字符串、数字（整数或小数）、布尔值、列表（数组）、字典（对象）和 None（null）。Python 特有的文件对象、函数等不能直接放进去。</p>
+<p>现在把 JSON 用起来。<strong>API</strong>（应用程序编程接口）是网站给程序开的窗口：按文档准备好网址，它就返回机器可读的数据，通常是 JSON。访问 API 和访问网页一样是发请求，只不过拿到的是给程序读的数据。 <span class="source-ref">教材 §14.5 · PDF 第 294–297 页</span></p>
+<div class="flow-chain" role="group" aria-label="从天气 API 到取出字段：发出请求、读出文本、json.loads 解析、按下标取字段">
+  <div class="flow-step"><span class="flow-label">请求</span><code>urlopen(url)</code><small>向 API 要数据</small></div>
+  <span class="flow-arrow" aria-hidden="true">→</span>
+  <div class="flow-step"><span class="flow-label">读到文本</span><code>response.read()</code><small>decode('utf-8') 解码</small></div>
+  <span class="flow-arrow" aria-hidden="true">→</span>
+  <div class="flow-step"><span class="flow-label">解析 JSON</span><code>json.loads(text)</code><small>变成 Python 字典</small></div>
+  <span class="flow-arrow" aria-hidden="true">→</span>
+  <div class="flow-step flow-step--hot"><span class="flow-label">层层取字段</span><code>data['daily']['time'][0]</code><small>今天的日期</small></div>
+</div>
+<p>教材用 <code>requests</code> 从 OpenWeatherMap 下载天气数据；<code>requests</code> 要另外安装（<code>pip install requests</code>）。下面的可运行例子改用 Python 自带的 <code>urllib.request</code>，思路完全一样：向网址发请求 → 读出文本 → <code>json.loads</code> → 从字典里取字段。</p>
+<div class="callout callout--teal"><span class="callout-title">教材的网址要更新</span><p>教材写于 2016 年。它使用的 <code>forecast/daily</code> 天气接口和无 key 的请求，现在已经不能照抄：OpenWeatherMap 现在的调用要带上你自己的 <code>appid</code>（API key）。本课改用另一个<strong>不用注册、不用 key</strong> 的天气接口 Open-Meteo 来跑通同样的流程。字段名不同，但「请求 → JSON → 字典 → 下标」的套路没有变。</p></div>
+<p>下面的天气项目向 Open-Meteo 要北京未来三天的每日最高、最低气温。网址参数里的 <code>latitude</code>、<code>longitude</code> 是北京的经纬度；<code>daily</code> 是想要每天返回的字段；<code>forecast_days=3</code> 表示只要三天。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>天气项目 · 用 urllib.request 向 Open-Meteo 请求（需联网）</span><button class="copy-btn" type="button" data-copy="#code-10">复制代码</button></figcaption><pre><code id="code-10">from urllib.request import urlopen
+from urllib.parse import urlencode
+import json
+
+params = {
+    'latitude': 39.9042,
+    'longitude': 116.4074,
+    'daily': 'weather_code,temperature_2m_max,temperature_2m_min',
+    'timezone': 'Asia/Shanghai',
+    'forecast_days': 3,
+}
+url = 'https://api.open-meteo.com/v1/forecast?' + urlencode(params)
+
+with urlopen(url, timeout=15) as response:
+    text = response.read().decode('utf-8')
+
+data = json.loads(text)
+daily = data['daily']
+labels = ['今天', '明天', '后天']
+for i in range(3):
+    print(labels[i], daily['time'][i],
+          '最高', daily['temperature_2m_max'][i], '℃',
+          '最低', daily['temperature_2m_min'][i], '℃')</code></pre></figure>
+<p>我这边运行的一次结果是这样的（日期和气温会随运行当天变化）：</p>
+<pre class="term" role="group" aria-label="运行输出">今天 2026-12-20 最高 -0.4 ℃ 最低 -10.2 ℃
+明天 2026-12-21 最高 1.6 ℃ 最低 -8.7 ℃
+后天 2026-12-22 最高 1.1 ℃ 最低 -8.8 ℃</pre>
+<p>拆开看取数：<code>data</code> 是字典 → <code>data['daily']</code> 还是字典 → <code>daily['temperature_2m_max']</code> 是一个列表 → <code>[i]</code> 取第 i 项。字典用键（引号里的名字）取，列表用下标（从 0 开始）取。<code>weather_code</code> 是 WMO 天气代码，含义要查文档——字段的单位与含义，永远以接口文档为准。</p>
+<article class="exercise quiz" data-exercise="check-5" data-hint="json.loads 之后，data['days'] 是列表；[1] 取第二个字典。JSON 的 true 到 Python 里是 True。" data-success="答对了：days[1] 是第二个字典，max 是 12、ok 是 True；print 用空格隔开，显示 12 True。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>运行下面程序，会显示什么？</h3><pre class="prompt-code">import json
+
+text = '{&quot;city&quot;: &quot;成都&quot;, &quot;days&quot;: [{&quot;max&quot;: 8, &quot;ok&quot;: false}, {&quot;max&quot;: 12, &quot;ok&quot;: true}]}'
+data = json.loads(text)
+print(data['days'][1]['max'], data['days'][1]['ok'])</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>8 True</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>12 True</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>12 true</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>12 False</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>json.loads()</code> 把 JSON 文本变成 Python 值：<code>true</code> 变成 <code>True</code>。<code>data['days'][1]</code> 是 <code>{'max': 12, 'ok': True}</code>，取 <code>['max']</code> 得 12，取 <code>['ok']</code> 得 True。反过来，<code>json.dumps()</code> 会把 Python 的 <code>True</code> 写成 JSON 的小写 <code>true</code>。</p></div></article>
+<p>如果你已经装了 requests，也可以把上面的 urlopen 换回教材的 requests 风格：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>教材的 requests 写法（可选）</span><button class="copy-btn" type="button" data-copy="#code-11">复制代码</button></figcaption><pre><code id="code-11">import requests
+
+response = requests.get(url)
+response.raise_for_status()
+data = json.loads(response.text)</code></pre></figure>
+<p>这段依赖第三方库 requests，本课环境没有安装它，所以只做了语法检查、没有运行；想试的话，先在终端运行 <code>pip install requests</code>。前面的 urllib 版本已经实际联网跑通。</p>
+<p>可运行文件：<a href="../practice/0029-weather-live.py"><code>0029-weather-live.py</code></a>（联网版，不用 API key）；如果现在不能联网，先运行 <a href="../practice/0029-csv-json.py"><code>0029-csv-json.py</code></a>：它把 CSV 读写、JSON 转换和一份真实天气返回的离线节选都演示一遍。</p>
+<p>来源：<span class="source-ref">教材 §14.3–14.5 · PDF 第 292–297 页</span>；<a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener">Open-Meteo 文档</a>；<a href="https://openweathermap.org/api/current" target="_blank" rel="noopener">OpenWeatherMap 当前天气文档</a>；<a href="https://docs.python.org/zh-cn/3/library/json.html" target="_blank" rel="noopener">Python 文档：json</a>。</p>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事：读表、写表、解开 JSON</h2><p class="sec-dek">一条线串起来：open() 打开文本 → csv.reader 读成列表的列表 → csv.writer 写回 CSV → json.loads 把接口文字变成字典 → 下标取字段。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>读 CSV：csv.reader</b><p>先 <code>open(..., encoding='utf-8', newline='')</code>，再 <code>list(csv.reader(f))</code>；<code>rows[行][列]</code> 取格子，每格都是字符串。文件大时直接 <code>for row in reader</code>。</p></div><div class="recap-card"><b>写 CSV：csv.writer</b><p>open 用 <code>'w'</code> 并带 <code>newline=''</code>，再 <code>csv.writer(f)</code> + <code>writerow(列表)</code>。<code>delimiter</code> 换格子间的分隔符，<code>lineterminator</code> 换行尾；<code>line_num == 1</code> 时 <code>continue</code> 跳过表头。</p></div><div class="recap-card"><b>JSON ⇄ Python：loads 与 dumps</b><p><code>json.loads(文本)</code> 得到字典或列表，<code>json.dumps(值)</code> 变回 JSON 字符串；<code>true</code> ↔ <code>True</code>、<code>null</code> ↔ <code>None</code>。API 数据用 <code>data['daily']['time'][0]</code> 这样层层下标取。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课：时间、日期与秒表。程序不只会处理数据，还会看钟表——用 time 与 datetime 读取、计算时间，再用 sleep 让程序等一等。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>本课不设打卡，按自己的节奏学就好。若卡住、看到报错，或想分享运行结果，随时把代码或最后一行报错记到学习笔记里。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0030-time-scheduling.html">下一课：时间、日期与秒表 →</a></h3><p>下一课把 time 与 datetime 请进程序：读取当前时间、计算日期，再用 sleep 让程序等一等。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>为什么每格读出来都是字符串？JSON 的 true 和 Python 的 True 有什么区别？API 返回 401 怎么办？把数据或报错记到学习笔记里，再看。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材第 14 章 · PDF 第 285–298 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter14" target="_blank" rel="noopener">Chapter 14 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>第一行：Python 自动化课堂；第二行：3</li>
+<li>4 香蕉</li>
+<li>delimiter='\t'（单引号或双引号均可）</li>
+<li>if reader.line_num == 1: continue</li>
+<li>12 True</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

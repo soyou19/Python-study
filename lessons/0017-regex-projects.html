@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 17 课 · 正则表达式实战：提取电话和邮箱 | Python 自动化课堂</title>
+  <meta name="description" content="不再只看单个模式。把电话和邮箱的正则拼成真正的提取器，再完成强口令检测和 strip() 的正则版——三个项目，把第 7 章用起来。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0017-regex-projects">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0016-regex-basics.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 17 · 教材第 7 章 · §7.15–7.18</p>
+            <h1 id="lesson-title">把一堆杂乱文字<br><span class="accent">变成一份清单</span></h1>
+            <p class="hero-deck">不再只看单个模式。把电话和邮箱的正则拼成真正的提取器，再完成强口令检测和 strip() 的正则版——三个项目，把第 7 章用起来。</p>
+            <div class="hero-meta"><span><b>25–30</b> 分钟</span><span><b>3</b> 个实践项目</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">17</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">写一个提取器：从混着电话和邮箱的文本里找全信息，整理成干净的清单。</p><p>先列步骤，再写正则；然后完成教材的两个实践项目：强口令检测与 strip() 的正则版本。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会拆<br>会拼</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：findall 与分组</a>
+<a href="#extract">01　项目：电话与邮箱提取</a>
+<a href="#password">02　项目：强口令检测</a>
+<a href="#strip">03　项目：strip 的正则版</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 151 页<br><a href="https://automatetheboringstuff.com/1e/chapter7" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">上一课的模式，还认得吗</h2><p class="sec-dek">先用一小题叫回上一课的正则工具箱，再开始今天的项目。</p></div></header>
+<p>上一课学了 <code>re.compile()</code>、<code>findall()</code> 和分组。看这段代码，注意圆括号把匹配结果变成了什么形状。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="有多个分组时，每个匹配变成一个元组；元组里只有各个分组的内容，不含整个匹配。" data-success="答对了：[('12', 'AB'), ('3', 'CD')]。两个括号组各贡献一个字符串，组成元组。"><div class="exercise-top"><span class="exercise-label">热身回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>这段程序会显示什么？</h3><pre class="prompt-code">import re
+print(re.findall(r'(\d+)-([A-Z]+)', '12-AB 3-CD'))</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>['12-AB', '3-CD']</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>[('12', 'AB'), ('3', 'CD')]</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>[('12-AB', 'AB'), ('3-CD', 'CD')]</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>['12', 'AB', '3', 'CD']</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>findall()</code> 在没有分组时返回字符串列表；有多个分组时，每个匹配变成元组，元组里依次是第 1、2…组的内容。这里第一组是数字、第二组是大写字母，所以是 <code>[('12', 'AB'), ('3', 'CD')]</code>。</p></div></article>
+<p>不确定就回看 <a href="0016-regex-basics.html#tools">第 16 课：findall() 与 sub()</a>。</p>
+</section>
+<section class="chapter" id="extract" aria-labelledby="h-extract"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">项目 1 · 约 10 分钟</p><h2 id="h-extract">项目：电话号码和 E-mail 地址提取器</h2><p class="sec-dek">教材的路线图：取得文本 → 找出所有匹配 → 整理格式 → 输出或复制。先把步骤想清楚，再写模式。</p></div></header>
+<p class="lead">现在把上一课的工具拼成一个真正的小程序：给你一段从网页或邮件里复制来的文字，找出里面所有电话号码和邮箱地址，整理成一份干净的清单。</p>
+<p>教材在动笔前先写了一份计划。大步骤只有三条：从剪贴板取得文本；找出所有电话号码和 E-mail；把它们放回剪贴板。拆到代码层面，就是下面四件事：</p>
+<ol class="steps"><li><p><strong>取得文本。</strong>教材用 <code>pyperclip.paste()</code> 读剪贴板；下面为了随时能运行，先把一段示例文字存进变量 <code>text</code>。</p></li><li><p><strong>找全匹配。</strong>电话号码和邮箱地址各写一个模式，用 <code>findall()</code> 找出所有匹配。</p></li><li><p><strong>整理格式。</strong>把电话统一成用短横连接的样子；有分机号就接在末尾。</p></li><li><p><strong>输出或复制。</strong>把字符串收进 <code>matches</code> 列表，用 <code>'\n'.join(matches)</code> 变成一段文本；一个匹配也没有时，给出提示。</p></li></ol>
+<h3>第 1 步：电话号码模式</h3>
+<p>电话号码可能带区号（<code>415-</code> 或 <code>(415) </code>），分隔符可能是空格、短横或句点，最后还可能有 <code>x99</code> 这样的分机号。这么长的模式适合用 <code>re.VERBOSE</code> 拆成多行、每行加注释：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>phoneRegex：用 re.VERBOSE 把长模式拆成多行</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">import re
+
+phone_regex = re.compile(r'''(
+    (\d{3}|\(\d{3}\))?                # 区号：415 或 (415)
+    (\s|-|\.)?                        # 可选分隔符
+    (\d{3})                           # 前三位
+    (\s|-|\.)                         # 分隔符
+    (\d{4})                           # 后四位
+    (\s*(ext|x|ext.)\s*(\d{2,5}))?    # 可选分机号
+    )''', re.VERBOSE)</code></pre></figure>
+<p>这个模式一共有 9 对括号。<code>findall()</code> 返回的元组不含整个匹配，下标 0 对应模式里的第 1 组；所以取各组时要「组号减 1」：</p>
+<div class="table-wrap"><table><caption>表 1 · 电话模式的分组编号（对照上面的 phone_regex 数左括号）。</caption><thead><tr><th>要取的部分</th><th>模式里第几组</th><th>在 findall 元组里的下标</th></tr></thead><tbody><tr><td>区号（<code>415</code> 或 <code>(415)</code>）</td><td>第 2 组</td><td><code>groups[1]</code></td></tr>
+<tr><td>前三位</td><td>第 4 组</td><td><code>groups[3]</code></td></tr>
+<tr><td>后四位</td><td>第 6 组</td><td><code>groups[5]</code></td></tr>
+<tr><td>分机号的数字</td><td>第 9 组</td><td><code>groups[8]</code></td></tr></tbody></table></div>
+<article class="exercise quiz" data-exercise="check-2" data-hint="findall() 的元组不含 group(0)：下标 0 是模式里第 1 个括号组，下标 1 才是第 2 个括号组（区号）。" data-success="答对了：(415)。下标 0 是外层括号（整段匹配），下标 1 才是区号所在的括号组。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>在电话提取程序里，<code>phone_regex.findall(text)</code> 的一个元组是 <code>('(415) 555-4242', '(415)', ' ', '555', '-', '4242', '', '', '')</code>。循环里的 <code>groups[1]</code> 拿到的是什么？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>(415)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>415</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>555</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>4242</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>元组下标从 0 开始。这个元组的第 0 项 <code>'(415) 555-4242'</code> 来自最外层括号（整个匹配），第 1 项 <code>'(415)'</code> 才来自区号那一组。代码里的 <code>groups[1].strip('()')</code> 随后把它变成 <code>415</code>。</p></div></article>
+<h3>第 2 步：邮箱模式</h3>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>emailRegex：用户名 @ 域名 . 后缀</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">email_regex = re.compile(r'''(
+    [a-zA-Z0-9._%+-]+      # 用户名
+    @                      # @ 符号
+    [a-zA-Z0-9.-]+         # 域名
+    (\.[a-zA-Z]{2,4})      # 后缀，例如 .com
+    )''', re.VERBOSE)</code></pre></figure>
+<p>用户名部分 <code>[a-zA-Z0-9._%+-]+</code> 允许字母、数字和 <code>._%+-</code> 等符号；<code>@</code> 后面是域名 <code>[a-zA-Z0-9.-]+</code>；最后 <code>(\.[a-zA-Z]{2,4})</code> 要求一个点再加 2–4 个字母。</p>
+<p><code>email_regex</code> 有两对括号：最外层把整段邮箱记成第 1 组，<code>(\.[a-zA-Z]{2,4})</code> 是第 2 组。所以 <code>findall()</code> 返回二元组列表，<code>groups[0]</code> 就是整段邮箱。</p>
+<p>教材也提醒：这个模式能匹配大多数常见邮箱，却不可能覆盖所有合法地址。<code>{2,4}</code> 是书出版时的写法；今天若要接受更长的后缀，可以改成 <code>{2,}</code>。</p>
+<article class="exercise quiz" data-exercise="check-3" data-hint="email_regex 有两对括号：外层包住整个邮箱，内层包住点加后缀。多个分组时，findall() 返回元组列表。" data-success="答对了：[('Ada@Example.com', '.com')]。第 1 组是整段邮箱，第 2 组是点加后缀。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>用上面的 <code>email_regex</code> 运行 <code>email_regex.findall('写信给 Ada@Example.com 吧')</code>，会得到什么？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>['Ada@Example.com']</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>[('Ada@Example.com', 'com')]</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>[('Ada@Example.com', '.com')]</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>['Ada@Example.com', '.com']</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>email_regex</code> 的最外层括号把整个邮箱记成第 1 组，<code>(\.[a-zA-Z]{2,4})</code> 是第 2 组。有多个分组时 <code>findall()</code> 返回元组列表，所以这一项是 <code>('Ada@Example.com', '.com')</code>。这也是程序里用 <code>groups[0]</code> 就能拿到完整邮箱的原因。</p></div></article>
+<h3>第 3 步：找全、整理，再决定输出还是复制</h3>
+<p>电话循环里，<code>groups[1].strip('()')</code> 把 <code>(212)</code> 变成 <code>212</code>，没有区号时它是空串，就不往号码前面加区号；<code>groups[8]</code> 不为空时，把 <code> x99</code> 这样的分机号接在末尾。邮箱则直接取 <code>groups[0]</code>。下面是可以直接运行的完整程序（<code>text</code> 用示例文字代替了剪贴板）：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>0017-phone-email.py · 完整程序</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">&quot;&quot;&quot;第 17 课项目 1：从文本里提取电话号码和邮箱地址。
+
+运行：python 0017-phone-email.py
+不用剪贴板，示例文本直接写在变量 text 里，只依赖标准库 re。
+&quot;&quot;&quot;
+
+import re
+
+phone_regex = re.compile(r'''(
+    (\d{3}|\(\d{3}\))?                # 区号：415 或 (415)
+    (\s|-|\.)?                        # 可选分隔符
+    (\d{3})                           # 前三位
+    (\s|-|\.)                         # 分隔符
+    (\d{4})                           # 后四位
+    (\s*(ext|x|ext.)\s*(\d{2,5}))?    # 可选分机号
+    )''', re.VERBOSE)
+
+email_regex = re.compile(r'''(
+    [a-zA-Z0-9._%+-]+      # 用户名
+    @                      # @ 符号
+    [a-zA-Z0-9.-]+         # 域名
+    (\.[a-zA-Z]{2,4})      # 后缀，例如 .com
+    )''', re.VERBOSE)
+
+text = &quot;&quot;&quot;请拨打 415-555-4242 或 (212) 555-0000 联系前台，
+也可以打 555-1234 留言。紧急情况请拨 800.420.7240 x99。
+邮箱：help@example.com 或 media@example.org。&quot;&quot;&quot;
+
+matches = []
+for groups in phone_regex.findall(text):
+    area = groups[1].strip('()')          # (212) → 212；没有区号时是空串
+    phone_num = groups[3] + '-' + groups[5]
+    if area:
+        phone_num = area + '-' + phone_num
+    if groups[8] != '':                   # 有分机号就接在后面
+        phone_num += ' x' + groups[8]
+    matches.append(phone_num)
+
+for groups in email_regex.findall(text):
+    matches.append(groups[0])             # 第一个括号组就是整段邮箱
+
+if matches:
+    print('\n'.join(matches))
+else:
+    print('没有找到电话号码或邮箱地址。')</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">415-555-4242
+212-555-0000
+555-1234
+800-420-7240 x99
+help@example.com
+media@example.org</pre>
+<div class="callout callout--teal"><span class="callout-title">没有匹配时怎么办</span><p>如果 <code>matches</code> 是空列表，<code>'\n'.join(matches)</code> 就是空字符串，用户什么也看不到。程序用 <code>if matches:</code> 分支给出「没有找到电话号码或邮箱地址。」的提示——小工具也要会报告「没找到」。</p></div>
+<h3>教材原版入口：接上剪贴板</h3>
+<p>教材的程序用 <code>pyperclip</code> 模块读剪贴板：先在任意地方选中一段文字按 Ctrl+C 复制，运行程序，再贴出来就是整理好的清单。它不是 Python 标准库，使用前先在终端安装：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>先在终端安装 pyperclip</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">pip install pyperclip</code></pre></figure>
+<p>把程序里的 <code>text = &quot;&quot;&quot;...&quot;&quot;&quot;</code> 换成从剪贴板读取，把最后的 <code>print</code> 换成 <code>pyperclip.copy(...)</code>：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>剪贴板块（节选）：读取、整理、写回</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">import pyperclip
+
+text = str(pyperclip.paste())         # 从剪贴板读文本
+
+# ……这里保留前面那两个模式和整理循环，得到 matches 列表……
+
+if matches:
+    pyperclip.copy('\n'.join(matches))  # 把清单写回剪贴板
+    print('已复制到剪贴板：')
+    print('\n'.join(matches))
+else:
+    print('没有找到电话号码或邮箱地址。')</code></pre></figure>
+<p>完整版本在 <a href="../practice/0017-phone-email-clipboard.py">practice/0017-phone-email-clipboard.py</a>。它必须装好 <code>pyperclip</code> 才能运行；这里只对文件做了语法检查，没有实际执行。前面的标准库版本已经能完成本课全部练习。</p>
+<ol class="steps"><li><p><strong>运行。</strong>打开<a href="../practice/0017-phone-email.py">本课示例文件</a>，在终端运行 <code>python 0017-phone-email.py</code>；或者在 IDLE 里按 <strong>F5</strong>。想自己敲，就新建 <code>phone_email.py</code> 再输入上面的完整程序。</p></li><li><p><strong>核对输出。</strong>屏幕应依次显示 415-555-4242、212-555-0000、555-1234、800-420-7240 x99、help@example.com、media@example.org，共 6 行。</p></li><li><p><strong>做个小改动。</strong>把 <code>text</code> 里的 help@example.com 删掉再运行，确认只剩 1 个邮箱；把 <code>text</code> 改成空字符串，确认程序显示「没有找到电话号码或邮箱地址。」。</p></li></ol>
+</section>
+<section class="chapter" id="password" aria-labelledby="h-password"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">项目 2 · 约 6 分钟</p><h2 id="h-password">实践项目：强口令检测</h2><p class="sec-dek">教材的强口令标准：至少 8 个字符，同时有大写、小写字母，还至少有一位数字。用几个小模式，每条规则各管一件事。</p></div></header>
+<p class="lead">教材的第一个实践项目是「强口令检测」：写一个函数，用正则表达式确认传入的口令符合强度规则。</p>
+<p>书里的规则是：长度不少于 8 个字符，同时包含大写字母和小写字母，至少有一位数字。</p>
+<p>与其把所有要求挤进一条难读的模式，不如让几条小规则各管一件事：<code>len()</code> 数长度，三个 <code>search()</code> 分别找大写、小写和数字。任何一条不满足就 <code>return False</code>，全通过才 <code>return True</code>。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>0017-strong-password.py · 完整程序</span><button class="copy-btn" type="button" data-copy="#code-6">复制代码</button></figcaption><pre><code id="code-6">&quot;&quot;&quot;第 17 课项目 2：强口令检测。
+
+规则来自教材 §7.18.1：长度至少 8，同时含大写字母、小写字母和数字。
+&quot;&quot;&quot;
+
+import re
+
+upper_regex = re.compile(r'[A-Z]')
+lower_regex = re.compile(r'[a-z]')
+digit_regex = re.compile(r'\d')
+
+
+def is_strong_password(password):
+    if len(password) &lt; 8:
+        return False
+    if not upper_regex.search(password):
+        return False
+    if not lower_regex.search(password):
+        return False
+    if not digit_regex.search(password):
+        return False
+    return True
+
+
+for test_password in ['abcD1', 'swordfish9', 'SWORDFISH9', 'Abcdefg1']:
+    print(test_password, is_strong_password(test_password))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">abcD1 False
+swordfish9 False
+SWORDFISH9 False
+Abcdefg1 True</pre>
+<p>注意 <code>search()</code> 只问「字符串里有没有这样的字符」，不要求从开头开始。所以 <code>[A-Z]</code> 有没有命中，就看口令里有没有大写英文字母。空格、符号和中文可以帮上「长度」这一条，却不能代替大写、小写或数字。</p>
+<article class="exercise quiz" data-exercise="check-4" data-hint="逐条对照：至少 8 个字符？有大写？有小写？有数字？" data-success="答对了：Abcdefg1。它正好 8 个字符，有大写 A、小写字母和数字 1。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>哪一个口令会让上面的 <code>is_strong_password()</code> 返回 <code>True</code>？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>Abcdef1</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>abcdefg1</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>ABCDEFG1</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>Abcdefg1</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>Abcdefg1</code> 有 8 个字符，含大写 <code>A</code>、小写字母和数字 <code>1</code>。<code>Abcdef1</code> 只有 7 位；<code>abcdefg1</code> 缺大写；<code>ABCDEFG1</code> 缺小写。</p></div></article>
+</section>
+<section class="chapter" id="strip" aria-labelledby="h-strip"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">项目 3 · 约 7 分钟</p><h2 id="h-strip">实践项目：strip() 的正则表达式版本</h2><p class="sec-dek">Python 的 strip() 去掉首尾的空白；传了参数，就按一组字符去剥离。用 ^、$、+ 和 sub() 重做它。</p></div></header>
+<p class="lead">最后一个实践项目：不用 str.strip()，自己写一个 regex_strip(text, chars=None)。不带第二个参数时去掉两端的空白；带了，就去掉两端那些指定字符。</p>
+<p>先看 <code>strip()</code> 的脾气：<code>'  hi  '.strip()</code> 得到 <code>'hi'</code>；<code>'xxhelloxx'.strip('x')</code> 得到 <code>'hello'</code>。它只整理两端，中间的 x 不动；第二个参数是「一组字符」，而不是一个前缀。</p>
+<p>思路：用 <code>^</code> 和 <code>$</code> 卡住两端，用 <code>|</code> 把「开头的一串边缘字符」和「结尾的一串边缘字符」写成二选一，用 <code>+</code> 表示一次或多次，最后用 <code>sub()</code> 把这些匹配换成空字符串。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>0017-regex-strip.py · 完整程序</span><button class="copy-btn" type="button" data-copy="#code-7">复制代码</button></figcaption><pre><code id="code-7">&quot;&quot;&quot;第 17 课项目 3：strip() 的正则表达式版本。
+
+regex_strip(text)       去掉两端的空白字符
+regex_strip(text, chars) 去掉两端属于 chars 的字符
+&quot;&quot;&quot;
+
+import re
+
+
+def regex_strip(text, chars=None):
+    if chars == '':
+        return text
+    if chars is None:
+        edge = r'\s'
+    else:
+        edge = '[' + re.escape(chars) + ']'
+    pattern = '^' + edge + '+|' + edge + '+$'
+    return re.sub(pattern, '', text)
+
+
+print(repr(regex_strip('  hello world  ')))
+print(repr(regex_strip('xxhelloxx', 'x')))
+print(repr(regex_strip('--hi--', '-')))
+print(repr(regex_strip('aabcaa', 'ab')))
+print(regex_strip('  hello  ') == '  hello  '.strip())</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">'hello world'
+'hello'
+'hi'
+'c'
+True</pre>
+<div class="callout callout--teal"><span class="callout-title">两个细节</span><p><code>chars is None</code> 用来区分「没有传第二个参数」；<code>re.escape(chars)</code> 会把 <code>-</code> 这类在方括号里有特殊含义的字符转义，避免把它当成范围。若 <code>chars</code> 是空字符串，函数直接返回原串——内置的 <code>strip('')</code> 也是原样返回。</p></div>
+<article class="exercise answer-check" data-exercise="check-5" data-answers="^x+|x+$||x+$|^x+||^x{1,}|x{1,}$||x{1,}$|^x{1,}||^[x]+|[x]+$||[x]+$|^[x]+||^xx*|xx*$||xx*$|^xx*" data-hint="先去掉开头的一串 x（^x+），再用 | 接上结尾的一串 x（x+$）。" data-success="答对了：^x+ 去掉开头连续的 x，x+$ 去掉结尾连续的 x；sub() 会把两处都替换为空串。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>补全模式：让下面的 <code>re.sub(...)</code> 对 <code>'xxhelloxx'</code> 返回 <code>'hello'</code>——去掉两端连续的 x，但不能动中间的字符。</h3><pre class="question-code">import re
+
+print(re.sub(r'________________', '', 'xxhelloxx'))</pre><form class="answer-form" novalidate><input id="input-check-5" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：^a+|a+$" aria-label="填写去掉两端 x 的正则表达式" aria-describedby="feedback-check-5"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-5" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">只填模式本身，不带 r 和引号：开头用 ^，结尾用 $，两段用 | 分开，量词 + 表示一次或多次。</p></article>
+<p>本课依据：教材 §7.15–7.18（PDF 第 151–157 页）；也可以对照 <a href="https://automatetheboringstuff.com/1e/chapter7" target="_blank" rel="noopener">官方第 1 版 Chapter 7</a>。</p>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，下一步去读写文件</h2><p class="sec-dek">正则的最后一课：把「找模式」升级成「做成事」——先想步骤，再选工具，最后用真实文本核对。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>先计划，再写模式</b><p>先列步骤：取得文本 → 找出所有匹配 → 整理格式 → 输出或复制。长模式用 re.VERBOSE 分行加注释；可选的部分用 ? 表示。</p></div><div class="recap-card"><b>findall 的元组</b><p>有多个分组时返回元组列表；元组不含整个匹配，下标 0 是第 1 个括号组。电话程序用 groups[1]、[3]、[5]、[8] 拼回统一格式。</p></div><div class="recap-card"><b>多个小项目，同一个 re</b><p>强口令 = 长度至少 8 + 大写 + 小写 + 数字；regex_strip 用 ^…|…$ 匹配两端、re.sub 换成空串，中间字符不动。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课离开正则，进入第 8 章：看懂文件路径，并用 Python 读取和写入文本文件。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>三个小项目，哪一步最卡？把你的样例文本和运行结果记到学习笔记里，再对照检查它为什么多找或漏找了一处。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0018-file-paths-io.html">下一课：文件路径与文本读写 →</a></h3><p>正则帮你从文本里找信息；下一课，我们把这些文本放进硬盘上的文件里，学会路径、打开、读写。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>为什么 groups[8] 不是 groups[9]？regex_strip 为什么不会误删中间的 x？电话号码漏掉了一种格式怎么办？把代码或报错最后一行记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材第 7 章 §7.15–7.18 · PDF 第 151–157 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter7" target="_blank" rel="noopener">Chapter 7 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li><code>[('12', 'AB'), ('3', 'CD')]</code></li>
+<li><code>(415)</code></li>
+<li><code>[('Ada@Example.com', '.com')]</code></li>
+<li><code>Abcdefg1</code></li>
+<li><code>^x+|x+$</code>（或 <code>x+$|^x+</code> 等）</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

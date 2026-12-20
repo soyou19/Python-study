@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 36 课 · GUI 自动化：控制鼠标与键盘 | Python 自动化课堂</title>
+  <meta name="description" content="零基础 Python 第 36 课：用 PyAutoGUI 安全地控制鼠标、截图识别与键盘热键，写出一份先干跑的安全方案。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0036-pyautogui-basics">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0035-image-projects.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 36 · 教材第 18 章 · §18.1–18.10</p>
+            <h1 id="lesson-title">GUI 自动化：<br><span class="accent">控制鼠标与键盘</span></h1>
+            <p class="hero-deck">不给每个软件都找 Python 接口，而是让程序直接移动鼠标、点击、截图和按键。先装好刹车、学会看坐标，再让这双“虚拟手”替你做事。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>6</b> 类 GUI 动作</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">36</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">写出一份不会乱动真实桌面的安全方案：先用坐标和截图“看清楚”，再让程序点鼠标、敲键盘。</p><p>你会设置 <code>PAUSE</code> 与 <code>FAILSAFE</code>，认识鼠标和键盘的核心调用，并用截图、颜色与图像识别让程序在行动前先确认。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>先安全<br>再动手</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：ImageDraw 的画笔</a>
+<a href="#safety-mouse">01　先安全，再动鼠标</a>
+<a href="#screen">02　截图、颜色与图像识别</a>
+<a href="#keyboard-project">03　键盘、热键与干跑项目</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 369 页<br><a href="https://automatetheboringstuff.com/1e/chapter18" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">上一课的画笔，正好接上</h2><p class="sec-dek">上一课的 ImageDraw 给座位卡画形状、写名字；今天的屏幕截图，交回来的仍是 Pillow 的 Image 对象。</p></div></header>
+<p>上一课给座位卡画图、写字时，<code>draw = ImageDraw.Draw(im)</code> 是画笔。下面哪一句说对了 <code>draw</code> 和 <code>im</code> 的关系？</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="上一课的 draw 来自 ImageDraw.Draw(im)，它只是连接到 im 的画笔；最后保存的是 im。" data-success="正确：draw 把图形和文字直接画到 im 上，最后用 im.save(...) 保存。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>上一课的座位卡项目用 <code>draw = ImageDraw.Draw(im)</code> 来画形状和文字。下面哪一句说对了 <code>draw</code> 和 <code>im</code> 的关系？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>draw 是一张新图，画完要另存为 draw.png</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>im 是画笔，draw 才是最后保存的图片文件</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>draw 是连在 im 上的画笔，画完要保存 im</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>draw.text() 只量文字，不能把字画到 im 上</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>draw = ImageDraw.Draw(im)</code> 只是得到一支连到 <code>im</code> 的画笔。rectangle、ellipse、text 和 polygon 等方法直接修改 <code>im</code>，画完用 <code>im.save('...png')</code> 保存；draw 不是图片，也没有 save 方法。</p></div></article>
+<p>如果记不清，回看<a href='0035-image-projects.html'>第 35 课</a>。接下来，屏幕截图也会交给我们一个 Pillow 的 Image 对象。</p>
+</section>
+<section class="chapter" id="safety-mouse" aria-labelledby="h-safety-mouse"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">核心 1 · 约 9 分钟</p><h2 id="h-safety-mouse">先系安全带，再让鼠标动</h2><p class="sec-dek">PyAutoGUI 直接控制真实鼠标和键盘。先装刹车、会算坐标，再谈点击。</p></div></header>
+<p class="lead">想操作没有现成 Python 接口的软件？<strong>GUI 自动化</strong>让程序直接发送虚拟的鼠标点击和击键，<code>pyautogui</code> 就是这只会动的“机械手”。</p>
+<p><code>pyautogui</code> 是第三方模块，先安装才能 <code>import</code>。Windows 上不用额外依赖；macOS 和 Linux 还要按教材 §18.1 装系统依赖。教材给的命令是 <code>pip install pyautogui</code>；如果电脑上有多个 Python，写成 <code>python -m pip install pyautogui</code> 更稳妥。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>终端 · 安装与验证（第三方包，需要联网）</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">python -m pip install pyautogui
+python -c &quot;import pyautogui; print(pyautogui.size())&quot;</code></pre></figure>
+<p>第一条命令安装。第二条只是验证：能导入时，它会读出你电脑的屏幕宽高，数字随设备而不同。本课的坐标干跑不依赖它；没有安装也能先把原理和坐标练熟。</p>
+<div class="callout"><span class="callout-title">先立三条安全规矩</span>① 只在自己有权使用的电脑上练习，别碰别人的桌面、未保存的文档和正式业务系统。② 先设 <code>PAUSE</code>，并确认 <code>FAILSAFE</code> 是开启的。③ 实跑前把目标窗口摆好；终端有焦点时可按 Ctrl-C，鼠标甩向左上角也会触发刹车。程序一动，眼睛就不离开屏幕。</div>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>开场：让每次动作慢下来，并保留刹车</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">import pyautogui
+
+pyautogui.PAUSE = 1          # 每次 PyAutoGUI 调用后等 1 秒
+pyautogui.FAILSAFE = True    # 鼠标冲向屏幕左上角就触发防故障</code></pre></figure>
+<p>设置 <code>PAUSE = 1</code> 后，每次 PyAutoGUI 函数调用结束都会自动休息一秒；它不影响普通 Python 语句。<code>FAILSAFE = True</code> 开启防故障：把鼠标快速甩到屏幕左上角，下一次 PyAutoGUI 调用就会抛出 <code>pyautogui.FailSafeException</code>，程序随之停止。终端有焦点时，Ctrl-C 也能中断程序。极端情况下，注销会关闭所有程序，但可能丢失未保存的工作——它不是第一选择。</p>
+<article class="exercise answer-check" data-exercise="check-2" data-answers="pyautogui.PAUSE = 0.5||pyautogui.PAUSE = .5||pyautogui.PAUSE = 0.50" data-hint="把 PyAutoGUI 的 PAUSE 属性设为 0.5 秒；不要写成一次性的 time.sleep。" data-success="正确：pyautogui.PAUSE = 0.5 会让之后每次 PyAutoGUI 函数调用结束都自动等半秒。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>请补全设置：让 PyAutoGUI 在<strong>每次函数调用后</strong>自动暂停 0.5 秒。</h3><pre class="question-code">import pyautogui
+
+____________________      # 这一行应写什么？
+
+pyautogui.click(100, 200)</pre><form class="answer-form" novalidate><input id="input-check-2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：pyautogui.PAUSE = 1" aria-label="填写让 PyAutoGUI 每次调用后暂停 0.5 秒的设置语句" aria-describedby="feedback-check-2"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-2" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">要设置的是 <code>pyautogui.PAUSE</code>，单位是秒。<code>time.sleep(0.5)</code> 只暂停一次，不是每次调用后都等待。</p></article>
+<p>鼠标坐标以屏幕左上角为原点：<code>(0, 0)</code> 是左上角，x 向右增加，y 向下增加。<code>pyautogui.size()</code> 返回 <code>(宽, 高)</code>，<code>pyautogui.position()</code> 返回鼠标此刻的 <code>(x, y)</code>。教材用 1920×1080 的屏幕举例，右下角为 (1919, 1079)；你的数字取决于自己的分辨率。</p>
+<div class="callout"><span class="callout-title">不知道坐标？让程序报给你</span>把鼠标停在目标上，在交互环境输入 <code>pyautogui.position()</code> 就能读出此刻的 <code>(x, y)</code>；写个小循环每隔几秒打印一次，就能边移动边看。教材的 mouseNow.py 正是这个思路：再加截图和 <code>getpixel((x, y))</code>，还能同时看到鼠标处像素的 RGB。</div>
+<div class="table-wrap"><table><caption>表 1 · 鼠标移动、点击、拖动和滚动</caption><thead><tr><th>想做什么</th><th>调用示例</th><th>记住</th></tr></thead><tbody><tr><td>移到指定位置</td><td><code>pyautogui.moveTo(x, y, duration=0.25)</code></td><td>绝对坐标；duration 是移动耗时（秒），可省略。</td></tr>
+<tr><td>相对当前位置移动</td><td><code>pyautogui.moveRel(dx, dy, duration=0.25)</code></td><td>在当前位置上加偏移；负 dx 向左，负 dy 向上。</td></tr>
+<tr><td>点击</td><td><code>pyautogui.click(x, y, button='left')</code></td><td>省略坐标就点当前位置；button 可为 left / right / middle。</td></tr>
+<tr><td>双击、右键、中键</td><td><code>pyautogui.doubleClick()</code> / <code>pyautogui.rightClick()</code> / <code>pyautogui.middleClick()</code></td><td>分别执行左键双击、右键单击、中键单击。</td></tr>
+<tr><td>按住左键拖动</td><td><code>pyautogui.dragTo(x, y, duration=0.3)</code></td><td>拖到绝对位置；<code>dragRel(dx, dy, duration=0.3)</code> 用偏移量。</td></tr>
+<tr><td>滚动滚轮</td><td><code>pyautogui.scroll(units)</code></td><td>正数向上、负数向下；滚动单位随系统与应用而变。</td></tr></tbody></table></div>
+<article class="exercise quiz" data-exercise="check-3" data-hint="moveTo 是绝对坐标，先到 (40, 80)；moveRel 在当前位置上再加偏移。" data-success="正确，最后在 (70, 100)：moveTo(40, 80) 先定位，moveRel(30, 20) 再加 30 和 20。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>鼠标现在停在 (100, 100)。依次执行下面两行后，鼠标在哪个坐标？</h3><pre class="prompt-code">pyautogui.moveTo(40, 80)
+pyautogui.moveRel(30, 20)</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>(40, 80)</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>(70, 100)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>(70, 80)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>(30, 20)</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>moveTo(40, 80)</code> 忽略旧位置，直接移到 (40, 80)；<code>moveRel(30, 20)</code> 在当前位置上增加 (30, 20)，得到 (70, 100)。若 dx 或 dy 是负数，就向左或向上。</p></div></article>
+</section>
+<section class="chapter" id="screen" aria-labelledby="h-screen"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">核心 2 · 约 8 分钟</p><h2 id="h-screen">先让程序看见，再决定点哪里</h2><p class="sec-dek">盲点很危险。截图让程序读到屏幕上的颜色，图像识别帮它找到按钮的位置。</p></div></header>
+<p class="lead">真实窗口会移动、会弹出提示、会加载慢。PyAutoGUI 能先截图，让程序在点击前“看一眼”。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>截图并读取像素；数值取决于你的屏幕内容</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">im = pyautogui.screenshot()       # 截下当前屏幕，得到 Pillow 的 Image 对象
+print(im.getpixel((50, 200)))     # 返回这个坐标的 (R, G, B) 颜色元组</code></pre></figure>
+<p><code>pyautogui.screenshot()</code> 返回 Pillow 的 <code>Image</code> 对象，所以上一课的 <code>getpixel((x, y))</code> 直接能用。想保存就写 <code>im.save('screenshot.png')</code>。截图前先想好：屏幕上有别人的聊天窗口或隐私内容吗？别把截图文件乱发，也别留在共享文件夹里。</p>
+<p>把 <code>pyautogui.position()</code> 和刚学的截图组合起来，就是教材 §18.4 的 <code>mouseNow.py</code>；§18.7 又给它加上了鼠标处像素的 RGB。下面是不移动鼠标的简化版：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>mouseNow.py 简化版：每隔半秒显示鼠标坐标和该点像素的 RGB（需要 pyautogui 与 Pillow）</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">import time
+import pyautogui
+
+try:
+    while True:
+        x, y = pyautogui.position()
+        r, g, b = pyautogui.screenshot().getpixel((x, y))
+        print('X:', x, 'Y:', y, 'RGB:', (r, g, b))
+        time.sleep(0.5)
+except KeyboardInterrupt:
+    print('已退出 mouseNow。')</code></pre></figure>
+<p>这就是教材 §18.4 的 <code>mouseNow.py</code> 加 §18.7 扩展的思路：<code>position()</code> 给出鼠标坐标，<code>screenshot().getpixel((x, y))</code> 再读出该点的 RGB。教材用退格字符把输出原地刷新；这里每 0.5 秒新起一行，更简单也便于核对。按 Ctrl-C 会触发 <code>KeyboardInterrupt</code>，被 <code>except</code> 接住后程序会正常退出。这个循环不移动鼠标、不点击，但会不断截图——屏幕上有敏感内容时不要运行，也不要把输出发出去。</p>
+<p>想让它顺便判断某个图目标在不在屏幕上？在循环里加一段 <code>try</code>：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>找图判断：新版找不到会抛 ImageNotFoundException，用 try/except 接住</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">try:
+    region = pyautogui.locateOnScreen('target.png')
+    print('找到目标了。')
+except pyautogui.ImageNotFoundException:
+    print('暂时没找到目标。')</code></pre></figure>
+<p>现行版本（PyAutoGUI 0.9.54 / PyScreeze 1.0.1）找不到图时会抛 <code>pyautogui.ImageNotFoundException</code>，不会返回 <code>None</code>；教材第 1 版写的“返回 <code>None</code>”是旧版行为。因此不能只判断返回值是不是 <code>None</code>，要把找图放进 <code>try/except</code>，把异常当成“没找到”。记得把 <code>target.png</code> 换成你自己的目标截图。</p>
+<p>想知道某个位置是不是预期的按钮颜色，用 <code>pyautogui.pixelMatchesColor(x, y, (r, g, b))</code>。吻合返回 <code>True</code>，否则返回 <code>False</code>。教材提醒：颜色要完全匹配，差一点也会是 <code>False</code>。所以它适合在页面稳定时做“是不是那个按钮”的检查，不适合用来判断“差不多是这个颜色”。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>颜色检查：像门卫一样，对上了才允许点击（数字来自教材表单示例）</span><button class="copy-btn" type="button" data-copy="#code-6">复制代码</button></figcaption><pre><code id="code-6"># 教材表单里的示例坐标与颜色：必须在自己的屏幕上重测，不能照抄
+if pyautogui.pixelMatchesColor(651, 817, (75, 141, 249)):
+    pyautogui.click(651, 817)
+else:
+    print('Submit 按钮还不像预期，先不点。')</code></pre></figure>
+<p>不知道按钮在哪里时，用图像识别。先把按钮区域截成一张小 PNG（例如 <code>submit.png</code>），并保证屏幕上的按钮和图片一致。<code>region = pyautogui.locateOnScreen('submit.png')</code> 找到时返回匹配区域的左边 x、顶边 y、宽、高四个数；<strong>找不到时，现行版本（PyAutoGUI 0.9.54 / PyScreeze 1.0.1）会抛出 <code>pyautogui.ImageNotFoundException</code>，不再返回 <code>None</code></strong>——教材第 1 版的“返回 None”是旧版行为。窗口缩放、按钮被遮挡或字体渲染不同，都可能让它找不到；下面用 <code>try/except</code> 接住异常并停下来。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>图像识别：先用 try/except 接住 ImageNotFoundException，找不到就停</span><button class="copy-btn" type="button" data-copy="#code-7">复制代码</button></figcaption><pre><code id="code-7">try:
+    region = pyautogui.locateOnScreen('submit.png')
+except pyautogui.ImageNotFoundException:
+    region = None          # 新版：找不到会抛异常，这里按“没找到”处理
+if region is None:         # 兼容旧版：它找不到时直接返回 None
+    print('没找到 submit.png，先停下来检查。')
+else:
+    x, y = pyautogui.center(region)    # 只有找到了才取中心
+    pyautogui.click(x, y)</code></pre></figure>
+<p><code>pyautogui.locateAllOnScreen('submit.png')</code> 能找出所有匹配的区域（返回生成器，教材用 <code>list()</code> 转成列表）。无论用哪个找图函数，都把“找不到”当作失败、用 <code>try/except</code> 处理；有多个相同按钮时，再根据位置或顺序决定点哪一个。</p>
+<div class="callout"><span class="callout-title">先检查，再行动</span>把颜色或找图当作<strong>门卫</strong>：不在预期就停止或重试，而不是照点不误。PyAutoGUI 并不知道屏幕上哪个按钮是“取消”或“删除”，它只会执行你给的坐标和点击。</div>
+<article class="exercise quiz" data-exercise="check-4" data-hint="locateOnScreen 报的是一块匹配区域：左上角在哪里，以及这块区域有多大。" data-success="正确：左、上、宽、高。拿到区域后，用 pyautogui.center(region) 取中心再点击。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>教材示例：<code>pyautogui.locateOnScreen('submit.png')</code> 返回 <code>(643, 745, 70, 29)</code>。这四个数依次表示什么？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>左、上、宽、高</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>左、上、右、下</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>上、左、高、宽</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>右、下、宽、高</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>locateOnScreen</code> 找到时返回匹配区域左边的 x、顶边的 y、宽度和高度；把区域交给 <code>pyautogui.center(region)</code> 会返回中心 (x, y)。找不到时，现行版本会抛 <code>pyautogui.ImageNotFoundException</code>，不会返回 <code>None</code>（教材第 1 版的“返回 None”是旧版行为）。因此要用 <code>try/except</code> 捕获异常并当作失败停下，只有成功找到时才调用 center、点击。</p></div></article>
+</section>
+<section class="chapter" id="keyboard-project" aria-labelledby="h-keyboard-project"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">核心 3 · 约 8 分钟</p><h2 id="h-keyboard-project">键盘、热键与一张干跑单</h2><p class="sec-dek">点击之外，还要会打字、按特殊键和组合键。最后用一份不碰真实鼠标的干跑，把坐标逻辑走一遍。</p></div></header>
+<p class="lead">键盘调用的效果，取决于当时有焦点的窗口和输入框。先让目标输入框获得焦点（比如用 <code>pyautogui.click()</code> 点一下它），再发送按键。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>键盘调用：打字、特殊键、热键</span><button class="copy-btn" type="button" data-copy="#code-8">复制代码</button></figcaption><pre><code id="code-8">pyautogui.click(100, 100)                  # 先点中输入框：示例坐标，务必自己量
+pyautogui.typewrite('Hello world!', 0.1)   # 每个字符之间停 0.1 秒
+pyautogui.press('enter')                   # 按一下 Enter
+pyautogui.hotkey('ctrl', 'c')              # 发送 Ctrl+C</code></pre></figure>
+<p><code>typewrite('文字', interval)</code> 把字符串变成按键；第二个参数 interval 可以省略。特殊键用名字写：<code>enter</code>、<code>esc</code>、<code>tab</code>、<code>left</code>、<code>right</code>、<code>up</code>、<code>down</code>、<code>backspace</code>、<code>delete</code>、<code>f1</code> 等。也可以传键名列表：教材的 <code>pyautogui.typewrite(['a', 'b', 'left', 'left', 'X', 'Y'])</code> 会先打 <code>ab</code>，把光标左移两次，再打 <code>XY</code>，结果是 <code>XYab</code>。</p>
+<p><code>press(key)</code> 按下并释放一个键；<code>keyDown(key)</code> 和 <code>keyUp(key)</code> 把按下、松开拆开。<code>hotkey('ctrl', 'alt', 'shift', 's')</code> 会按参数顺序按下，再按相反顺序松开——比手动写 8 次 keyDown 和 keyUp 省心，也不容易漏掉松开某个键。</p>
+<article class="exercise quiz" data-exercise="check-5" data-hint="hotkey 会按参数顺序按下，再按相反顺序松开。要按住的 ctrl 键应该放前面。" data-success="正确：pyautogui.hotkey('ctrl', 'c') 先按住 ctrl，再按下 c，然后反向松开。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>想发送一次 Windows / Linux 的“复制”快捷键 Ctrl+C。哪一句会按顺序按下 ctrl、c，再反向松开？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>pyautogui.typewrite('ctrl+c')</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>pyautogui.press('ctrl+c')</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>pyautogui.hotkey('c', 'ctrl')</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>pyautogui.hotkey('ctrl', 'c')</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>hotkey('ctrl', 'c')</code> 按顺序按下参数里的键，再反向松开。<code>typewrite('ctrl+c')</code> 只会输入字符；<code>press()</code> 一次只接一个键名；把参数写成 <code>('c', 'ctrl')</code> 则把顺序按反了。</p></div></article>
+<h3>小项目：不碰真实鼠标的坐标干跑单</h3>
+<p>现在做一个安全的小项目：<a href='../practice/0036-pyautogui-basics.py'><code>0036-pyautogui-basics.py</code></a> 只做纸面推演，不导入 pyautogui，也不会移动真实鼠标。它用变量模拟 moveTo 和 moveRel 之后的坐标，并检查是否在屏幕内。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>0036-pyautogui-basics.py · 完整可运行（不需要第三方库）</span><button class="copy-btn" type="button" data-copy="#code-9">复制代码</button></figcaption><pre><code id="code-9">&quot;&quot;&quot;第 36 课 · PyAutoGUI 坐标干跑单（不碰真实鼠标）。
+
+运行：python 0036-pyautogui-basics.py
+本文件只用普通 Python 算坐标，不导入 pyautogui，也不会移动你的鼠标。
+SCREEN_WIDTH 和 SCREEN_HEIGHT 是假定的屏幕尺寸；真实值要用 pyautogui.size() 读取。
+&quot;&quot;&quot;
+
+SCREEN_WIDTH = 1920
+SCREEN_HEIGHT = 1080
+
+x, y = 100, 100
+print(&quot;起点:&quot;, (x, y))
+
+# 模拟 moveTo(100, 100)：移动到绝对坐标。
+x, y = 100, 100
+print(&quot;moveTo(100, 100) 后:&quot;, (x, y))
+
+# 模拟 moveRel(50, 20)：在当前位置上再加偏移。
+x, y = x + 50, y + 20
+print(&quot;moveRel(50, 20) 后:&quot;, (x, y))
+
+inside = 0 &lt;= x &lt; SCREEN_WIDTH and 0 &lt;= y &lt; SCREEN_HEIGHT
+print(&quot;还在屏幕内吗？&quot;, inside)
+
+# 这只是一次推演，真实鼠标没有移动。
+# 试试把 x + 50 改成 x - 20，把 y + 20 改成 y + 40，再运行一次。</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">起点: (100, 100)
+moveTo(100, 100) 后: (100, 100)
+moveRel(50, 20) 后: (150, 120)
+还在屏幕内吗？ True</pre>
+<ol class="steps"><li><p>打开<a href="../practice/0036-pyautogui-basics.py">示例文件</a>，另存一份自己的练习副本，在终端进入它所在的文件夹。</p></li><li><p>运行 <code>python 0036-pyautogui-basics.py</code>，先核对输出：坐标依次是 (100, 100)、(150, 120)，最后是 True（假设屏幕为 1920×1080）。</p></li><li><p>改一次：把 <code>x + 50</code> 改成 <code>x - 20</code>、<code>y + 20</code> 改成 <code>y + 40</code>。先预测坐标再运行；你会看到 (80, 140) 和 True。</p></li><li><p>想一想：如果改成让 x 变成负数，<code>inside</code> 会显示什么？真实脚本里为什么不该把鼠标移到屏幕外？</p></li></ol>
+<p>安装好 PyAutoGUI 后，还可以试试只读探针 <a href='../practice/0036-pyautogui-readonly.py'><code>0036-pyautogui-readonly.py</code></a>：它只读取 <code>pyautogui.size()</code> 和 <code>pyautogui.position()</code>，不移动鼠标、不点击。安装命令是 <code>python -m pip install pyautogui</code>。本课没有替你运行这个需要第三方库的探针，只检查了它的语法；你安装后读到的数字会随设备而变。</p>
+<p>实跑任何会移动鼠标或键盘的代码前，请重新读一遍本课开头的三条安全规矩：自己的电脑、开启刹车、眼睛盯着屏幕。</p>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，节奏由你定</h2><p class="sec-dek">GUI 自动化最强，也最容易误伤。带走三样东西：会装刹车、会算坐标、会让程序先确认目标。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>先设刹车</b><p><code>pyautogui.PAUSE</code> 设置每次调用后的等待秒数；<code>FAILSAFE</code> 开启后，把鼠标移到屏幕左上角会触发 <code>FailSafeException</code>。</p></div><div class="recap-card"><b>坐标与鼠标</b><p>左上角是 (0, 0)，x 向右、y 向下。<code>moveTo</code> 去绝对位置，<code>moveRel</code> 加偏移；点击、拖动、滚动各有自己的函数。</p></div><div class="recap-card"><b>先看再动</b><p><code>screenshot()</code> 得到 Pillow Image，<code>getpixel()</code> 读颜色，<code>pixelMatchesColor()</code> 比对颜色；<code>locateOnScreen()</code> 找不到会抛 <code>ImageNotFoundException</code>，用 <code>try/except</code> 接住，找到后才用 <code>center()</code> 取中心。键盘用 <code>typewrite</code>、<code>press</code>、<code>hotkey</code>。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课进入教材 §18.11 的自动填表项目：把今天学的点击、输入、方向键和颜色检查排成一个有安全边界的流程。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>本课不要求你马上在真实桌面上移动鼠标。想先安装或实跑时，先把安全清单逐条读一遍；卡住、报错，或想检查一条脚本时，可以对照安全清单逐项核对并记下结果。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0037-gui-automation-projects.html">下一课：GUI 项目：自动填表与安全实践 →</a></h3><p>下一课走进教材 §18.11 的自动填表场景，把点击、输入、Tab、方向键和颜色检查串成一个自动填表项目，并把隐私与安全边界讲清楚。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>“PAUSE 和 time.sleep 差在哪？”“找不到图抛 ImageNotFoundException 怎么办？”“为什么我的点击点到了别的窗口？”把代码、屏幕上的目标和你量到的坐标记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材第 18 章 §18.1–18.10 · PDF 第 369–384 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter18" target="_blank" rel="noopener">Chapter 18 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>draw 是连在 im 上的画笔；画完用 im.save(...) 保存。</li>
+<li>pyautogui.PAUSE = 0.5</li>
+<li>(70, 100)：moveTo 先到 (40, 80)，moveRel 再加 (30, 20)。</li>
+<li>左、上、宽、高。取中心用 pyautogui.center(region)。</li>
+<li>pyautogui.hotkey('ctrl', 'c')</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

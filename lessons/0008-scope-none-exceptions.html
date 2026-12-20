@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 08 课 · 函数的边界：作用域、None 与异常 | Python 自动化课堂</title>
+  <meta name="description" content="函数像一间有边界的房间：里面的变量只活在里面，没有交回来的结果是 None，遇到错误还可以用 try/except 给程序留一条后路。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0008-scope-none-exceptions">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0007-functions.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 08 · 教材第 3 章 · §3.3–3.7</p>
+            <h1 id="lesson-title">函数的边界<br><span class="accent">作用域、None 与异常</span></h1>
+            <p class="hero-deck">函数像一间有边界的房间：里面的变量只活在里面，没有交回来的结果是 None，遇到错误还可以用 try/except 给程序留一条后路。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>3</b> 个边界规则</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">08</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">说清一个变量活在函数里还是外面；认出 None；用 try/except 接住除零和转整数失败。</p><p>给变量划清地盘，给错误留好备用路线——程序不会一遇到错误就整个停下来。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>划得清<br>接得住</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：return 的返回值</a>
+<a href="#none-print">01　None 与 print 关键字参数</a>
+<a href="#scope">02　作用域与 global</a>
+<a href="#exceptions">03　异常处理与动手</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 71 页<br><a href="https://automatetheboringstuff.com/1e/chapter3" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">return 交回来的值，还能接着算吗？</h2><p class="sec-dek">先回看第 07 课：函数调用在自己的位置上“变成”返回值。</p></div></header>
+<p>函数用 <code>return</code> 把结果交回调用它的地方。先做一道第 07 课的小题，确认这个返回值还能拿来继续运算。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="先分别算出两次调用的返回值，再把两个返回值相加。" data-success="答对了：double(4) 交回 8，double(3) 交回 6，8 + 6 = 14。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>运行这段程序，最后显示的是什么？</h3><pre class="prompt-code">def double(n):
+    return n * 2
+
+print(double(4) + double(3))</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>6</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>8</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>14</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>24</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>double(4)</code> 返回 8，<code>double(3)</code> 返回 6。函数调用在表达式里就“变成”它的返回值，于是 <code>print(8 + 6)</code> 显示 14。</p></div></article>
+<p class="code-note">不确定就回看<a href="0007-functions.html#return">第 07 课的 return</a>，或打开<a href="../reference/functions-cheatsheet.html">第 07 课的函数速查</a>。</p>
+</section>
+<section class="chapter" id="none-print" aria-labelledby="h-none-print"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">没有值，也有名字 · 约 6 分钟</p><h2 id="h-none-print">None：函数“什么也没交回来”</h2><p class="sec-dek">函数没有把值交回来时，你得到的是 None。顺便认识 print 的两个可选开关：end 和 sep。</p></div></header>
+<p class="lead">函数把结果交回来，用的是 <code>return</code>；如果什么也没交回呢？Python 用一个专门的值回答你：<code>None</code>。</p>
+<p><code>None</code> 表示“没有值”。它的大写 <code>N</code> 不能省：<code>None</code> 是一个真正的值，类型名叫 <code>NoneType</code>；写成 <code>none</code> 或 <code>NONE</code> 则会被当成一个没定义过的变量。</p>
+<p>所有没有 <code>return</code> 的函数，Python 都会在末尾悄悄补上一句 <code>return None</code>。只写 <code>return</code> 而不带值，交回的也是 <code>None</code>。看下面这个函数：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>没有 return 的函数，调用结果是什么？</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">def say_hi():
+    print('你好！')
+
+value = say_hi()
+print(value)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">你好！
+None</pre>
+<p>第一行“你好！”来自函数里的 <code>print</code>。函数没有把任何值交回来，所以 <code>value</code> 接住的是 <code>None</code>，最后一行又把它显示了出来。连 <code>print()</code> 自己也是这样：<code>result = print('Hello!')</code> 会先显示 Hello!，而 <code>result</code> 是 <code>None</code>——它只负责显示，不负责交回值。 <span class="source-ref">教材 §3.3 · PDF 第 71 页</span></p>
+<h3>print 的两个可选开关：end 与 sep</h3>
+<p><code>print()</code> 还接收<strong>关键字参数</strong>（keyword arguments）：调用时写出参数名、等号和值，比如 <code>end=''</code>。常用的有两个：<code>end</code> 决定一次打印结束后接什么，默认是换行；<code>sep</code> 决定多个值之间用什么隔开，默认是一个空格。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>end 去掉换行，sep 换掉分隔符</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">print('Hello', end='')
+print('World')
+print('cats', 'dogs', 'mice', sep=',')</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">HelloWorld
+cats,dogs,mice</pre>
+<p>第一组里，<code>end=''</code> 把结尾的换行换成了空字符串，所以 <code>World</code> 接在同一行。第二组里，<code>sep=','</code> 把三个词之间默认的空格换成了逗号。再比如 <code>print('2026', '12', '20', sep='-')</code> 会显示 <code>2026-12-20</code>。 <span class="source-ref">教材 §3.4 · PDF 第 72 页</span></p>
+<div class="callout callout--teal"><span class="callout-title">默认值是什么？</span><p>不写这两个参数时，<code>print()</code> 用的是默认的 <code>sep=' '</code>（一个空格）和 <code>end</code> 换行。只有想改变默认行为时，才需要把它们写出来。</p></div>
+<article class="exercise quiz" data-exercise="check-2" data-hint="第一个 print 用 end 把换行换成了逗号；greet() 没有 return，value 接住的是什么？" data-success="答对了：end 设置为中文逗号后，两次 print 接成了“你好，世界”；greet() 没有 return，value 是 None，最后一行显示 None。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>这段程序会显示什么？</h3><pre class="prompt-code">def greet():
+    print('你好', end='，')
+    print('世界')
+
+value = greet()
+print(value)</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>只显示一行：你好，世界</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>两行：你好，世界，然后是 None</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>两行：你好 ， 世界，然后是 None</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>只显示一行：你好 ， 世界</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>print('你好', end='，')</code> 把结尾的换行改成逗号，下一个 <code>print('世界')</code> 紧接着打印，所以第一行是“你好，世界”。<code>greet()</code> 没有 return，调用结果是 <code>None</code>，<code>print(value)</code> 再显示 None。</p></div></article>
+<article class="exercise answer-check" data-exercise="check-3" data-answers="sep='-'||sep=&quot;-&quot;" data-hint="多个值之间的分隔符由 sep 决定。默认是一个空格；把等号右边的值换成一根短横线（外面带引号）。" data-success="正确：sep='-' 把三个值之间的空格换成短横线，显示 2026-12-20。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>想让这段程序显示 <code>2026-12-20</code>，横线处应该填什么？</h3><pre class="question-code">print('2026', '12', '20', ____________)</pre><form class="answer-form" novalidate><input id="input-check-3" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：end=''" aria-label="填写 print 调用中的关键字参数" aria-describedby="feedback-check-3"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-3" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">填一个完整的关键字参数（名字=值）。它控制多个值之间的分隔符，单引号和双引号都可以。</p></article>
+</section>
+<section class="chapter" id="scope" aria-labelledby="h-scope"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">变量住在哪里 · 约 8 分钟</p><h2 id="h-scope">局部与全局：变量各有各的地盘</h2><p class="sec-dek">函数里赋值的变量只活在这次调用中。函数外可以读全局变量，想让函数修改它，要先用 global 声明。</p></div></header>
+<p class="lead">为什么函数里的变量，出了函数就找不到了？因为每个变量都住在自己的<strong>作用域</strong>（scope）里。</p>
+<p>在所有函数之外赋值的变量属于<strong>全局作用域</strong>（global scope），叫<strong>全局变量</strong>（global variable）；在函数里面赋值的变量属于这次调用的<strong>局部作用域</strong>（local scope），叫<strong>局部变量</strong>（local variable）。函数被调用时，局部作用域被创建；函数一返回，它就被销毁，里面的变量也跟着消失。下一次调用时，局部变量不会记得上一次的值。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>在函数外使用局部变量 eggs</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">def spam():
+    eggs = 31337
+
+spam()
+print(eggs)</code></pre></figure>
+<p>运行会出错，最后一行是：</p>
+<pre class="term" role="group" aria-label="运行输出">NameError: name 'eggs' is not defined</pre>
+<p><code>eggs</code> 只属于 <code>spam()</code> 被调用时创建的那个局部作用域。函数返回后，<code>eggs</code> 就不存在了，所以全局作用域里的 <code>print(eggs)</code> 找不到它。 <span class="source-ref">教材 §3.5.1 · PDF 第 73–74 页</span></p>
+<p>那函数能不能看见外面的变量？能读。看这个例子：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>函数里读取全局变量 eggs</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">eggs = 42
+
+def spam():
+    print(eggs)
+
+spam()
+print(eggs)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">42
+42</pre>
+<p>函数里没有给 <code>eggs</code> 赋值，也没把它当参数，Python 就到全局作用域里找到它。不过，一旦函数里给某个名字赋值，Python 就会把它当作<strong>局部变量</strong>，不会动外面的同名变量：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>同名，但各是各的变量</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">eggs = 'global'
+
+def spam():
+    eggs = 'local'
+    print(eggs)
+
+spam()
+print(eggs)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">local
+global</pre>
+<p>同名，但不是同一个变量。函数里的 <code>eggs</code> 是局部变量，打印 local；函数结束时它被丢弃，外面那个全局的 <code>eggs</code> 一直是 global。 <span class="source-ref">教材 §3.5.4 · PDF 第 75 页</span></p>
+<p>如果真的想让函数修改外面的全局变量，就在函数里先用 <code>global</code> 语句声明它：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>用 global 声明后，函数改的是全局变量</span><button class="copy-btn" type="button" data-copy="#code-6">复制代码</button></figcaption><pre><code id="code-6">eggs = 'global'
+
+def spam():
+    global eggs
+    eggs = 'spam'
+
+spam()
+print(eggs)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">spam</pre>
+<p><code>global eggs</code> 告诉 Python：“这个函数里的 <code>eggs</code> 指的是外面那个全局变量，不要新建局部变量。”于是 <code>eggs = 'spam'</code> 改的就是全局的 <code>eggs</code>。没有这句 <code>global</code>，函数里的赋值只会产生一个局部变量，外面仍然是 global。 <span class="source-ref">教材 §3.6 · PDF 第 75–76 页</span></p>
+<div class="table-wrap"><table><caption>表 1 · 看一个名字是局部还是全局：先看它在哪儿被赋值。</caption><thead><tr><th>代码在哪儿</th><th>只读取、不赋值</th><th>给它赋值</th></tr></thead><tbody><tr><td>所有函数之外</td><td>全局变量</td><td>修改全局变量</td></tr>
+<tr><td>函数里，没写 <code>global</code></td><td>可以读到全局变量</td><td>新建一个局部变量</td></tr>
+<tr><td>函数里，写了 <code>global eggs</code></td><td>全局变量</td><td>修改全局变量</td></tr></tbody></table></div>
+<div class="callout"><span class="callout-title">一个容易踩的坑</span><p>如果函数里既给 <code>eggs</code> 赋值，又在赋值之前读它，Python 会把这个 <code>eggs</code> 当作局部变量，于是报 <code>UnboundLocalError</code>：它不会回头去读全局的那个。想让函数修改全局变量，就把 <code>global eggs</code> 写在函数里、使用它之前。</p></div>
+<article class="exercise quiz" data-exercise="check-4" data-hint="f 里的 count 有没有 global？g 里的呢？每次调用 g，会给全局的 count 加几？" data-success="答对了：f 只改自己的局部 count；g 声明了 global count，两次调用把全局的 count 从 1 加到了 3。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>运行下面的程序，最后显示的是什么？</h3><pre class="prompt-code">count = 1
+
+def f():
+    count = 10
+
+def g():
+    global count
+    count = count + 1
+
+f()
+g()
+g()
+print(count)</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>1</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>12</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>10</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>3</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>f()</code> 里的 <code>count = 10</code> 没有 <code>global</code>，只是新建了一个局部变量，全局的 <code>count</code> 不受影响。<code>g()</code> 里的 <code>global count</code> 让 <code>count</code> 指向全局变量；两次调用各加 1，所以 <code>print(count)</code> 显示 3。</p></div></article>
+</section>
+<section class="chapter" id="exceptions" aria-labelledby="h-exceptions"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">出错也有备用路线 · 约 8 分钟</p><h2 id="h-exceptions">try / except：出错时，跳到备用方案</h2><p class="sec-dek">把可能出错的代码放进 try，把出错后要做的事写进 except。错误被接住以后，程序照常往下走。</p></div></header>
+<p class="lead">在 Python 里，程序运行时的错误也叫<strong>异常</strong>（exception）。以前，程序一遇到异常就整个停下来；用 try/except，你可以提前给常见的异常准备一条备用路线。</p>
+<p>先看一个除以 0 的函数：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>没有保护时，spam(0) 会让整个程序崩溃</span><button class="copy-btn" type="button" data-copy="#code-7">复制代码</button></figcaption><pre><code id="code-7">def spam(divideBy):
+    return 42 / divideBy
+
+print(spam(2))
+print(spam(0))
+print(spam(1))</code></pre></figure>
+<p>运行后先显示 21.0，随后程序崩溃，最后一行是：</p>
+<pre class="term" role="group" aria-label="运行输出">ZeroDivisionError: division by zero</pre>
+<p><strong>ZeroDivisionError</strong>（除以零错误）在用一个数除以 0 时出现。程序当场崩溃，后面的 <code>spam(1)</code> 也没机会运行。</p>
+<p>把可能出错的代码放进 <code>try</code>；如果出错，程序立刻跳到对应的 <code>except</code>。处理完以后，从 try/except 后面继续往下走：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>把除法放进 try，把备用方案放进 except</span><button class="copy-btn" type="button" data-copy="#code-8">复制代码</button></figcaption><pre><code id="code-8">def spam(divideBy):
+    try:
+        return 42 / divideBy
+    except ZeroDivisionError:
+        print('除数不能是 0。')
+
+print(spam(2))
+print(spam(0))
+print(spam(1))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">21.0
+除数不能是 0。
+None
+42.0</pre>
+<p>调用 <code>spam(0)</code> 时，<code>42 / 0</code> 出错，执行跳到 <code>except ZeroDivisionError</code>：显示提示；这个分支没有 return，所以这次调用的结果是 <code>None</code>，于是 <code>print(spam(0))</code> 又显示了一个 None。然后程序照常继续，打印 42.0。 <span class="source-ref">教材 §3.7 · PDF 第 77–78 页</span></p>
+<div class="callout"><span class="callout-title">try 里出错后，会回到 try 吗？</span><p>不会。执行一旦跳到 <code>except</code>，<code>try</code> 里出错位置之后的语句就被跳过；<code>except</code> 执行完后，从整个 try/except 的后面继续。所以把可能出错的调用分开处理（比如写进函数里），比把所有事都塞进同一个 try 更清楚。</p></div>
+<p>另一种常见错误，是把不是数字的字符串交给 <code>int()</code>，比如 <code>int('abc')</code>。它会触发 <strong>ValueError</strong>（值错误）。用 <code>except ValueError</code> 就能接住：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>输入 abc 时，except 接住 ValueError</span><button class="copy-btn" type="button" data-copy="#code-9">复制代码</button></figcaption><pre><code id="code-9">try:
+    age = int(input('请输入年龄：'))
+    print('明年你 ' + str(age + 1) + ' 岁。')
+except ValueError:
+    print('年龄要填整数，比如 12。')</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">请输入年龄：abc
+年龄要填整数，比如 12。</pre>
+<p>如果输入的是 12，程序就会正常走完 try：</p>
+<pre class="term" role="group" aria-label="运行输出">请输入年龄：12
+明年你 13 岁。</pre>
+<p>教材后文的输入验证练习也提醒：把不能变成整数的字符串交给 <code>int()</code>，就会触发 ValueError。 <span class="source-ref">教材 §3.11.2 · PDF 第 82 页</span></p>
+<div class="table-wrap"><table><caption>表 2 · 今天认识的两种异常。</caption><thead><tr><th>错误类型</th><th>什么时候出现</th><th>接住它的写法</th></tr></thead><tbody><tr><td><code>ValueError</code></td><td><code>int('abc')</code>：字符串不是整数</td><td><code>except ValueError:</code></td></tr>
+<tr><td><code>ZeroDivisionError</code></td><td><code>10 / 0</code>：除数是 0</td><td><code>except ZeroDivisionError:</code></td></tr></tbody></table></div>
+<article class="exercise quiz" data-exercise="check-5" data-hint="int('abc') 触发 ValueError；int('0') 能成功，但接着 10 / 0 触发 ZeroDivisionError；10 / 5 得到的是浮点数。" data-success="答对了：ValueError 被第一个 except 接住，ZeroDivisionError 被第二个接住，10 / 5 返回 2.0。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>运行这段程序，会显示什么？</h3><pre class="prompt-code">def to_score(text):
+    try:
+        score = int(text)
+        return 10 / score
+    except ValueError:
+        return '不是整数'
+    except ZeroDivisionError:
+        return '不能是 0'
+
+print(to_score('abc'))
+print(to_score('0'))
+print(to_score('5'))</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>依次显示：不是整数、不能是 0、2.0</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>依次显示：不是整数、不能是 0、0.2</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>依次显示：不是整数、不能是 0、2</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>在 to_score(abc) 处崩溃，错误没被接住</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>int('abc')</code> 触发 <code>ValueError</code>，返回“不是整数”；<code>int('0')</code> 成功，但 <code>10 / 0</code> 触发 <code>ZeroDivisionError</code>，返回“不能是 0”；<code>int('5')</code> 成功，<code>10 / 5</code> 是 <code>2.0</code>。三个返回值依次被 print 显示出来。</p></div></article>
+<h3>小项目：写一个安全除法器</h3>
+<p>把除法装进函数，用 try/except 接住 ZeroDivisionError，并用 None 表示“这次没有算出结果”。把下面的程序保存为 <code>safe_divide.py</code> 并运行。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>safe_divide.py · 完整程序</span><button class="copy-btn" type="button" data-copy="#code-10">复制代码</button></figcaption><pre><code id="code-10">def safe_divide(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError:
+        print('除数不能是 0。')
+        return None
+
+print(safe_divide(12, 3))
+result = safe_divide(12, 0)
+print(result)
+print(safe_divide(12, 4))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">4.0
+除数不能是 0。
+None
+3.0</pre>
+<ol class="steps"><li><p><strong>保存并运行。</strong>新建 <code>safe_divide.py</code>，输入上面的完整代码，在 IDLE 中按 F5，或在终端运行 <code>python safe_divide.py</code>。想直接对照，打开<a href="../practice/0008-safe-divide.py">本课的安全除法器</a>。</p></li><li><p><strong>先预测再核对。</strong>屏幕应依次显示 4.0、除数不能是 0。、None、3.0。想一想：<code>None</code> 是谁打印的？它是 <code>safe_divide(12, 0)</code> 的返回值——函数在 except 里执行了 <code>return None</code>。</p></li><li><p><strong>改一改。</strong>把 <code>safe_divide(12, 3)</code> 改成 <code>safe_divide(12, 0)</code>，再运行一次；然后把 try 里的 <code>return a / b</code> 改成 <code>print(a / b)</code>，看看结果差在哪里。</p></li><li><p><strong>看全貌。</strong>本课的<a href="../practice/0008-scope-none-exceptions.py">综合示例文件</a>把 None、end、sep、global 和两种异常放在同一个程序里。运行它，逐段对照上面的解释。</p></li></ol>
+<p class="code-note">核对依据：<span class="source-ref">教材 §3.3–3.7 · PDF 第 71–79 页</span>；<a href="https://automatetheboringstuff.com/1e/chapter3" target="_blank" rel="noopener">Automate the Boring Stuff · 第 1 版 Chapter 3</a>。</p>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，节奏由你定</h2><p class="sec-dek">三个关键词：None 是“没有值”，作用域是“变量的地盘”，try/except 是“错误的备用路线”。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>None</b><p><code>None</code> 表示“没有值”，大写 N 不能省。没有执行到 return 的函数，调用结果就是 None；<code>print()</code> 自己也返回 None。</p></div><div class="recap-card"><b>作用域</b><p>函数里赋值的变量是局部变量，函数一结束就消失。函数内可以读全局变量；要修改它，先在函数里写 <code>global 变量名</code>。</p></div><div class="recap-card"><b>try / except</b><p>把可能出错的代码放进 try；出错就跳到对应的 except。接住以后，程序从 try/except 后面继续执行。认熟 ValueError 和 ZeroDivisionError。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课是第 3 章的压轴项目：猜数字。你会把 input、int、while、if、函数和 break 组合成一个真正可以玩的程序。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>本课不设打卡。如果哪一行输出和你预测的不一样，把那一行代码和完整报错记到学习笔记里，再对照检查。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0009-guess-number.html">下一课：项目：猜数字游戏 →</a></h3><p>把函数、循环、判断和一点点随机性装进一个真正能玩的小游戏。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>为什么在函数里改不了外面的变量？为什么 print(函数()) 会多显示一个 None？try 里的代码出错后还会往下走吗？把代码或报错记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材 §3.3–3.7 · PDF 第 71–79 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter3" target="_blank" rel="noopener">Chapter 3 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>14</li>
+<li>两行：你好，世界，然后是 None</li>
+<li>sep='-'（或 sep="-"）</li>
+<li>3</li>
+<li>依次显示：不是整数、不能是 0、2.0</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

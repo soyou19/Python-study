@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 24 课 · 浏览器自动化：Selenium 与下载项目 | Python 自动化课堂</title>
+  <meta name="description" content="Selenium 打开真正的浏览器：找元素、点按钮、填表单、按特殊键。最后把第 23 课的下载功夫接上来。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0024-selenium-downloads">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0023-web-requests-soup.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 24 · 教材第 11 章 · §11.8–11.11</p>
+            <h1 id="lesson-title">让 Python<br><span class="accent">亲手操作浏览器</span></h1>
+            <p class="hero-deck">Selenium 打开真正的浏览器：找元素、点按钮、填表单、按特殊键。最后把第 23 课的下载功夫接上来。</p>
+            <div class="hero-meta"><span><b>25–30</b> 分钟</span><span><b>1</b> 个浏览器自动化循环</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">24</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">用 Selenium 4 的写法打开页面、往输入框打字并点击按钮。</p><p>认识 webdriver、find_element(By.…) 与 WebElement；会用 send_keys、click、Keys 和浏览器按钮，也知道书里的旧 API 为什么跑不通。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会开<br>会点击</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：第 23 课的选择器</a>
+<a href="#start">01　启动 Selenium，更新旧写法</a>
+<a href="#elements">02　找元素：点击、填表、按键</a>
+<a href="#project">03　项目：Selenium 找路，requests 下载</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 231 页<br><a href="https://automatetheboringstuff.com/1e/chapter11" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">先用一题，把上一课的“选择 + 取文字”叫回来</h2><p class="sec-dek">requests 下载、BeautifulSoup 选元素，是今天的基础。答错就回看一眼。</p></div></header>
+<p>上一课我们用 requests 下载网页、用 BeautifulSoup 选元素。今天要指挥浏览器，但读网页内容的基本功没有变。先检查一下：</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="select('#tip') 按 id 找到元素并返回列表；[0] 取第一个 Tag，get_text() 取标签里的文字。" data-success="答对了：只有“今天先抓这一段”。get_text() 取的是标签里的纯文字，不带标签本身。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 第 23 课</span><span class="exercise-state">待尝试</span></div><h3>第 23 课热身：这段程序会显示什么？</h3><pre class="prompt-code">import bs4
+
+html = '&lt;p id=&quot;tip&quot;&gt;今天先抓这一段&lt;/p&gt;'
+soup = bs4.BeautifulSoup(html, 'html.parser')
+print(soup.select('#tip')[0].get_text())</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>&lt;p id=&quot;tip&quot;&gt;今天先抓这一段&lt;/p&gt;</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>今天先抓这一段</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>#tip</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>[]</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>select('#tip')</code> 返回只含一个 Tag 的列表，<code>[0]</code> 把它取出来；<code>get_text()</code> 返回“今天先抓这一段”。若写 <code>str(tag)</code> 才会带尖括号标签。</p></div></article>
+<p>requests 能下载已经存在的 HTML，却不能替你填表单或点按钮。这就是 Selenium 的用场：它启动真正的浏览器，像人一样点击、打字、按键。</p>
+<p class="code-note">记不清 <code>select()</code> 了？回看<a href="0023-web-requests-soup.html#soup">第 23 课的 BeautifulSoup 小节</a>。</p>
+</section>
+<section class="chapter" id="start" aria-labelledby="h-start"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">核心一 · 约 7 分钟</p><h2 id="h-start">Selenium：让程序真的打开一个浏览器</h2><p class="sec-dek">先装库和浏览器，再认识 webdriver、get，以及为什么书上的 find_element_by_* 要换成新写法。</p></div></header>
+<p class="lead"><strong>Selenium</strong> 启动一个真正的浏览器窗口，让 Python 指挥它打开网址、点击、输入。和第 23 课的 requests 相比，它慢一些，但能处理必须先点一下、先填个表才能继续的页面。</p>
+<p>先安装：<code>pip install selenium</code>。电脑上还要有 Chrome 或 Firefox。Selenium 4.6 起自带 Selenium Manager：第一次启动时它会帮忙寻找匹配的浏览器驱动，保持联网即可。导入时用 <code>from selenium import webdriver</code>；只写 <code>import selenium</code> 是拿不到 webdriver 的。</p>
+<div class="callout"><span class="callout-title">先认准版本：书里的 find_element_by_* 已被移除</span><p>教材第 1 版写的是 Selenium 3 时代的写法，例如 <code>browser.find_element_by_class_name('bookcover')</code> 和 <code>webdriver.Firefox()</code>。Selenium 4 改用 <code>browser.find_element(By.CLASS_NAME, 'bookcover')</code>；<code>find_element_by_*</code> 系列在 Selenium 4.3 已被移除，照抄会得到 <code>AttributeError</code>。下面全部用新写法，定位方式统一成 <code>find_element(By.某类别, 值)</code>。</p></div>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>完整循环：打开 → 找元素 → 输入 → 点击 → 读结果 → 关闭</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">from selenium import webdriver
+from selenium.webdriver.common.by import By
+
+browser = webdriver.Chrome()   # 没装 Chrome 就换成 webdriver.Firefox()
+try:
+    browser.get('https://www.selenium.dev/selenium/web/web-form.html')
+
+    box = browser.find_element(By.NAME, 'my-text')
+    box.send_keys('Python 自动化')
+    browser.find_element(By.CSS_SELECTOR, 'button').click()
+
+    message = browser.find_element(By.ID, 'message')
+    print(message.text)
+finally:
+    browser.quit()</code></pre></figure>
+<p><code>webdriver.Chrome()</code> 启动 Chrome，返回一个 WebDriver 对象（习惯叫它 browser）。<code>browser.get(url)</code> 让浏览器打开网址，<code>browser.quit()</code> 关闭整个浏览器。把 <code>quit()</code> 放在 <code>finally</code> 里：就算中途报错，窗口也会被关掉。</p>
+<p>上面这段打开 Selenium 官方的演示表单页：找到 <code>name='my-text'</code> 的输入框并填字，点击页面上的 <code>button</code>，再读 <code>id='message'</code> 元素的文字。<strong>这段需要 selenium 和浏览器，制作这份课程时没有安装它们，也没有实际运行这段代码</strong>，所以这里不贴终端输出——你运行时看到的文字以页面为准。如果报 <code>NoSuchElementException</code>，说明当前页面没找到那个元素，请用开发者工具核对它的 name、id 或选择器。</p>
+<p>更多定位方式见 <a href="https://www.selenium.dev/documentation/webdriver/elements/finders/" target="_blank" rel="noopener">Selenium 官方文档：Finding web elements</a>；驱动管理见 <a href="https://www.selenium.dev/documentation/selenium_manager/" target="_blank" rel="noopener">Selenium Manager</a>。</p>
+<article class="exercise quiz" data-exercise="check-2" data-hint="先 from selenium.webdriver.common.by import By。By.CLASS_NAME 的值是类名本身，不加点；By.CSS_SELECTOR 才写 '.cover'。" data-success="答对了：browser.find_element(By.CLASS_NAME, 'cover')。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>你翻到书上写着 <code>browser.find_element_by_class_name('cover')</code>，用 Selenium 4 运行却报 <code>AttributeError</code>。下面哪种改法对？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>browser.find_element(By.CLASS, 'cover')</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>browser.find_element(By.CLASS_NAME, '.cover')</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>browser.find_element(By.CLASS_NAME, 'cover')</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>browser.find_element('class_name', 'cover')</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>Selenium 4 把定位方式集中到 By：<code>By.ID</code>、<code>By.NAME</code>、<code>By.CLASS_NAME</code>、<code>By.LINK_TEXT</code>、<code>By.PARTIAL_LINK_TEXT</code>、<code>By.TAG_NAME</code>、<code>By.CSS_SELECTOR</code>。旧的 <code>find_element_by_*</code> 与 <code>find_elements_by_*</code> 在 Selenium 4.3 已移除；<code>By.CLASS_NAME</code> 的值不要带点。</p></div></article>
+</section>
+<section class="chapter" id="elements" aria-labelledby="h-elements"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">核心二 · 约 10 分钟</p><h2 id="h-elements">找到元素，然后点击、填表、按特殊键</h2><p class="sec-dek">WebElement 是页面元素的把手：读文字、取属性、click()、send_keys()。</p></div></header>
+<p class="lead"><code>find_element</code> 返回一个 WebElement 对象；<code>find_elements</code>（有 s）返回所有匹配的列表。拿到元素后，就能读它的内容，或让它响应鼠标和键盘。</p>
+<div class="table-wrap"><table><caption>表 1 · 教材表 11-3 的 Selenium 4 写法。把 find_element 换成 find_elements 就是找全部。</caption><thead><tr><th>按什么找</th><th>Selenium 4 的写法（前面都省略了 browser.）</th></tr></thead><tbody><tr><td>id</td><td><code>find_element(By.ID, 'email')</code></td></tr>
+<tr><td>name 属性</td><td><code>find_element(By.NAME, 'q')</code></td></tr>
+<tr><td>class 类名</td><td><code>find_element(By.CLASS_NAME, 'notice')</code></td></tr>
+<tr><td>链接的完整文字</td><td><code>find_element(By.LINK_TEXT, 'Read It Online')</code></td></tr>
+<tr><td>链接的部分文字</td><td><code>find_element(By.PARTIAL_LINK_TEXT, 'Read')</code></td></tr>
+<tr><td>CSS 选择器</td><td><code>find_element(By.CSS_SELECTOR, '#comic img')</code></td></tr>
+<tr><td>标签名</td><td><code>find_element(By.TAG_NAME, 'html')</code></td></tr></tbody></table></div>
+<p><code>find_element</code> 只返回第一个匹配；没找到会抛 <code>NoSuchElementException</code>。<code>find_elements</code> 返回所有匹配的列表；没找到就是 <code>[]</code>。要遍历多个链接、多个图片，用复数版。</p>
+<p>拿到 WebElement 之后：<code>elem.tag_name</code>（标签名）、<code>elem.text</code>（元素里的文字）、<code>elem.get_attribute('href')</code>（取属性）、<code>elem.click()</code>（点击）、<code>elem.send_keys('文字')</code>（向输入框打字）、<code>elem.clear()</code>（清空输入框）。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>特殊键、浏览器按钮和退出（browser 来自上一段）</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">from selenium.webdriver.common.keys import Keys
+
+search = browser.find_element(By.NAME, 'q')
+search.send_keys('Python 自动化')
+search.send_keys(Keys.ENTER)      # 模拟按下回车
+
+page = browser.find_element(By.TAG_NAME, 'html')
+page.send_keys(Keys.END)          # 书中示例：滚到页面底部
+page.send_keys(Keys.HOME)         # 再滚回顶部
+
+browser.back()                    # 后退
+browser.forward()                 # 前进
+browser.refresh()                 # 刷新
+browser.quit()                    # 关闭浏览器</code></pre></figure>
+<p><code>send_keys()</code> 不只收文字，也收 <code>Keys</code> 里的特殊键：<code>Keys.ENTER</code>、<code>Keys.ESCAPE</code>、<code>Keys.TAB</code>、<code>Keys.BACK_SPACE</code>、<code>Keys.END</code>、<code>Keys.HOME</code>、四个方向键等。注意：字符串 <code>'ENTER'</code> 只是五个普通字母；<code>Keys.ENTER</code> 才是那个键。<code>Keys</code> 要从 <code>selenium.webdriver.common.keys</code> 导入。</p>
+<p>书里还提到 <code>submit()</code>：在任何元素上调用，相当于点它所在表单的提交按钮；现代页面更常见的是直接找提交按钮来 <code>click()</code>。书里的滚动示例是向 <code>&lt;html&gt;</code> 标签发送 <code>Keys.END</code>，是否有效还取决于页面会不会滚动——先看页面实际反应。</p>
+<article class="exercise answer-check" data-exercise="check-3" data-answers="send_keys||.send_keys||search.send_keys" data-hint="不是 click，也不是 text：这个方法接收字符串，模拟键盘往输入框里输入。" data-success="正确：search.send_keys(&quot;Python 自动化&quot;) 把字符串“敲”进输入框。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>补全这一行，让搜索框接收字符串 'Python 自动化'：</h3><pre class="question-code">search.________('Python 自动化')</pre><form class="answer-form" novalidate><input id="input-check-3" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="填写方法名" aria-label="填写向输入框发送文字的方法名" aria-describedby="feedback-check-3"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-3" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">向输入框“打字”的方法，两个词用下划线连起来。只写方法名，不用加括号。</p></article>
+<article class="exercise quiz" data-exercise="check-4" data-hint="find_elements（复数）返回列表，不是单个 WebElement；len 数列表里有几个，[0] 取第一项。" data-success="答对了：3，第一个元素。find_elements 返回含 3 个 WebElement 的列表；items[0] 是第一个。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>页面上有 3 个 class 都是 <code>item</code> 的元素。执行 <code>items = browser.find_elements(By.CLASS_NAME, 'item')</code> 之后，<code>len(items)</code> 和 <code>items[0]</code> 分别是什么？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>1，元素本身</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>3，所有元素的列表</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>空列表，然后报错</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>3，第一个元素</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>find_elements</code> 返回所有匹配元素的列表，这里长度是 3；<code>items[0]</code> 是列表第一项，也就是第一个匹配的 WebElement。若改用单数 <code>find_element</code>，只会得到第一个元素本身。</p></div></article>
+</section>
+<section class="chapter" id="project" aria-labelledby="h-project"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">项目 · 约 9 分钟</p><h2 id="h-project">下载项目：让 Selenium 找路，让 requests 搬文件</h2><p class="sec-dek">Selenium 负责需要点击的步骤；拿到图片地址后，用第 23 课的 requests 把它存到硬盘。</p></div></header>
+<p class="lead">把两课接起来：Selenium 负责需要“真人操作”的部分（打开页面、填搜索词、点按钮），页面展示出图片后，取到图片地址；再用 requests 和 iter_content 把文件下载到硬盘。</p>
+<p>为什么不全程用 Selenium？因为它要开着浏览器，慢。下载一个已经知道地址的文件，requests 更直接：把 <code>img.get_attribute('src')</code> 拿到的地址交给 <code>requests.get(...)</code> 就行。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>图片下载项目骨架（先替换两个占位，再小范围试）</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">import os
+import requests
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+
+SEARCH_URL = 'https://example.com/search?q=cat'   # 占位：换成实际网址
+IMAGE_SELECTOR = 'img.result'                    # 占位：换成实际选择器
+
+browser = webdriver.Chrome()
+try:
+    browser.get(SEARCH_URL)
+    images = browser.find_elements(By.CSS_SELECTOR, IMAGE_SELECTOR)
+    print('找到', len(images), '张图片')
+
+    os.makedirs('photos', exist_ok=True)
+    for img in images[:5]:
+        src = img.get_attribute('src')
+        if not src or src.startswith('data:'):
+            continue
+        res = requests.get(src, timeout=20)
+        res.raise_for_status()
+        name = os.path.basename(src.split('?')[0]) or 'image.jpg'
+        with open(os.path.join('photos', name), 'wb') as f:
+            for chunk in res.iter_content(100000):
+                f.write(chunk)
+        print('已保存', name)
+finally:
+    browser.quit()</code></pre></figure>
+<p><strong>这是骨架，不是拿来就能跑的成品</strong>：<code>SEARCH_URL</code> 与 <code>IMAGE_SELECTOR</code> 只是占位。你要先用浏览器和开发者工具打开目标网站，确认搜索框、结果图片的 HTML，再改成真实网址和选择器。<code>images[:5]</code> 只取前 5 张，对网站友好一点；<code>src</code> 以 <code>data:</code> 开头的是内嵌图片，没有可下载的网址，跳过。<code>os.makedirs(..., exist_ok=True)</code> 建好 photos 文件夹；<code>os.path.basename</code> 从地址里取出文件名，先去掉 <code>?</code> 后面的参数。</p>
+<p>同样的下载写法第 23 课已经实测过；本项目的浏览器部分需要你本机安装 Selenium 与 Chrome，<strong>制作课程时没有安装 Selenium，也没有实际运行它，因此不写运行输出</strong>。这份骨架也放在 <a href="../practice/0024-image-download-skeleton.py">practice/0024-image-download-skeleton.py</a>。</p>
+<h3>教材 §11.11 的四个实践项目，怎么选？</h3>
+<div class="table-wrap"><table><caption>表 2 · 教材第 236 页的实践项目。</caption><thead><tr><th>实践项目</th><th>用到的工具</th><th>思路</th></tr></thead><tbody><tr><td>11.11.1 命令行邮件程序</td><td>Selenium</td><td>用测试邮箱账号填表登录、写邮件、发送；别把真实密码写进代码，二次验证可能让自动化失败。</td></tr>
+<tr><td>11.11.2 图像网站下载</td><td>Selenium + requests</td><td>搜索并点开图片，拿到 src 后下载，就是上面的骨架。</td></tr>
+<tr><td>11.11.3 2048</td><td>Selenium + Keys</td><td>打开游戏页，循环发送 Keys.UP、RIGHT、DOWN、LEFT；页面是否还能玩要自己确认。</td></tr>
+<tr><td>11.11.4 链接验证</td><td>requests + BeautifulSoup</td><td>下载页面里的所有链接，把返回 404 的报告为坏链接。</td></tr></tbody></table></div>
+<p>其中 §11.11.4「链接验证」不需要浏览器，只用第 23 课的 requests 和 BeautifulSoup 就能练。本课把它写成了 <a href="../practice/0024-link-checker.py">practice/0024-link-checker.py</a>：给它一个页面网址，它逐个请求页面上的链接，把返回 404 的打印出来。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>§11.11.4 的核心：取出链接 → 请求 → 看到 404 就报告</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">for link in soup.select('a[href]'):
+    url = urljoin(page_url, link.get('href'))
+    r = requests.get(url, timeout=10)
+    if r.status_code == 404:
+        print('坏链接：', url)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">找到 5 个链接
+坏链接（404）：http://127.0.0.1:8765/links/missing.html</pre>
+<p>上面的输出来自本课用一个本地小站点做的验证：页面有 5 个链接，其中一个指向不存在的页面。你自己的程序运行时，数目和地址会由你的页面决定。</p>
+<h3>轮到你：三步把浏览器开起来</h3>
+<ol class="steps"><li><p>运行 <code>pip install selenium</code>，确认电脑上有 Chrome（或 Firefox）。打开 <a href="../practice/0024-selenium-downloads.py">practice/0024-selenium-downloads.py</a>，按你的浏览器选择 <code>webdriver.Chrome()</code> 或 <code>webdriver.Firefox()</code>，运行它。看浏览器自动打开官方演示表单、填字、点击、关闭。</p></li><li><p>把 <code>By.NAME, 'my-text'</code> 换成别的定位方式试一试（例如 <code>By.CSS_SELECTOR, '[name="my-text"]'</code>）；再在 <code>box.send_keys</code> 后面试一行 <code>box.clear()</code>，看输入框会怎样。</p></li><li><p>打开 <a href="../practice/0024-link-checker.py">0024-link-checker.py</a>，读懂它怎样把相对链接补全、怎样识别 404。想挑战，就把图片下载骨架的两个占位换成你确认过的网址与选择器，先只下载 1 张。</p></li></ol>
+<article class="exercise quiz" data-exercise="check-5" data-hint="Selenium 负责找路，拿到真实图片地址后，下载文件用第 23 课的 requests、'wb' 和 iter_content。" data-success="答对了：requests.get(src) 取图片内容，再用 'wb' 加 iter_content(100000) 写入文件。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>在图片下载项目里，从页面元素取得图片地址 <code>src</code> 之后，下面哪一步最合适？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>requests.get(src) 取回内容，再用 'wb' 写入文件</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>webbrowser.open(src) 打开图片，然后另存为文件</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>BeautifulSoup(src, 'html.parser') 解析这个地址</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>browser.find_element(By.CSS_SELECTOR, src).click() 点击下载</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>Selenium 的 get_attribute('src') 只返回地址字符串；要把它变成硬盘上的文件，用 requests.get(src) 取回 bytes，配合 res.raise_for_status() 和二进制写入。webbrowser 只打开给人看，BeautifulSoup 解析的是 HTML 而不是图片地址。</p></div></article>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，节奏由你定</h2><p class="sec-dek">浏览器会改版，API 也会升级；会查当前文档、先看再点，才是真正可迁移的本事。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>Selenium 做什么</b><p>启动真正的浏览器，模拟点击、输入和按键。要先登录、填表、等页面变化的操作，用它更合适。</p></div><div class="recap-card"><b>Selenium 4 的写法</b><p><code>from selenium.webdriver.common.by import By</code>；<code>browser.find_element(By.ID, …)</code> 代替书上的 <code>find_element_by_*</code>。</p></div><div class="recap-card"><b>WebElement 三件套</b><p><code>send_keys()</code> 打字，<code>click()</code> 点击，<code>.text</code> / <code>.get_attribute()</code> 读内容；<code>Keys.ENTER</code> 才是特殊键。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课进入 Excel：用 openpyxl 读写工作簿，把重复的表格工作交给 Python。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>Selenium 的第一次运行最容易卡在安装和浏览器上：把报错最后一行、Python 和 Selenium 的版本记到学习笔记里，再逐项排查。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0025-excel-basics.html">下一课：Excel 基础：openpyxl 读写 →</a></h3><p>今天操控的是浏览器；下一课回到文件，把 Python 用到工作表里成百上千行的数据上。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>记不清 By 的写法？想知道 NoSuchElementException 怎么排查？把网页地址、你用的选择器和报错最后一行记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材 §11.8–11.11 · PDF 第 231–236 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter11" target="_blank" rel="noopener">Chapter 11 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>B：今天先抓这一段。select('#tip')[0] 是 Tag，get_text() 取纯文字。</li>
+<li>C：browser.find_element(By.CLASS_NAME, 'cover')。旧的 find_element_by_class_name 在 Selenium 4.3 已移除。</li>
+<li>send_keys。search.send_keys("Python 自动化") 模拟键盘输入这段文字。</li>
+<li>D：len(items) 是 3，items[0] 是第一个匹配的 WebElement。</li>
+<li>A：requests.get(src) + 'wb' + iter_content(100000) 写入文件。</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

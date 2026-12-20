@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 15 课 · 字符串项目：口令箱与表格打印 | Python 自动化课堂</title>
+  <meta name="description" content="字符串方法不只会单个用。这一课把它们接成流程：从字典里查到口令、给每一行加星号、把二维清单排成整齐的表格。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0015-string-projects">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0014-string-basics.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 15 · 教材第 6 章 · §6.3–6.7</p>
+            <h1 id="lesson-title">字符串项目：<br><span class="accent">口令箱与表格打印</span></h1>
+            <p class="hero-deck">字符串方法不只会单个用。这一课把它们接成流程：从字典里查到口令、给每一行加星号、把二维清单排成整齐的表格。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>3</b> 个迷你项目</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">15</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">把“取出 → 处理 → 放回或输出”的文本处理流程写成三个能运行的小工具。</p><p>你会用字典和成员判断查找口令，用 split()、循环和 join() 批量改行，再把“列表的列表”按列宽打印成表格。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会查口令<br>会排表格</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：方法接龙</a>
+<a href="#password">01　口令保管箱</a>
+<a href="#wiki">02　Wiki 星号列表</a>
+<a href="#table">03　表格打印</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 128 页<br><a href="https://automatetheboringstuff.com/1e/chapter6" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">上一课的方法接龙，还顺手吗？</h2><p class="sec-dek">上一课学过：字符串方法返回新字符串，所以可以一个接一个调用。先来一题检索。</p></div></header>
+<p>方法链从左到右算：<code>raw.lower()</code> 交回一个新字符串，后面的 <code>.strip()</code> 马上处理它；原来的 <code>raw</code> 不会变。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="先算 raw.lower()，再对返回的字符串 .strip()，最后和感叹号拼接。raw 里的空格会被 strip 去掉。" data-success="答对了：raw.lower() 先得到带空格的 py，strip() 去掉两端空格得到 py，再加 ! 显示 py!。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>这段程序会显示什么？</h3><pre class="prompt-code">raw = '  Py  '
+print(raw.lower().strip() + '!')</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>py!</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>Py!</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>py</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>PY!</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>raw.lower()</code> 把字母变成小写，前后空格暂时还在；再 <code>.strip()</code> 去掉两端空格得到 <code>'py'</code>，最后和 <code>'!'</code> 拼接。方法链从左往右执行，原变量 <code>raw</code> 不会变。</p></div></article>
+<p>如果忘了 <code>strip()</code>、<code>lower()</code> 或 <code>join()</code>，回看<a href="0014-string-basics.html#methods">第 14 课：判断与清洗</a>和<a href="0014-string-basics.html#project">拆开、拼好、对齐</a>。</p>
+</section>
+<section class="chapter" id="password" aria-labelledby="h-password"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">项目 1 · 约 6 分钟</p><h2 id="h-password">口令保管箱：用字典把账号和口令配对</h2><p class="sec-dek">把账号当作键、口令当作值。程序接收一个账号名，找到对应的口令，再把它交给剪贴板。</p></div></header>
+<p class="lead">第一个项目是口令保管箱（password locker）：用账号名查出对应口令，再把它放进剪贴板。先不管剪贴板，核心其实是字典查找。</p>
+<p>教材用字典 <code>PASSWORDS</code> 保存“账号 → 口令”。用 <code>account in PASSWORDS</code> 判断账号是不是一个键；确认是之后，<code>PASSWORDS[account]</code> 就返回这个键对应的值。<span class="source-ref">教材 §6.3，PDF 第 129–131 页</span></p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>先查键在不在，再取对应的值</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">PASSWORDS = {
+    'email': 'demo-email-code',
+    'blog': 'demo-blog-code',
+    'luggage': '12345',
+}
+account = 'blog'
+if account in PASSWORDS:
+    print('口令：' + PASSWORDS[account])
+else:
+    print('没有这个账号')</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">口令：demo-blog-code</pre>
+<p>教材把程序保存为 <code>pw.py</code>，在终端里用 <code>python pw.py blog</code> 运行。命令行参数会进入列表 <code>sys.argv</code>：<code>sys.argv[0]</code> 是脚本名，<code>sys.argv[1]</code> 是第一个参数（这里是 blog）。如果 <code>len(sys.argv) &lt; 2</code>，说明用户没给账号，就先打印用法，再用 <code>sys.exit()</code> 结束。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>pw.py · 口令箱的命令行 + 剪贴板版本（需先安装 pyperclip）</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2"># pw.py：教材口令保管箱的简化版；需要先 pip install pyperclip
+import sys, pyperclip
+
+PASSWORDS = {
+    'email': 'demo-email-code',
+    'blog': 'demo-blog-code',
+    'luggage': '12345',
+}
+
+if len(sys.argv) &lt; 2:
+    print('用法：python pw.py [账号]')
+    sys.exit()
+
+account = sys.argv[1]
+if account in PASSWORDS:
+    pyperclip.copy(PASSWORDS[account])
+    print('口令已复制到剪贴板：' + account)
+else:
+    print('没有名为 ' + account + ' 的账号')</code></pre></figure>
+<p>上面这段需要第三方模块 pyperclip，使用前先在终端运行 <code>pip install pyperclip</code>。装好后，<code>pyperclip.copy(PASSWORDS[account])</code> 会把口令写入系统剪贴板，并覆盖剪贴板原来的内容。当前课堂的 Python 没有预装 pyperclip，所以这段剪贴板版本在这里只做了语法检查，没有实际运行或读取剪贴板；下面的无依赖示例改用函数返回口令，练的是同一套查找逻辑。</p>
+<div class="callout"><span class="callout-title">这是教学演示，不是真正的安全保管箱</span><p>教材也提醒：这个程序把口令以明文写在源代码里，并不安全。不要放入真实账号或口令。它的价值是练习字典、条件判断和模块调用。</p></div>
+<article class="exercise quiz" data-exercise="check-2" data-hint="account 是 blog。先判断它是不是字典的键；是的话，用方括号取出这个键对应的值。" data-success="答对了：blog 在 PASSWORDS 中，PASSWORDS['blog'] 的值是 beta，所以显示 口令：beta。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>这段程序会显示什么？</h3><pre class="prompt-code">PASSWORDS = {'email': 'alpha', 'blog': 'beta'}
+account = 'blog'
+if account in PASSWORDS:
+    print('口令：' + PASSWORDS[account])
+else:
+    print('没有这个账号')</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>口令：alpha</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>口令：blog</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>口令：beta</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>没有这个账号</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>account</code> 是 <code>'blog'</code>，它是 <code>PASSWORDS</code> 的键。因此进入 <code>if</code>，<code>PASSWORDS[account]</code> 取出 <code>'beta'</code>，拼上前缀后显示 <code>口令：beta</code>。</p></div></article>
+</section>
+<section class="chapter" id="wiki" aria-labelledby="h-wiki"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">项目 2 · 约 6 分钟</p><h2 id="h-wiki">Wiki 列表：给每一行戴上一颗星号</h2><p class="sec-dek">从一整段文本，到每一行都以星号开头的文本。关键是先拆成“行的列表”，逐项改完，再用换行符拼回去。</p></div></header>
+<p class="lead">第二个项目要处理剪贴板里的多行文字：给每一行开头加上 <code>'* '</code>（星号加空格），让它变成 Wiki 的无序列表。入口和出口用剪贴板，中间是纯字符串处理。</p>
+<div class="flow-chain" role="group" aria-label="Wiki 列表的四步处理">
+  <div class="flow-step"><span class="flow-label">读入</span><code>text</code><small>一整个字符串，里面有换行</small></div>
+  <span class="flow-arrow" aria-hidden="true">→</span>
+  <div class="flow-step"><span class="flow-label">拆开</span><code>split('\n')</code><small>按换行符拆成列表，每项一行</small></div>
+  <span class="flow-arrow" aria-hidden="true">→</span>
+  <div class="flow-step flow-step--hot"><span class="flow-label">逐项改</span><code>lines[i]</code><small>每一项前面加上 '* '（星号+空格）</small></div>
+  <span class="flow-arrow" aria-hidden="true">→</span>
+  <div class="flow-step"><span class="flow-label">拼回</span><code>'\n'.join</code><small>用换行符放在各行之间，拼成一整段</small></div>
+</div>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>核心流程：拆行 → 逐项加星号 → 拼回</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">text = 'Lists of animals\nLists of aquarium life\nLists of cultivars'
+lines = text.split('\n')
+for i in range(len(lines)):
+    lines[i] = '* ' + lines[i]
+text = '\n'.join(lines)
+print(text)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">* Lists of animals
+* Lists of aquarium life
+* Lists of cultivars</pre>
+<p><code>text.split('\n')</code> 按换行符拆成列表，每一项里都不带换行符；<code>for i in range(len(lines))</code> 让 i 依次取每个下标，<code>lines[i] = '* ' + lines[i]</code> 就把那一项换成带星号的新字符串。最后 <code>'\n'.join(lines)</code> 再把各项用换行连接起来。要写 <code>text = '\n'.join(lines)</code>：join() 返回新字符串，不会自动改变 text，也不会自动写回剪贴板。</p>
+<div class="callout"><span class="callout-title">两个常见坑</span><p>① 直接写 <code>text.split()</code> 会按所有空白拆分，得到单词而不是行；按行拆要写 <code>text.split('\n')</code>。② 循环改完 <code>lines</code> 后忘了 <code>'\n'.join(lines)</code>，<code>text</code> 还是旧字符串。拼回的结果要赋给 <code>text</code>，才能交给下一步或 <code>pyperclip.copy(text)</code>。</p></div>
+<p>接回教材的剪贴板版本：开头加 <code>text = pyperclip.paste()</code> 从剪贴板读入，最后用 <code>pyperclip.copy(text)</code> 写回；中间就是上面的处理。需要先安装 <code>pip install pyperclip</code>；没安装也可以先运行本课无依赖示例里的 <code>add_bullets(text)</code>。<span class="source-ref">教材 §6.4，PDF 第 131–133 页</span></p>
+<article class="exercise quiz" data-exercise="check-3" data-hint="range(len(lines)) 依次给出 0、1、2；循环体把 lines[i] 换成一个新字符串，每一轮只改当前那一项。" data-success="答对了：i 依次为 0、1、2，三次都会给 lines[i] 前面加上 '* '，所以三项都带星号。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>执行下面这段循环后，lines 的值是什么？</h3><pre class="prompt-code">lines = ['甲', '乙', '丙']
+for i in range(len(lines)):
+    lines[i] = '* ' + lines[i]</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>['* 甲', '乙', '丙']</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>['* 甲', '* 乙', '* 丙']</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>['* 甲', '* 乙', '丙']</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>['* 甲 * 乙 * 丙']</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>i</code> 依次是 0、1、2，循环体分别执行 <code>lines[0] = '* ' + lines[0]</code> 等三次赋值，所以得到 <code>['* 甲', '* 乙', '* 丙']</code>。</p></div></article>
+</section>
+<section class="chapter" id="table" aria-labelledby="h-table"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">项目 3 · 约 9 分钟</p><h2 id="h-table">表格打印：把“列表的列表”排成右对齐表格</h2><p class="sec-dek">外层列表的每一项是一列，内层列表从上到下排。先量出每一列要留多宽，再按行把各列的一项取出来、右对齐、打印。</p></div></header>
+<p class="lead">最后一个项目最难，也最像真正的小工具：输入是“列表的列表”，输出是三列对齐的表格。先认清方向：这里的外层下标是列，内层下标才是行。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>table_data：三列，每列四个字符串（教材 §6.7）</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">table_data = [
+    ['apples', 'oranges', 'cherries', 'banana'],
+    ['Alice', 'Bob', 'Carol', 'David'],
+    ['dogs', 'cats', 'moose', 'goose'],
+]</code></pre></figure>
+<p><code>table_data[0]</code> 是水果列，<code>table_data[1]</code> 是名字列，<code>table_data[2]</code> 是动物列。取同一行的三项，要用同一个内层下标：<code>table_data[0][0]</code> 是 apples、<code>table_data[1][0]</code> 是 Alice、<code>table_data[2][0]</code> 是 dogs，它们会组成打印出来的第一行（行号同样是 0 起算）。<span class="source-ref">教材 §6.7，PDF 第 134 页</span></p>
+<h3>第一步：给每一列量出最大宽度</h3>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>为每一列找最长字符串的长度</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">col_widths = [0] * len(table_data)
+for col in range(len(table_data)):
+    for item in table_data[col]:
+        col_widths[col] = max(col_widths[col], len(item))
+print(col_widths)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">[8, 5, 5]</pre>
+<p><code>[0] * len(table_data)</code> 先造出三个 0，分别记录三列要留的宽度。外层循环固定一列 col，内层循环走遍这一列的每个字符串 item；<code>len(item)</code> 和目前的最大值比较，<code>max()</code> 留下较大的那个。第一列最长的 cherries 有 8 个字符，第二列和第三列最长都是 5，所以得到 <code>[8, 5, 5]</code>。</p>
+<h3>第二步：按行取出单元格并右对齐</h3>
+<p>接着用已经算好的 col_widths，按行号 row 从 0 走到 3；固定一行中的每一列 col，用 <code>table_data[col][row]</code> 取出单元格，再用 <code>.rjust(col_widths[col])</code> 在左边补空格到这一列的宽度。把这一行的几段放进列表，最后用 <code>' '.join(row_text)</code> 在列之间放一个空格并打印。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>接着上面的 col_widths：把单元格按列宽右对齐，逐行打印</span><button class="copy-btn" type="button" data-copy="#code-6">复制代码</button></figcaption><pre><code id="code-6">for row in range(len(table_data[0])):
+    row_text = []
+    for col in range(len(table_data)):
+        row_text.append(table_data[col][row].rjust(col_widths[col]))
+    print(' '.join(row_text))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">  apples Alice  dogs
+ oranges   Bob  cats
+cherries Carol moose
+  banana David goose</pre>
+<article class="exercise quiz" data-exercise="check-4" data-hint="第一列是水果：'apples' 长 6，'oranges' 长 7，所以宽度取 7；第二列是名字：'Alice' 长 5，'Bob' 长 3，所以取 5。" data-success="答对了：第一列最长 7（oranges），第二列最长 5（Alice），col_widths 显示 [7, 5]。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>这段程序会显示什么？</h3><pre class="prompt-code">table_data = [['apples', 'oranges'], ['Alice', 'Bob']]
+col_widths = [0] * len(table_data)
+for col in range(len(table_data)):
+    for item in table_data[col]:
+        col_widths[col] = max(col_widths[col], len(item))
+print(col_widths)</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>[6, 5]</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>[7, 3]</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>[8, 6]</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>[7, 5]</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>第一列比较 <code>len('apples') = 6</code> 与 <code>len('oranges') = 7</code>，留下 7；第二列比较 <code>len('Alice') = 5</code> 与 <code>len('Bob') = 3</code>，留下 5。所以输出 <code>[7, 5]</code>。</p></div></article>
+<article class="exercise answer-check" data-exercise="check-5" data-answers="table_data[col][row].rjust(col_widths[col])||table_data[col][row].rjust(col_widths[col], &quot; &quot;)||table_data[col][row].rjust(col_widths[col], ' ')||str(table_data[col][row]).rjust(col_widths[col])" data-hint="外层循环的变量是 row，内层是 col。先用 col 选列，再用 row 取这一列的那一项；调用 rjust() 时的宽度来自 col_widths[col]。" data-success="正确。table_data[col][row] 取出当前单元格，.rjust(col_widths[col]) 把它按这一列的最大宽度向右对齐。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>把下面表格打印函数的横线补完整，让当前列的那一项右对齐到本列宽度，并加入 row_text。只填写 <code>row_text.append(...)</code> 括号里的表达式。</h3><pre class="question-code">def print_table(table_data):
+    col_widths = [0] * len(table_data)
+    for col in range(len(table_data)):
+        for item in table_data[col]:
+            col_widths[col] = max(col_widths[col], len(item))
+
+    for row in range(len(table_data[0])):
+        row_text = []
+        for col in range(len(table_data)):
+            row_text.append(________________)
+        print(' '.join(row_text))</pre><form class="answer-form" novalidate><input id="input-check-5" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="table_data[?][?].rjust(?)" aria-label="填写把当前列单元格右对齐并返回新字符串的表达式" aria-describedby="feedback-check-5"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-5" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">外层变量是 row，内层是 col；列宽列表 col_widths 的下标也是 col。</p></article>
+<p>把三个项目放在同一个文件里，就能一次运行核对。下面是完整示例：它不导入 pyperclip，改用 <code>find_password()</code> 返回口令、用 <code>add_bullets()</code> 处理一段给定文本；表格部分就是刚才的两层循环。文件也保存在 <a href="../practice/0015-string-projects.py">practice/0015-string-projects.py</a>。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>0015-string-projects.py · 完整可运行示例</span><button class="copy-btn" type="button" data-copy="#code-7">复制代码</button></figcaption><pre><code id="code-7"># 第 15 课可运行示例：三个字符串项目（不依赖第三方模块）
+# 下列口令只是教学用假数据，不要放入真实口令。
+PASSWORDS = {
+    'email': 'demo-email-code',
+    'blog': 'demo-blog-code',
+    'luggage': '12345',
+}
+
+
+def find_password(account):
+    &quot;&quot;&quot;按账号名查找演示口令；找不到时返回 None。&quot;&quot;&quot;
+    if account in PASSWORDS:
+        return PASSWORDS[account]
+    return None
+
+
+def add_bullets(text):
+    &quot;&quot;&quot;在每一行前面加上一个星号和一个空格。&quot;&quot;&quot;
+    lines = text.split('\n')
+    for i in range(len(lines)):
+        lines[i] = '* ' + lines[i]
+    return '\n'.join(lines)
+
+
+def print_table(table_data):
+    &quot;&quot;&quot;每一列都按该列最长的字符串宽度右对齐。&quot;&quot;&quot;
+    col_widths = [0] * len(table_data)
+    for col in range(len(table_data)):
+        for item in table_data[col]:
+            col_widths[col] = max(col_widths[col], len(item))
+
+    for row in range(len(table_data[0])):
+        row_text = []
+        for col in range(len(table_data)):
+            row_text.append(table_data[col][row].rjust(col_widths[col]))
+        print(' '.join(row_text))
+
+
+for account in ['email', 'library']:
+    password = find_password(account)
+    if password is None:
+        print('没有名为 ' + account + ' 的账号')
+    else:
+        print(account + ': ' + password)
+
+print('---')
+print(add_bullets('Lists of animals\nLists of aquarium life\nLists of cultivars'))
+print('---')
+table_data = [
+    ['apples', 'oranges', 'cherries', 'banana'],
+    ['Alice', 'Bob', 'Carol', 'David'],
+    ['dogs', 'cats', 'moose', 'goose'],
+]
+print_table(table_data)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">email: demo-email-code
+没有名为 library 的账号
+---
+* Lists of animals
+* Lists of aquarium life
+* Lists of cultivars
+---
+  apples Alice  dogs
+ oranges   Bob  cats
+cherries Carol moose
+  banana David goose</pre>
+<ol class="steps"><li><p>先运行完整示例：打开<a href="../practice/0015-string-projects.py">示例文件</a>，按 F5 或在终端运行 <code>python 0015-string-projects.py</code>。核对输出：先显示一条口令和一条“没有名为 library 的账号”，然后是三行 Wiki 列表，最后是四行三列的表格。</p></li><li><p>把 <code>add_bullets</code> 的输入改成你自己写的一小段三行文字；先预测每行是否会多出 <code>* </code>，再运行。</p></li><li><p>把 <code>table_data</code> 里某个词换长一点，或加一列等长的清单。程序应该自动扩大对应列宽，不需要你手改数字。</p></li><li><p>挑战：装好 pyperclip（<code>pip install pyperclip</code>）后，在 <code>password = find_password(account)</code> 后面加上判断：如果不是 <code>None</code>，就调用 <code>pyperclip.copy(password)</code>。不安装也不影响完成本课；不要用真实口令试验。</p></li></ol>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">三个小项目，同一条文本处理流水线</h2><p class="sec-dek">先拆开，改动需要改的部分，再拼回或对齐输出。下次遇到重复的文本工作，先问：输入是什么、要改哪一步、输出放回哪里？</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>口令保管箱</b><p><code>if account in PASSWORDS:</code> 先确认键存在，再用 <code>PASSWORDS[account]</code> 取值；<code>sys.argv</code> 接收命令行参数。剪贴板版本用 <code>pyperclip.copy()</code>，需要安装。</p></div><div class="recap-card"><b>Wiki 星号列表</b><p><code>text.split('\n')</code> → 循环里给每项加 <code>'* '</code> → <code>'\n'.join(lines)</code>。拆开、逐项改、拼回。</p></div><div class="recap-card"><b>表格打印</b><p>外层是列，内层是行。先为每列求最大宽度，再按行用 <code>rjust(width)</code> 对齐，列间加一个空格。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课会用正则表达式（regex）描述一类文本，而不是只找字面上的固定子串。这一课练的 split、strip、join 和对齐会继续出现在后续自动化里。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>按自己的节奏继续：下一课会把“找字面文本”升级为“按模式找文本”。卡住时，把输入、期望输出和实际报错最后一行一起记到学习笔记里。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0016-regex-basics.html">下一课：正则表达式：用模式找文本 →</a></h3><p>下一课会用简洁的模式描述一整类文本，例如“三个数字”或“邮箱形状”。今天的 split、strip 和 join 会继续派上用场。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>sys.argv 里到底装了什么？为什么改完 lines 还要 join 一次？为什么算列宽时看列、打印时却按行？把你卡住的那一行记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材 §6.3–6.7 · PDF 第 128–134 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter6" target="_blank" rel="noopener">Chapter 6 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li><strong>A · py!</strong>：lower() 变全小写，strip() 去掉两端空格。</li>
+<li><strong>C · 口令：beta</strong>：键 blog 对应的值是 beta。</li>
+<li><strong>B · ['* 甲', '* 乙', '* 丙']</strong>：循环逐项修改了列表。</li>
+<li><strong>D · [7, 5]</strong>：每列取该列最长的字符串长度。</li>
+<li><code>table_data[col][row].rjust(col_widths[col])</code></li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

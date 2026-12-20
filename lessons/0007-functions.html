@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 07 课 · 把代码装进函数 | Python 自动化课堂</title>
+  <meta name="description" content="零基础 Python 第 7 课：学 def、参数、函数调用和 return 返回值，写出一个可重复使用的价格计算函数。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0007-functions">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开全书地图"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航">
+        <a href="../reference/book-map.html">全书地图</a>
+        <a href="../reference/functions-cheatsheet.html">函数速查</a>
+        <a href="0006-break-continue.html">第 06 课</a>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 07 · 教材第 3 章 · §3.1–3.2</p>
+            <h1 id="lesson-title">把代码<br><span class="accent">装进函数</span></h1>
+            <p class="hero-deck">当同一段代码要写第二遍，就该给它起个名字。函数像程序里的小程序：定义一次，需要时调用它。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>1</b> 个可复用的函数</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">07</div>
+        </div>
+      </section>
+
+      <section class="win-card" aria-label="本课成果">
+        <div>
+          <p class="eyebrow">今天带走的一个本事</p>
+          <p class="win-title">写一个总价函数：传进价格和数量，它把算好的总价交回来。</p>
+          <p>你会用 <code>def</code> 定义函数、用参数接收不同的值，再用 <code>return</code> 把结果带回调用它的地方。</p>
+        </div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会定义<br>会返回</span></div>
+      </section>
+
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div>
+            <p class="rail-title">本课路线</p>
+            <nav class="rail-nav" aria-label="本课小节">
+              <a href="#warmup">00　热身：循环改道还记得吗</a>
+              <a href="#define">01　定义与调用</a>
+              <a href="#params">02　参数：数据带进来</a>
+              <a href="#return">03　return：结果带回去</a>
+              <a href="#build">04　写出总价函数</a>
+              <a href="#wrap">05　收束与下一步</a>
+            </nav>
+          </div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions">
+              <button class="text-button" type="button" data-print>打印本课</button>
+              <button class="text-button" type="button" data-reset-progress>重置本课进度</button>
+            </div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 68–71 页<br><a href="https://automatetheboringstuff.com/1e/chapter3" target="_blank" rel="noopener">官方第 1 版原文 ↗</a></p>
+        </div>
+
+        <article class="lesson-body">
+
+          <!-- 00 -->
+          <section class="chapter" id="warmup" aria-labelledby="h-warmup">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">00</span>
+              <div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">先用 1 分钟，让循环改道回到眼前</h2><p class="sec-dek">新知之前先回看一眼 break 和 continue。答错也能马上知道该补哪一课。</p></div>
+            </header>
+            <article class="exercise quiz" id="check-1" data-exercise="check-1" data-hint="num=2 时 continue 跳过这一轮；num=4 时 break 在 print 之前就结束循环。" data-success="答对了：输出 1、3。num=2 被 continue 跳过，num=4 触发 break，循环结束。">
+              <div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div>
+              <h3>这段程序会显示哪些数字？</h3>
+              <pre class="prompt-code">for num in range(1, 5):
+    if num == 2:
+        continue
+    if num == 4:
+        break
+    print(num)</pre>
+              <div class="options" role="group" aria-label="选择输出序列">
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>1 2 3 4</code></button>
+                <button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>1 3</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>1 2 3</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>1 3 4</code></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p>
+              <div class="quiz-explanation" hidden><p>num=1 时正常打印 1；num=2 时 <code>continue</code> 跳过本轮；num=3 时打印 3；num=4 时 <code>break</code> 在 <code>print</code> 之前结束循环。所以只显示 1、3。</p></div>
+            </article>
+            <p class="code-note">如果这题不确定，回看<a href="0006-break-continue.html#continue">第 06 课的 continue 与 break</a>。</p>
+          </section>
+
+          <!-- 01 -->
+          <section class="chapter" id="define" aria-labelledby="h-define">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">01</span>
+              <div><p class="eyebrow">先定义，再调用 · 约 7 分钟</p><h2 id="h-define">给一段代码起个名字</h2><p class="sec-dek">函数就是程序里的小程序。定义只是告诉 Python 怎么做，调用才会真的执行。</p></div>
+            </header>
+            <p class="lead">如果同样三行打印要写很多次，把它们装进一个<strong>函数</strong>，以后只要写一个名字就能重复使用。</p>
+            <figure class="code-card">
+              <figcaption class="code-cap"><span><span class="dot"></span>定义一次，调用两次</span><button class="copy-btn" type="button" data-copy="#def-code">复制代码</button></figcaption>
+              <pre><code id="def-code"><span class="tok-kw">def</span> say_hi():
+    <span class="tok-fn">print</span>(<span class="tok-str">'你好！'</span>)
+    <span class="tok-fn">print</span>(<span class="tok-str">'很高兴见到你。'</span>)
+
+say_hi()
+say_hi()</code></pre>
+            </figure>
+            <p>第一行用 <code>def</code> 定义函数：<code>def</code>、函数名 <code>say_hi</code>、空括号和冒号，后面跟着缩进的<strong>函数体</strong>。接着的两行 <code>say_hi()</code> 是<strong>函数调用</strong>：每调用一次，Python 就跳到函数第一行，执行完整块，再回到调用的地方继续。
+<span class="source-ref">教材第 3 章开头 · PDF 第 68–69 页</span></p>
+            <pre class="term" role="group" aria-label="第一次函数调用输出"><span class="out">你好！</span>
+<span class="out">很高兴见到你。</span>
+<span class="out">你好！</span>
+<span class="out">很高兴见到你。</span></pre>
+            <div class="callout"><span class="callout-title">定义 ≠ 调用</span><p><code>def</code> 那一段只是把函数“写好并记住”，函数体不会立刻执行。真正让它运行的，是后面不带 <code>def</code> 的 <code>say_hi()</code>。函数名后没有括号，就不会调用它。</p></div>
+            <p class="code-note">小提示：函数名和变量名一样，通常用小写字母、数字和下划线，不能以数字开头，也不能用关键字（如 <code>if</code>）；比如 <code>say_hi</code>、<code>total_price</code>。Python 3 也允许部分 Unicode 字母作名字，初学先混用英文即可。</p>
+
+            <article class="exercise quiz" id="check-2" data-exercise="check-2" data-hint="函数定义时不会执行函数体；数一数后面真正调用了几次。" data-success="答对了：执行 3 次。定义只说“怎么做”，后面三次 say_hi() 才分别执行一次函数体。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div>
+              <h3>这段程序一共会打印几次“你好”？</h3>
+              <pre class="prompt-code">def say_hi():
+    print('你好')
+
+say_hi()
+say_hi()
+say_hi()</pre>
+              <div class="options" role="group" aria-label="选择执行次数">
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>0</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>1</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>2</code></button>
+                <button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>3</code></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p>
+              <div class="quiz-explanation" hidden><p><code>def</code> 只定义函数；后面有三次 <code>say_hi()</code> 调用，所以函数体执行三次，打印三次“你好”。</p></div>
+            </article>
+          </section>
+
+          <!-- 02 -->
+          <section class="chapter" id="params" aria-labelledby="h-params">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">02</span>
+              <div><p class="eyebrow">数据带进来 · 约 6 分钟</p><h2 id="h-params">参数：让同一个函数处理不同数据</h2><p class="sec-dek">在函数名后面的括号里放一个变量，调用时把不同的值交给它。</p></div>
+            </header>
+            <p class="lead"><code>say_hi()</code> 每次都印同一句话。如果想问候不同的人，给函数加一个<strong>参数</strong>：调用时把名字放进去，函数就用这个值来工作。</p>
+            <figure class="code-card">
+              <figcaption class="code-cap"><span><span class="dot"></span>带参数的 greet(name)</span><button class="copy-btn" type="button" data-copy="#greet-code">复制代码</button></figcaption>
+              <pre><code id="greet-code"><span class="tok-kw">def</span> greet(name):
+    <span class="tok-fn">print</span>(<span class="tok-str">'你好，'</span> + name + <span class="tok-str">'！'</span>)
+
+greet(<span class="tok-str">'小明'</span>)
+greet(<span class="tok-str">'小红'</span>)</code></pre>
+            </figure>
+            <p>运行后会看到 <strong>你好，小明！</strong> 和 <strong>你好，小红！</strong>。第一次调用把 <code>'小明'</code> 交给参数 <code>name</code>，第二次换成了 <code>'小红'</code>。函数体只写了一次，却能对不同数据给出不同结果。
+<span class="source-ref">教材 §3.1 · PDF 第 69–70 页</span></p>
+            <div class="callout callout--teal"><span class="callout-title">参数只在调用期间存在</span><p><code>name</code> 是函数定义里的参数变量：调用时被赋上传进来的值，函数结束后它就消失。在函数外面直接写 <code>print(name)</code> 得不到刚才那次调用的值。数据通过参数进去，通过 <code>return</code> 出来——这就是函数的边界。</p></div>
+            <p class="code-note">可以把参数想成函数门口收件的人：<code>greet('小明')</code> 递进去一个字符串，<code>greet('小红')</code> 递进去另一个字符串。括号里放几个值由函数定义时的参数个数决定。</p>
+          </section>
+
+          <!-- 03 -->
+          <section class="chapter" id="return" aria-labelledby="h-return">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">03</span>
+              <div><p class="eyebrow">结果带回去 · 约 7 分钟</p><h2 id="h-return">return：把计算结果交回调用处</h2><p class="sec-dek">print 把字显示在屏幕上；return 把值交还给调用它的地方，让你能继续使用。</p></div>
+            </header>
+            <p class="lead">一个只会 <code>print</code> 的函数可以“展示”结果；一个会 <code>return</code> 的函数则能把结果交回来，存进变量、参与下一次计算。</p>
+            <figure class="code-card">
+              <figcaption class="code-cap"><span><span class="dot"></span>把接到的两个数相加，再送回结果</span><button class="copy-btn" type="button" data-copy="#return-code">复制代码</button></figcaption>
+              <pre><code id="return-code"><span class="tok-kw">def</span> add(a, b):
+    <span class="tok-kw">return</span> a + b
+
+result = add(<span class="tok-num">3</span>, <span class="tok-num">4</span>)
+<span class="tok-fn">print</span>(result)</code></pre>
+            </figure>
+            <p>运行后显示 <strong>7</strong>。调用 <code>add(3, 4)</code> 会进入函数：<code>a</code> 是 3，<code>b</code> 是 4；<code>return a + b</code> 算出 7，立刻结束函数，并把 7 送回发生调用的那一行。于是 7 被存进 <code>result</code>。返回值也能直接参与表达式，例如 <code>print(add(3, 4) * 2)</code> 会显示 14。
+<span class="source-ref">教材 §3.2 · PDF 第 70–71 页</span></p>
+            <div class="table-wrap">
+              <table>
+                <caption>表 1 · print 和 return 不是一回事。</caption>
+                <thead><tr><th>写法或动作</th><th>发生什么</th><th>调用处还能拿它继续算吗</th></tr></thead>
+                <tbody>
+                  <tr><td><code>print(a + b)</code></td><td>把值显示在屏幕上</td><td>不能；函数只是做了显示</td></tr>
+                  <tr><td><code>return a + b</code></td><td>结束函数，并把值交回调用处</td><td>能：可赋值、可计算、可打印</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout"><span class="callout-title">没有 return 会怎样？</span><p>如果函数体里没有执行到 <code>return</code>，这次调用得到的值是 <code>None</code>（表示“没有值”）。所以想用函数的结果时，要确认它确实用 <code>return</code> 把值送回来了。</p></div>
+
+            <article class="exercise quiz" id="check-3" data-exercise="check-3" data-hint="把 6 传给参数 n，再执行 return n * 2，返回值最后交给 print。" data-success="答对了：n 是 6，6 × 2 = 12，return 把 12 交回来，print 显示 12。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div>
+              <h3>这段程序会显示什么？</h3>
+              <pre class="prompt-code">def double(n):
+    return n * 2
+print(double(6))</pre>
+              <div class="options" role="group" aria-label="选择输出结果">
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>6</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>3</code></button>
+                <button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>12</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>24</code></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p>
+              <div class="quiz-explanation" hidden><p>调用 <code>double(6)</code> 时参数 <code>n</code> 是 6，<code>return n * 2</code> 交回 12。这个返回值成了 <code>print()</code> 的参数，所以屏幕显示 12。</p></div>
+            </article>
+
+            <article class="exercise answer-check" id="check-4" data-exercise="check-4" data-answers="return age + 1||return 1 + age||return (age + 1)||return (1 + age)" data-hint="要用 return 把值交回调用处；把 age 加 1 再返回。不要只写 age + 1，也不要只写 print。" data-success="正确。return age + 1 把 11 + 1 的结果 12 交回给 print(next_year(11))，于是显示 12。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div>
+              <h3>把函数体补完整，让 <code>print(next_year(11))</code> 显示 12。</h3>
+              <pre class="question-code">def next_year(age):
+    <span class="tok-cm">____________________</span>
+
+print(next_year(11))</pre>
+              <form class="answer-form" novalidate>
+                <input id="blank-return" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：return value" aria-label="填写 next_year 函数体中的 return 语句" aria-describedby="blank-return-feedback">
+                <button class="btn" type="submit">检查答案</button>
+              </form>
+              <p class="answer-feedback" id="blank-return-feedback" data-quiz-feedback aria-live="polite">先自己写，再检查。</p>
+              <p class="exercise-hint">写完整的一行，从 <code>return</code> 开始，用上参数 <code>age</code>。</p>
+            </article>
+
+            <article class="exercise quiz" id="check-5" data-exercise="check-5" data-hint="add(2, 3) 会返回 5，再把这个返回值乘 2。" data-success="答对了：add(2, 3) 返回 5，result 是 5；print(result * 2) 显示 10。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div>
+              <h3>这段程序最后会显示什么？</h3>
+              <pre class="prompt-code">def add(a, b):
+    return a + b
+
+result = add(2, 3)
+print(result * 2)</pre>
+              <div class="options" role="group" aria-label="选择最终输出">
+                <button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>10</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>5</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>7</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>13</code></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p>
+              <div class="quiz-explanation" hidden><p><code>add(2, 3)</code> 返回 5，<code>result</code> 保存 5。下一行先算 <code>result * 2</code> 得 10，再交给 <code>print()</code> 显示。</p></div>
+            </article>
+          </section>
+
+          <!-- 04 -->
+          <section class="chapter" id="build" aria-labelledby="h-build">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">04</span>
+              <div><p class="eyebrow">动手写 · 约 8 分钟</p><h2 id="h-build">写出一个总价计算函数</h2><p class="sec-dek">把“单价 × 数量”这段计算装进函数，调用时只需传两个数。</p></div>
+            </header>
+            <p class="lead">把刚才的加法函数换成更贴近日常的计算：传进单价和数量，让函数用 <code>return</code> 把总价交回来。</p>
+            <figure class="code-card">
+              <figcaption class="code-cap"><span><span class="dot"></span>price_tool.py · 完整程序</span><button class="copy-btn" type="button" data-copy="#price-code">复制代码</button></figcaption>
+              <pre><code id="price-code"><span class="tok-kw">def</span> total_price(price, count):
+    <span class="tok-kw">return</span> price * count
+
+<span class="tok-fn">print</span>(total_price(<span class="tok-num">3.5</span>, <span class="tok-num">4</span>))
+<span class="tok-fn">print</span>(total_price(<span class="tok-num">12</span>, <span class="tok-num">2</span>))</code></pre>
+            </figure>
+            <p>第一次调用把 3.5 交给 <code>price</code>、4 交给 <code>count</code>，返回值 <code>14.0</code> 直接传给 <code>print()</code>；第二次调用换成了 12 和 2，返回 <code>24</code>。同一段乘法只写了一次，却处理了两组不同的数据。</p>
+            <pre class="term" role="group" aria-label="总价函数的输出"><span class="out">14.0</span>
+<span class="out">24</span></pre>
+            <div class="callout callout--teal"><span class="callout-title">从调用读到返回</span><p>读 <code>print(total_price(3.5, 4))</code> 时，可以按这个顺序走：调用函数 → <code>price = 3.5</code>、<code>count = 4</code> → 执行 <code>return price * count</code> → 交回 14.0 → <code>print</code> 显示 14.0。返回值就是从函数里“走出来”的结果。</p></div>
+
+            <h3>轮到你：运行并改一次参数</h3>
+            <ol class="steps">
+              <li><p><strong>保存程序。</strong>新建 <code>price_tool.py</code>，输入上面的完整代码并保存。想直接对照，可以打开<a href="../practice/0007-price-tool.py">本课示例文件</a>。</p></li>
+              <li><p><strong>运行。</strong>IDLE 中按 <strong>F5</strong>；或在终端进入保存文件的文件夹，输入 <code>python price_tool.py</code> 后回车。</p></li>
+              <li><p><strong>先核对。</strong>屏幕应该依次显示 <strong>14.0</strong> 和 <strong>24</strong>。</p></li>
+              <li><p><strong>再加一行调用：</strong>在程序末尾写 <code>print(total_price(8, 3))</code>。预测会显示什么，再运行验证。你也可以把函数改成别的计算，只要记得让 <code>return</code> 把结果交回来。</p></li>
+            </ol>
+            <div class="table-wrap">
+              <table>
+                <caption>表 2 · 每次调用都可能传入不同的参数，得到不同的返回值。</caption>
+                <thead><tr><th>调用</th><th>price</th><th>count</th><th>return 的值</th></tr></thead>
+                <tbody>
+                  <tr><td><code>total_price(3.5, 4)</code></td><td class="num">3.5</td><td class="num">4</td><td><strong>14.0</strong></td></tr>
+                  <tr><td><code>total_price(12, 2)</code></td><td class="num">12</td><td class="num">2</td><td><strong>24</strong></td></tr>
+                  <tr><td><code>total_price(8, 3)</code></td><td class="num">8</td><td class="num">3</td><td><strong>24</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="code-note">核对依据：<span class="source-ref">教材第 3 章 §3.1–3.2 · PDF 第 68–71 页</span>；<a href="https://automatetheboringstuff.com/1e/chapter3" target="_blank" rel="noopener">英文第 1 版 Chapter 3</a>；<a href="https://docs.python.org/zh-cn/3/tutorial/controlflow.html#defining-functions" target="_blank" rel="noopener">Python 官方教程：定义函数</a>。</p>
+          </section>
+
+          <!-- 05 -->
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">05</span>
+              <div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，节奏由你定</h2><p class="sec-dek">定义一次，调用多次；数据通过参数进去，结果通过 return 出来。</p></div>
+            </header>
+            <div class="recap-grid">
+              <div class="recap-card"><b>def 与调用</b><p><code>def 名字(参数):</code> 定义函数；函数体要缩进。<code>名字(值)</code> 才真正执行。</p></div>
+              <div class="recap-card"><b>参数</b><p>调用时把值交给参数变量。同一个函数换一组参数，就能处理另一组数据。</p></div>
+              <div class="recap-card"><b>return</b><p>立刻结束函数并把值交回调用处；没有 return 的函数，调用结果是 <code>None</code>。</p></div>
+            </div>
+            <div class="callout callout--plain"><span class="callout-title">什么时候该写函数</span><p>当你发现同一段代码要复制第二遍，或者想给一个计算起个清楚的名字，就把它装进函数。比如每月都要算“单价 × 数量”、每次都要格式化一类提醒语。定义写一次，以后换参数就能重复用。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title">
+              <div>
+                <p class="eyebrow">按你的节奏</p>
+                <h3 id="leave-title">想继续时，直接说“进行下一课”</h3>
+                <p>本课不设打卡，按自己的节奏学就好。若卡住、看到报错，或想分享运行结果，随时把代码或错误最后一行记到学习笔记里。</p>
+              </div>
+              <div class="leave-stamp" aria-hidden="true">继续<br>学习</div>
+            </section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0008-scope-none-exceptions.html">下一课：函数的边界——作用域、None 与异常 →</a></h3><p>下一步看：参数和函数里的变量为什么只在函数里活着，为什么 print 不等于 return，以及遇到错误时怎样用 try / except 处理。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>为什么函数里的 <code>name</code> 到外面就不见了？<code>print</code> 和 <code>return</code> 到底差在哪？为什么调用时少写一个参数会报错？把代码或报错记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸">
+              <p><strong>本课依据</strong>　<span class="source-ref">教材第 3 章 §3.1–3.2（PDF 第 68–71 页）</span></p>
+              <p><strong>拿来核对</strong>　<a href="https://automatetheboringstuff.com/1e/chapter3" target="_blank" rel="noopener">Automate the Boring Stuff · 1st ed. Chapter 3</a> · <a href="https://docs.python.org/zh-cn/3/tutorial/controlflow.html#defining-functions" target="_blank" rel="noopener">Python 官方教程：4.8. 定义函数</a></p>
+              <p><strong>配套参考</strong>　<a href="../reference/functions-cheatsheet.html">函数速查：def、参数与 return</a> · <a href="../reference/book-map.html">全书学习地图</a> · <a href="0006-break-continue.html">上一课：在循环中途改道</a></p>
+            </div>
+            <section class="print-only" aria-label="打印用参考答案">
+              <h2>参考答案与解释</h2>
+              <ol>
+                <li><strong>1 3</strong>：num=2 时 continue 跳过；num=4 时 break 在 print 前结束循环。</li>
+                <li><strong>3 次</strong>：<code>def</code> 不执行函数体，后面的三次 <code>say_hi()</code> 才让它运行三次。</li>
+                <li><strong>12</strong>：参数 n 是 6，<code>return n * 2</code> 交回 12。</li>
+                <li><strong><code>return age + 1</code></strong>（等价写法 <code>return 1 + age</code>）：把 11 + 1 的返回值交回 <code>print()</code>。</li>
+                <li><strong>10</strong>：<code>add(2, 3)</code> 返回 5；<code>result = 5</code>；<code>5 * 2 = 10</code>。</li>
+              </ol>
+            </section>
+          </section>
+
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div>
+        <div><p><a href="../reference/book-map.html">全书地图</a> · <a href="../reference/functions-cheatsheet.html">函数速查</a> · <a href="0006-break-continue.html">第 06 课</a></p><p><a href="#main">回到正文 ↑</a></p></div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

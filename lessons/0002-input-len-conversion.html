@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 02 课 · 让程序开口问你 | Python 自动化课堂</title>
+  <meta name="description" content="零基础 Python 第 2 课：用 input() 接收回答，用 len() 数字符，用 int() 和 str() 做类型转换，写出会问名字与年龄的小程序。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0002-input-len-conversion">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开全书地图"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航">
+        <a href="../reference/book-map.html">全书地图</a>
+        <a href="../reference/python-basics-cheatsheet.html">第 1 章速查</a>
+        <a href="0001-expressions-variables-print.html">第 01 课</a>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 02 · 教材第 1 章 · §1.6.3–1.6.6</p>
+            <h1 id="lesson-title">让程序<br><span class="accent">开口问你</span></h1>
+            <p class="hero-deck">上一课，你把数字放进变量；这一课，让变量接住别人说的话，再算出一个只属于他的答案。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>1</b> 个会对话的小程序</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">02</div>
+        </div>
+      </section>
+
+      <section class="win-card" aria-label="本课成果">
+        <div>
+          <p class="eyebrow">今天带走的一个本事</p>
+          <p class="win-title">告诉程序你的名字和年龄，它会回答：名字有几个字符，明年你几岁。</p>
+          <p>用 <code>input()</code> 接住回答，用 <code>len()</code> 数和转换函数，让同一段程序对每个人都给出不同结果。</p>
+        </div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会问 · 会算</span></div>
+      </section>
+
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div>
+            <p class="rail-title">本课路线</p>
+            <nav class="rail-nav" aria-label="本课小节">
+              <a href="#warmup">00　热身：上一课还在吗</a>
+              <a href="#ask">01　先学会听：input() 与 len()</a>
+              <a href="#convert">02　文字和数字之间</a>
+              <a href="#build">03　拼出对话小程序</a>
+              <a href="#wrap">04　收束与自测</a>
+            </nav>
+          </div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions">
+              <button class="text-button" type="button" data-print>打印本课</button>
+              <button class="text-button" type="button" data-reset-progress>重置本课进度</button>
+            </div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 36–39 页<br><a href="https://automatetheboringstuff.com/1e/chapter1" target="_blank" rel="noopener">官方第 1 版原文 ↗</a></p>
+        </div>
+
+        <article class="lesson-body">
+
+          <!-- 00 -->
+          <section class="chapter" id="warmup" aria-labelledby="h-warmup">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">00</span>
+              <div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">上一课的影子，还在吗？</h2><p class="sec-dek">这不是考试。答错或不确定，就回到第 01 课补一眼。</p></div>
+            </header>
+            <p>从上一课出来，你只需要记得：<code>=</code> 先把右边算出来，再存进左边的变量。用一题确认它还认得你。</p>
+            <article class="exercise quiz" id="check-1" data-exercise="check-1" data-hint="先算右边：score * 4 用的是盒子里原来的 3。" data-success="答对了：3 × 4 = 12，结果又存回 score，所以打印 12。">
+              <div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div>
+              <h3>这段代码会显示什么？</h3>
+              <pre class="prompt-code">score = 3
+score = score * 4
+print(score)</pre>
+              <div class="options" role="group" aria-label="选择输出结果">
+                <button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>12</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>16</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>21</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>43</code></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p>
+              <div class="quiz-explanation" hidden><p><strong>为什么是 12？</strong><code>score</code> 先是 3；右边 <code>3 * 4</code> 得 12，再存回 <code>score</code>；最后打印 12。</p></div>
+            </article>
+            <div class="callout callout--teal"><span class="callout-title">如果你是从第 1 课直接跳来的</span><p>没关系，不需要先证明什么。如果刚才那题答错，建议先打开<a href="0001-expressions-variables-print.html">第 01 课</a>，至少做完“变量与赋值”那一节再回来。后面的内容会默认你会读这三行。</p></div>
+          </section>
+
+          <!-- 01 -->
+          <section class="chapter" id="ask" aria-labelledby="h-ask">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">01</span>
+              <div><p class="eyebrow">让程序接收回答 · 约 7 分钟</p><h2 id="h-ask">先学会听：input() 与 len()</h2><p class="sec-dek">从“我说它听”，变成“它问，我答”。</p></div>
+            </header>
+            <p class="lead">上一课的 <code>print()</code> 把文字送出去；今天的新函数 <code>input()</code> 会把键盘上的回答接进来。</p>
+            <p><code>input()</code> 会暂停程序，等用户输入一些文字并按回车，然后把这个回答作为<strong>字符串</strong>返回。下面这段程序会先问名字，再打招呼：</p>
+            <figure class="code-card">
+              <figcaption class="code-cap"><span><span class="dot"></span>第一次对话 · 3 行</span><button class="copy-btn" type="button" data-copy="#ask-code">复制代码</button></figcaption>
+              <pre><code id="ask-code"><span class="tok-fn">print</span>(<span class="tok-str">'你叫什么名字？'</span>)
+myName = <span class="tok-fn">input</span>()
+<span class="tok-fn">print</span>(<span class="tok-str">'你好，'</span> + myName + <span class="tok-str">'！'</span>)</code></pre>
+            </figure>
+            <p>运行后看到的对话可能像这样。金色文字是你输入的，不是代码：</p>
+            <pre class="term" role="group" aria-label="第一次对话的运行示例">你叫什么名字？
+<span class="user-input">小明</span>
+<span class="out">你好，小明！</span></pre>
+            <p><code>myName = input()</code> 执行时，Python 先停在等号右边，等用户回答；收到 <code>'小明'</code> 后，再把它存进 <code>myName</code>。之后你就能像用普通变量一样使用这个回答。
+<span class="source-ref">教材 §1.6.3 · PDF 第 37 页</span></p>
+            <div class="callout"><span class="callout-title">关键事实</span><p><strong><code>input()</code> 总是返回字符串。</strong>哪怕用户输入的是数字 <code>4</code>，拿到的也是文本 <code>'4'</code>。这一点下一节马上会用到。</p></div>
+
+            <h3>数一数：<code>len()</code></h3>
+            <p><code>len()</code> 接收一个字符串或装着字符串的变量，返回其中的<strong>字符个数</strong>（一个整数）。空格和标点也会被算进去。</p>
+            <pre class="term" role="group" aria-label="len() 示例"><span class="prompt">&gt;&gt;&gt; </span>len(<span class="tok-str">'hello'</span>)
+<span class="out">5</span>
+<span class="prompt">&gt;&gt;&gt; </span>len(<span class="tok-str">'Hi there'</span>)
+<span class="out">8</span>
+<span class="prompt">&gt;&gt;&gt; </span>len(<span class="tok-str">''</span>)
+<span class="out">0</span></pre>
+            <p><code>len('Hi there')</code> 里有一个空格，所以是 8 个字符。把变量传进去也一样：<code>len(myName)</code>。和 <code>print()</code> 一样，<code>len()</code> 会返回一个值，所以可以直接放进 <code>print()</code>：<code>print(len(myName))</code>。
+<span class="source-ref">教材 §1.6.5 · PDF 第 37 页</span></p>
+
+            <article class="exercise quiz" id="check-2" data-exercise="check-2" data-hint="回想关键事实：input() 总是返回文本，即使你输入的是数字。" data-success="答对了：input() 总是返回字符串（str）。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div>
+              <h3><code>age = input()</code> 执行后，<code>age</code> 里的值是什么数据类型？</h3>
+              <div class="options" role="group" aria-label="选择数据类型">
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>整型值</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>浮点型</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>布尔值</code></button>
+                <button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>字符串</code></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p>
+              <div class="quiz-explanation" hidden><p><code>input()</code> 的返回值永远是字符串。即使用户输入 <code>4</code>，<code>age</code> 里也是 <code>'4'</code>。</p></div>
+            </article>
+
+            <article class="exercise quiz" id="check-3" data-exercise="check-3" data-hint="把空格也算进去：Hi、一个空格、there。" data-success="答对了：Hi there 一共有 8 个字符，空格也算一个。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div>
+              <h3><code>print(len('Hi there'))</code> 会显示什么？</h3>
+              <div class="options" role="group" aria-label="选择输出结果">
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>6</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>7</code></button>
+                <button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>8</code></button>
+                <button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>9</code></button>
+              </div>
+              <p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p>
+              <div class="quiz-explanation" hidden><p><code>H</code>、<code>i</code>、空格、<code>t</code>、<code>h</code>、<code>e</code>、<code>r</code>、<code>e</code>，共 8 个字符。</p></div>
+            </article>
+          </section>
+
+          <!-- 02 -->
+          <section class="chapter" id="convert" aria-labelledby="h-convert">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">02</span>
+              <div><p class="eyebrow">让数字做算术 · 约 10 分钟</p><h2 id="h-convert">在文字和数字之间来回</h2><p class="sec-dek">把字符串 <code>'4'</code> 变成整数 4，再把结果变回能拼接的文字。</p></div>
+            </header>
+            <p class="lead">用户输入 <code>4</code>，Python 收到的却是文本 <code>'4'</code>。文字加不了 1；要把年龄算出来，必须先在两种类型之间走一趟。</p>
+            <pre class="term" role="group" aria-label="字符串与整数相加的错误示例"><span class="prompt">&gt;&gt;&gt; </span><span class="tok-str">'4'</span> + 1
+<span class="out">TypeError: can only concatenate str (not "int") to str</span></pre>
+            <p>Python 不会把文本自动当数字。这就是书上那句“把字符串转换成整数”的原因。三个转换函数先认识一下：</p>
+            <div class="table-wrap">
+              <table>
+                <caption>表 1 · 三种常用转换。它们都返回一个新值，不会改掉原变量里的内容。</caption>
+                <thead><tr><th>写法</th><th>得到</th><th>什么时候用</th></tr></thead>
+                <tbody>
+                  <tr><td><code>int('42')</code></td><td><code>42</code>（整型）</td><td>把只含整数的字符串变成数字，好做加减。</td></tr>
+                  <tr><td><code>float('3.14')</code></td><td><code>3.14</code>（浮点型）</td><td>文本里带小数点时用它。</td></tr>
+                  <tr><td><code>str(29)</code></td><td><code>'29'</code>（字符串）</td><td>把数字变回文本，好用 <code>+</code> 拼消息。</td></tr>
+                  <tr><td><code>int(1.99)</code></td><td><code>1</code>（整型）</td><td>只取整数部分，<strong>不四舍五入</strong>。</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout callout--plain"><span class="callout-title">会报错的边界</span><p><code>int('99.99')</code> 和 <code>int('twelve')</code> 会触发 <code>ValueError</code>：前者要先用 <code>float()</code>，后者根本不是数字。转换只会在文本确实像数字时成功。</p></div>
+            <p>现在看年龄的完整旅程。假设用户输入了 <code>11</code>：</p>
+            <div class="flow-chain" role="group" aria-label="把字符串 11 转换成整数，加一，再转回字符串的过程">
+              <div class="flow-step"><span class="flow-label">手里是</span><code>myAge</code><small>'11' · 字符串</small></div>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <div class="flow-step"><span class="flow-label">先用 int()</span><code>int(myAge)</code><small>11 · 整型，可以加 1</small></div>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <div class="flow-step"><span class="flow-label">做加法</span><code>int(myAge) + 1</code><small>12 · 整型</small></div>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <div class="flow-step flow-step--hot"><span class="flow-label">再用 str()</span><code>str(...)</code><small>'12' · 字符串，可以拼接</small></div>
+            </div>
+            <p>写成代码，可以先拆成几个小步骤，读起来更清楚：</p>
+            <figure class="code-card">
+              <figcaption class="code-cap"><span><span class="dot"></span>先拆开写</span><button class="copy-btn" type="button" data-copy="#convert-code">复制代码</button></figcaption>
+              <pre><code id="convert-code">myAge = <span class="tok-fn">input</span>()
+ageNumber = <span class="tok-fn">int</span>(myAge)
+nextAge = ageNumber + <span class="tok-num">1</span>
+<span class="tok-fn">print</span>(<span class="tok-str">'明年你就 '</span> + <span class="tok-fn">str</span>(nextAge) + <span class="tok-str">' 岁了。'</span>)</code></pre>
+            </figure>
+            <p>也可以像书里那样合成一行。它们做的事完全一样；括号从里向外读：</p>
+            <pre class="term" role="group" aria-label="把类型转换合成一行"><span class="tok-fn">print</span>(<span class="tok-str">'明年你就 '</span> + <span class="tok-fn">str</span>(<span class="tok-fn">int</span>(myAge) + <span class="tok-num">1</span>) + <span class="tok-str">' 岁了。'</span>)</pre>
+            <p><code>int(myAge)</code> 先变数字 → 加 1 → <code>str(...)</code> 再变回文本 → 用 <code>+</code> 拼成整句话。
+<span class="source-ref">教材 §1.6.6 · PDF 第 39 页</span> · <span class="source-ref">类型转换 · PDF 第 38 页</span></p>
+
+            <article class="exercise answer-check" id="check-4" data-exercise="check-4" data-answers="str(int(myAge) + 1)||str(1 + int(myAge))||str(int(myAge)+1)||str(1+int(myAge))" data-hint="先用 int() 把 myAge 变成整数，加 1；再用 str() 把结果变回可以拼接的文字。" data-success="正确。int() 负责算，str() 负责把结果接回文字；括号要从里向外读。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div>
+              <h3>用户输入 <code>11</code>。把横线补成一个表达式，让程序说出 12 岁。</h3>
+              <pre class="question-code">myAge = input()
+print('明年你就 ' + <span class="tok-cm">__________________</span> + ' 岁了。')</pre>
+              <form class="answer-form" novalidate>
+                <input id="blank-convert" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="填横线处的表达式" aria-label="填写横线处的类型转换表达式" aria-describedby="blank-convert-feedback">
+                <button class="btn" type="submit">检查答案</button>
+              </form>
+              <p class="answer-feedback" id="blank-convert-feedback" data-quiz-feedback aria-live="polite">先自己写，再检查。</p>
+              <p class="exercise-hint">把整个表达式写出来，包括函数名、括号和加号；不用写引号。</p>
+            </article>
+
+            <article class="exercise answer-check" id="check-5" data-exercise="check-5" data-answers="12" data-hint="11 先加 1，得到 12。这里是问明年几岁，只填数字。" data-success="正确：12。input() 拿到 '11'，int() 后变 11，加 1 得 12。">
+              <div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div>
+              <h3>接上一题：横线填好以后，如果用户今天 11 岁，程序会显示明年几岁？</h3>
+              <form class="answer-form" novalidate>
+                <input id="blank-next-age" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="只填数字" aria-label="填写明年的年龄" aria-describedby="blank-next-age-feedback">
+                <button class="btn" type="submit">检查答案</button>
+              </form>
+              <p class="answer-feedback" id="blank-next-age-feedback" data-quiz-feedback aria-live="polite">先在心里算，再填。</p>
+            </article>
+          </section>
+
+          <!-- 03 -->
+          <section class="chapter" id="build" aria-labelledby="h-build">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">03</span>
+              <div><p class="eyebrow">动手写 · 约 8 分钟</p><h2 id="h-build">拼出会对话的小程序</h2><p class="sec-dek">把 input()、len() 和类型转换拼在一起，写成 hello.py。</p></div>
+            </header>
+            <p class="lead">把刚才的片段拼起来，就是一个会对你的输入作出反应的完整程序。先通读一遍，每一行都问自己：它是在问、在存、在算，还是在显示？</p>
+            <figure class="code-card">
+              <figcaption class="code-cap"><span><span class="dot"></span>hello.py · 完整程序（10 行）</span><button class="copy-btn" type="button" data-copy="#hello-code">复制代码</button></figcaption>
+              <pre><code id="hello-code"><span class="tok-fn">print</span>(<span class="tok-str">'你叫什么名字？'</span>)
+myName = <span class="tok-fn">input</span>()
+<span class="tok-fn">print</span>(<span class="tok-str">'很高兴认识你，'</span> + myName)
+<span class="tok-fn">print</span>(<span class="tok-str">'你的名字有：'</span>)
+<span class="tok-fn">print</span>(<span class="tok-fn">len</span>(myName))
+
+<span class="tok-fn">print</span>(<span class="tok-str">'你今年几岁？'</span>)
+myAge = <span class="tok-fn">input</span>()
+nextAge = <span class="tok-fn">int</span>(myAge) + <span class="tok-num">1</span>
+<span class="tok-fn">print</span>(<span class="tok-str">'明年你就 '</span> + <span class="tok-fn">str</span>(nextAge) + <span class="tok-str">' 岁了。'</span>)</code></pre>
+            </figure>
+            <p>运行时，它会先显示问题，然后停下来等你的回答。下面是输入“小明”和“11”时看到的对话：</p>
+            <pre class="term" role="group" aria-label="hello.py 的运行示例">你叫什么名字？
+<span class="user-input">小明</span>
+<span class="out">很高兴认识你，小明</span>
+<span class="out">你的名字有：</span>
+<span class="out">2</span>
+<span class="out">你今年几岁？</span>
+<span class="user-input">11</span>
+<span class="out">明年你就 12 岁了。</span></pre>
+            <p class="code-note">金色文字是用户输入，不是代码；在实际终端里，你打出的字会显示在屏幕上。</p>
+
+            <h3>轮到你：把它跑起来</h3>
+            <ol class="steps">
+              <li><p><strong>新建程序文件。</strong>打开 IDLE，选择 <strong>File → New File</strong>；或者用你喜欢的文本编辑器。把上面的代码输入进去，保存为 <code>hello.py</code>。</p><p class="small muted">想直接对照：<a href="../practice/0002-hello.py">打开本课示例 hello.py</a>。第 1 课的开头有更详细的 IDLE 操作步骤。</p></li>
+              <li><p><strong>运行它。</strong>在 IDLE 的程序窗口按 <strong>F5</strong>，或选 <strong>Run → Run Module</strong>。在终端里，进入保存文件的文件夹后输入 <code>python hello.py</code> 再回车。</p></li>
+              <li><p><strong>按提示回答。</strong>输入你的名字，按回车；再输入你的年龄，按回车。屏幕停在空白处不是坏了，那是 <code>input()</code> 在等你。</p></li>
+              <li><p><strong>核对结果。</strong>程序会显示你的名字有几个字符，以及明年你几岁。再运行一次，换一个名字和年龄，确认结果会跟着变。</p></li>
+            </ol>
+            <div class="callout callout--teal"><span class="callout-title">输入时的小提醒</span><p>不要自己给名字或年龄加引号：<code>input()</code> 会把你键入的每个字符都算进名字长度，引号也会变成两个多出来的字符。中文的每个汉字算 1 个字符，空格和标点也算 1 个。</p></div>
+            <p class="code-note">核对依据：<span class="source-ref">教材 §1.6.3–1.6.4 · PDF 第 36–37 页</span>；<span class="source-ref">教材 §1.6.6 · PDF 第 38–39 页</span>；<a href="https://automatetheboringstuff.com/1e/chapter1" target="_blank" rel="noopener">英文第 1 版原文</a>。</p>
+          </section>
+
+          <!-- 04 -->
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head">
+              <span class="sec-no" aria-hidden="true">04</span>
+              <div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，再回头检验</h2><p class="sec-dek">把输入、求长度、类型转换连成一条线。</p></div>
+            </header>
+            <div class="recap-grid">
+              <div class="recap-card"><b>input()</b><p>停下来等用户输入并按回车；返回的<strong>永远是字符串</strong>，不是数字。</p></div>
+              <div class="recap-card"><b>len()</b><p>返回字符串的字符个数；空格、标点也算，结果可以放进 <code>print()</code>。</p></div>
+              <div class="recap-card"><b>int() · float() · str()</b><p>文字变数字用 <code>int()</code> / <code>float()</code>；数字变文字用 <code>str()</code>。从最里层括号开始读。</p></div>
+            </div>
+            <div class="callout callout--plain"><span class="callout-title">如果上一课还不太稳</span><p>不用从头把所有东西都补一遍。只要能把第 01 课的 <code>budget - breakfast - water</code> 按顺序讲清楚，就已经够继续了；不确定时，回到<a href="0001-expressions-variables-print.html">第 01 课</a>做一遍那 5 个检查。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title">
+              <div>
+                <p class="eyebrow">把结果留给笔记</p>
+                <h3 id="leave-title">你的名字有几个字符？明年你几岁？</h3>
+                <p>跑完 <code>hello.py</code> 后记下这两个数字。若看到报错，把最后一行完整记下来；若卡在某一行，把那行也贴上。</p>
+              </div>
+              <div class="leave-stamp" aria-hidden="true">记录<br>即可</div>
+            </section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0003-conditions-and-if.html">下一课：让程序学会选择 →</a></h3><p>用比较操作符和 <code>if / elif / else</code>，让程序根据年龄走不同的路。可以现在继续；如果这一课还有疑问，带着它进入下一课。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>为什么 <code>int(myAge) + 1</code> 外面还要套一个 <code>str()</code>？为什么输入 11 会变成文字？为什么名字长度多算了 1？直接把问题、代码或报错记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸">
+              <p><strong>本课依据</strong>　<span class="source-ref">教材 §1.6.3–1.6.6（PDF 第 36–39 页）</span>（<code>input()</code>、<code>len()</code>、<code>str()</code>、<code>int()</code>、<code>float()</code>）</p>
+              <p><strong>拿来核对</strong>　<a href="https://automatetheboringstuff.com/1e/chapter1" target="_blank" rel="noopener">Automate the Boring Stuff · 1st ed. Chapter 1</a> · <a href="https://docs.python.org/zh-cn/3/library/functions.html" target="_blank" rel="noopener">Python 标准库：内置函数</a> · <a href="https://docs.python.org/zh-cn/3/tutorial/introduction.html" target="_blank" rel="noopener">Python 官方教程：3. Python 速览</a></p>
+              <p><strong>上一份参考</strong>　<a href="../reference/python-basics-cheatsheet.html">第 1 章语法速查</a> · <a href="../reference/book-map.html">全书学习地图</a> · <a href="0001-expressions-variables-print.html">上一课：让 Python 替你算一笔账</a></p>
+            </div>
+            <section class="print-only" aria-label="打印用参考答案">
+              <h2>参考答案与解释</h2>
+              <ol>
+                <li><strong>12</strong>：<code>score</code> 从 3 乘以 4 后变成 12。</li>
+                <li><strong>字符串</strong>：<code>input()</code> 总是返回字符串，即使输入的是数字。</li>
+                <li><strong>8</strong>：<code>Hi there</code> 有一个空格，共 8 个字符。</li>
+                <li><strong><code>str(int(myAge) + 1)</code></strong>（或 <code>str(1 + int(myAge))</code>）：先把文本变成整数、加 1，再把结果变成文本。</li>
+                <li><strong>12</strong>：11 加 1 等于 12。</li>
+              </ol>
+            </section>
+          </section>
+
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div>
+        <div><p><a href="../reference/book-map.html">全书地图</a> · <a href="../reference/python-basics-cheatsheet.html">第 1 章速查</a> · <a href="0001-expressions-variables-print.html">第 01 课</a></p><p><a href="#main">回到正文 ↑</a></p></div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

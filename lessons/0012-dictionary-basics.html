@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 12 课 · 字典：用键找到值 | Python 自动化课堂</title>
+  <meta name="description" content="零基础 Python 第 12 课：学会字典的键值对、keys()/values()/items()、in、get()、setdefault() 和 pprint，写一个统计字符出现次数的程序。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0012-dictionary-basics">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0011-list-references-tuples.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 12 · 教材第 5 章 · §5.1–5.2</p>
+            <h1 id="lesson-title">字典：<br><span class="accent">用键找到值</span></h1>
+            <p class="hero-deck">列表用位置找值，字典用名字找值。给它一个键，就能取到关联的值；找不到时，也有不崩溃的问法。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>5</b> 个即时检查</span><span><b>1</b> 个字符计数程序</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">12</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">用字典数出每个字符出现了几次：缺键先用 setdefault() 设好默认值，再一次次累加。</p><p>你会创建键值对、用 <code>['键']</code> 或 <code>get()</code> 取值、遍历 <code>keys()</code> / <code>values()</code> / <code>items()</code>，最后用 <code>pprint</code> 把结果排清楚。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会建字典<br>会用 get</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：列表引用</a>
+<a href="#dict">01　字典与键值对</a>
+<a href="#views">02　keys / values / items 与 in</a>
+<a href="#tools">03　get / setdefault / pprint</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 104 页<br><a href="https://automatetheboringstuff.com/1e/chapter5" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">列表的引用，还认得吗？</h2><p class="sec-dek">先用一题找回上一课的引用；今天的字典也是可变值，同样值得留心。</p></div></header>
+<p class="lead">上一课讲过：变量拿到的是列表的引用，而不是一张新列表。先做一题，唤醒它。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="cheese = spam 复制的只是引用，两个变量指向同一个列表；改 cheese[1] 就是改 spam 看到的列表。" data-success="答对了：cheese = spam 没复制列表，两个名字指向同一个列表。改下标 1，spam 也显示 ['A', 42, 'C']。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>这段程序会显示什么？</h3><pre class="prompt-code">spam = ['A', 'B', 'C']
+cheese = spam
+cheese[1] = 42
+print(spam)</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>['A', 'B', 'C']</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>['A', '42', 'C']</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>['A', 42, 'C']</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>['A', 'B', 42]</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>cheese = spam</code> 只复制了<strong>引用</strong>：两个变量名指向同一个列表。因此 <code>cheese[1] = 42</code> 改的就是 <code>spam</code> 指向的那个列表。若想互不影响，上一课学过用 <code>copy.copy()</code> 复制一份。</p></div></article>
+<p>如果这题没把握，回看<a href="0011-list-references-tuples.html">上一课</a>关于引用的部分。</p>
+</section>
+<section class="chapter" id="dict" aria-labelledby="h-dict"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">键与值 · 约 6 分钟</p><h2 id="h-dict">字典：用键直接找到值</h2><p class="sec-dek">花括号里放“键: 值”。以后不用数位置，报出键的名字就能取值。</p></div></header>
+<p class="lead">列表用数字下标找值；字典用<strong>键</strong>找值。想记录一只猫的尺寸、颜色和脾气，给每项起个名字，比死记 0、1、2 清楚得多。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>myCat.py · 用键取值</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">myCat = {'size': 'fat', 'color': 'gray', 'disposition': 'loud'}
+print(myCat['size'])
+print('My cat has ' + myCat['color'] + ' fur.')</code></pre></figure>
+<p>运行后会显示 <code>fat</code> 和 <code>My cat has gray fur.</code>。花括号里，<code>'size': 'fat'</code> 是一个<strong>键值对</strong>：冒号左边是键，右边是值，多个键值对用逗号隔开。<span class="source-ref">教材 §5.1 · PDF 第 104–105 页</span></p>
+<pre class="term" role="group" aria-label="运行输出">fat
+My cat has gray fur.</pre>
+<p>方括号里放的是键：<code>myCat['size']</code> 得到 <code>'fat'</code>；<code>myCat['fat']</code> 却会去找名为 <code>'fat'</code> 的键，找不到就抛 <code>KeyError</code>。想添加或修改也用它：<code>myCat['age'] = 3</code> 新增键值对，<code>myCat['size'] = 'thin'</code> 更新已有键的值。键除了字符串，也可以是整数。</p>
+<p>两个字典只要键值对相同就相等，与录入顺序无关：<code>{'name': 'Zophie', 'age': 7} == {'age': 7, 'name': 'Zophie'}</code> 为 <code>True</code>。字典也不能切片，没有“前两项”这样的位置说法。</p>
+<div class="callout callout--plain"><span class="callout-title">教材说“不排序”，今天呢？</span><p>这本书写作时的 Python 不保证字典顺序；今天的 Python 3.7+ 会记住插入顺序，打印时按你写入的先后显示（见 <a href="https://docs.python.org/zh-cn/3/tutorial/datastructures.html#dictionaries" target="_blank" rel="noopener">Python 官方教程：字典</a>）。但取值仍要用键：<code>myCat[0]</code> 只会去找名为 <code>0</code> 的键，不是第一个值。</p></div>
+<article class="exercise quiz" data-exercise="check-2" data-hint="pet 里只有 name 和 age 两个键。用方括号读取一个不存在的键会怎样？" data-success="答对了：先打印 Pooka；接着 pet['color'] 找不到键 color，程序抛出 KeyError。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>运行这段程序，会发生什么？</h3><pre class="prompt-code">pet = {'name': 'Pooka', 'age': 5}
+print(pet['name'])
+print(pet['color'])</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>先显示 Pooka，再显示 None</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>先显示 Pooka，再显示 color</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>只显示 Pooka，没有报错</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>先显示 Pooka，然后 KeyError 报错</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>第一行 <code>pet['name']</code> 正常取到 <code>'Pooka'</code>。第二行用方括号读取不存在的键 <code>'color'</code>，Python 抛出 <code>KeyError: 'color'</code>，程序停在那里。字典不会悄悄返回空值——想给缺失的键一个备用值，就要用后面的 <code>get()</code>。</p></div></article>
+</section>
+<section class="chapter" id="views" aria-labelledby="h-views"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">遍历与查找 · 约 6 分钟</p><h2 id="h-views">一次取出所有键、值或键值对</h2><p class="sec-dek">三个方法把整本字典摊开给你看；in 在字典里只查键，不查值。</p></div></header>
+<p class="lead">字典不只能用键取一个值；用三个方法，可以让 for 循环一次访问所有键、所有值或所有键值对。</p>
+<p>先在一个小字典上试三个方法：<code>keys()</code> 得到所有键，<code>values()</code> 得到所有值，<code>items()</code> 得到所有键值对——每一项是一个 <code>(键, 值)</code> 元组。它们返回的是能遍历的视图，不是真正的列表；想当列表用，就套一层 <code>list()</code>。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>三个方法分别给出什么</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">spam = {'color': 'red', 'age': 42}
+
+print(list(spam.keys()))
+print(list(spam.values()))
+print(list(spam.items()))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">['color', 'age']
+['red', 42]
+[('color', 'red'), ('age', 42)]</pre>
+<p>在 <code>for</code> 循环里，<code>items()</code> 的每一项可以直接拆成两个变量：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>用 items() 遍历键和值</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">for k, v in spam.items():
+    print('Key: ' + k + ' Value: ' + str(v))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">Key: color Value: red
+Key: age Value: 42</pre>
+<p>直接对字典用 <code>in</code> 时，它<strong>只查键</strong>：<code>'color' in spam</code> 等价于 <code>'color' in spam.keys()</code>。要查值，必须写成 <code>'red' in spam.values()</code>。负向检查用 <code>not in</code>。<span class="source-ref">教材 §5.1.2–5.1.3 · PDF 第 106–107 页</span></p>
+<article class="exercise quiz" data-exercise="check-3" data-hint="直接对字典用 in，查的是键还是值？'Zophie' 是 name 的值。" data-success="答对了：'Zophie' in spam 查键，是 False；'Zophie' in spam.values() 查值，是 True。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>这段程序会依次显示哪两个值？</h3><pre class="prompt-code">spam = {'name': 'Zophie', 'age': 7}
+print('Zophie' in spam)
+print('Zophie' in spam.values())</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>False / True</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>True / False</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>True / True</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>False / False</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>'Zophie' in spam</code> 等价于 <code>'Zophie' in spam.keys()</code>，它只在<strong>键</strong>里找，而键是 <code>'name'</code> 和 <code>'age'</code>，所以是 <code>False</code>。第二行明确写了 <code>spam.values()</code>，值里有 <code>'Zophie'</code>，所以是 <code>True</code>。</p></div></article>
+</section>
+<section class="chapter" id="tools" aria-labelledby="h-tools"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">缺键也不慌 · 约 10 分钟</p><h2 id="h-tools">get() 与 setdefault()：缺键也有办法</h2><p class="sec-dek">get() 只返回备用值，setdefault() 会把默认值写进字典；最后用 pprint() 把字符计数排整齐。</p></div></header>
+<p class="lead">用方括号取值，键不在就报 KeyError。如果“找不到”本来就是可能发生的情况，可以换两个更客气的工具。</p>
+<p><code>get(键, 备用值)</code>：键在，就返回对应的值；键不在，就返回备用值——而且<strong>不会</strong>修改字典。省略第二个参数时，备用值是 <code>None</code>。<span class="source-ref">教材 §5.1.4 · PDF 第 107–108 页</span></p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>get() 找不到时返回备用值，不改字典</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">picnicItems = {'apples': 5, 'cups': 2}
+print(picnicItems.get('cups', 0))
+print(picnicItems.get('eggs', 0))
+print(picnicItems)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">2
+0
+{'apples': 5, 'cups': 2}</pre>
+<article class="exercise answer-check" data-exercise="check-4" data-answers="print(inventory.get('ruby', 0))||print(inventory.get(&quot;ruby&quot;, 0))" data-hint="用 inventory.get(键, 备用值)，再用 print() 显示；键 'ruby' 要放在引号里。" data-success="正确：inventory 里没有 'ruby' 键，inventory.get('ruby', 0) 返回备用值 0，print() 显示 0。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3><code>inventory</code> 里没有 <code>'ruby'</code>。请用 <code>get()</code> 补上一条 <code>print</code> 语句，让它显示 <code>0</code>；如果以后有 <code>'ruby'</code>，就显示它的数量。</h3><pre class="question-code">inventory = {'gold coin': 42, 'rope': 1}
+____________________________________</pre><form class="answer-form" novalidate><input id="input-check-4" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：print(inventory.get('key', 0))" aria-label="填写使用 get 输出 ruby 数量的 print 语句" aria-describedby="feedback-check-4"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-4" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">用 <code>inventory.get('ruby', 0)</code> 取得结果，再交给 <code>print()</code>。引号要成对。</p></article>
+<p><code>setdefault(键, 默认值)</code>：键不存在，就添加这个键值对并返回默认值；键已经存在，就返回原来的值，<strong>不会覆盖</strong>。<span class="source-ref">教材 §5.1.5 · PDF 第 108–109 页</span></p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>setdefault() 只在缺键时写入</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">spam = {'name': 'Pooka', 'age': 5}
+print(spam.setdefault('color', 'black'))
+print(spam.setdefault('color', 'white'))
+print(spam)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">black
+black
+{'name': 'Pooka', 'age': 5, 'color': 'black'}</pre>
+<p>第一次调用时没有 <code>color</code>，<code>setdefault</code> 写入 <code>'color': 'black'</code> 并返回 <code>'black'</code>；第二次调用已经有 <code>color</code>，传入的 <code>'white'</code> 被忽略，仍返回 <code>'black'</code>。</p>
+<div class="table-wrap"><table><caption>表 1 · 假设字典 spam 里还没有 color 键：get() 只是读，setdefault() 会补上默认值。</caption><thead><tr><th>假设 spam 里还没有 <code>color</code> 键</th><th>返回什么</th><th>会改字典吗</th></tr></thead><tbody><tr><td><code>spam.get('color', 'black')</code></td><td><code>'black'</code></td><td>不会</td></tr>
+<tr><td><code>spam.setdefault('color', 'black')</code></td><td><code>'black'</code></td><td>会：添加 <code>'color': 'black'</code></td></tr></tbody></table></div>
+<p><code>setdefault()</code> 的拿手好戏是计数：每遇到一个新字符，先把它的计数设成 0；之后无论遇到它几次，都在原来的数上加 1。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>characterCount.py · 数出每个字符出现了几次</span><button class="copy-btn" type="button" data-copy="#code-6">复制代码</button></figcaption><pre><code id="code-6">import pprint
+
+message = 'It was a bright cold day in April, and the clocks were striking thirteen.'
+count = {}
+
+for character in message:
+    count.setdefault(character, 0)
+    count[character] = count[character] + 1
+
+pprint.pprint(count)</code></pre></figure>
+<p>循环每拿到一个字符，先用 <code>setdefault(character, 0)</code> 保证 <code>count</code> 里有这个键、初值是 0，再把它加 1。已有的字符就在原值上累加；重复出现的空格、字母都不会漏。</p>
+<pre class="term" role="group" aria-label="运行输出">{' ': 13,
+ ',': 1,
+ '.': 1,
+ 'A': 1,
+ 'I': 1,
+ 'a': 4,
+ 'b': 1,
+ 'c': 3,
+ 'd': 3,
+ 'e': 5,
+ 'g': 2,
+ 'h': 3,
+ 'i': 6,
+ 'k': 2,
+ 'l': 3,
+ 'n': 4,
+ 'o': 2,
+ 'p': 1,
+ 'r': 5,
+ 's': 3,
+ 't': 6,
+ 'w': 2,
+ 'y': 1}</pre>
+<p><code>pprint</code> 模块的 <code>pprint()</code> 会把长字典排成每行一个键值对，默认还把键排好序，读起来清楚多了。想把排版好的文字存进字符串（例如写日志、发邮件），就用 <code>pprint.pformat(count)</code>；<code>print(pprint.pformat(count))</code> 和 <code>pprint.pprint(count)</code> 显示的内容相同。<span class="source-ref">教材 §5.2 · PDF 第 109–110 页</span></p>
+<ol class="steps"><li><p>打开<a href="../practice/0012-dictionary-basics.py">本课示例文件</a>（内容就是上面的完整程序）。也可以在 IDLE 新建文件，把它保存为 <code>characterCount.py</code>。</p></li><li><p>运行：在终端进入 <code>教学</code> 文件夹，输入 <code>python practice/0012-dictionary-basics.py</code>；或在 IDLE 中按 F5。</p></li><li><p>核对输出：排版应与上面一致——空格出现 13 次，字母 e 出现 5 次，字母 i 出现 6 次。</p></li><li><p>改一改：把 <code>message</code> 改成 <code>'Mississippi'</code>，先猜 s 和 i 各出现几次，再运行。想直接验证，可以在末尾加一行 <code>print(count['s'])</code>。</p></li></ol>
+<article class="exercise quiz" data-exercise="check-5" data-hint="'book' 里 o 出现两次。setdefault 只在键还不存在时设 0，之后每次遇到同一字符都 count[字符] + 1。" data-success="答对了：b 出现 1 次、o 出现 2 次、k 出现 1 次，所以是 {'b': 1, 'o': 2, 'k': 1}。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>这段程序会显示什么？</h3><pre class="prompt-code">count = {}
+for ch in 'book':
+    count.setdefault(ch, 0)
+    count[ch] = count[ch] + 1
+print(count)</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>{'b': 1, 'o': 1, 'k': 1}</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>{'b': 1, 'o': 2, 'k': 1}</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>{'b': 1, 'o': 2, 'k': 2}</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>{'b': 2, 'o': 2, 'k': 1}</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>循环到第一个 <code>'o'</code> 时，<code>setdefault('o', 0)</code> 先把 <code>count['o']</code> 设成 0，再加 1；第二个 <code>'o'</code> 到来时键已存在，<code>setdefault</code> 返回原值，不会重置，下一行把 1 加到 2。字典里每个键只出现一次，所以 <code>'o'</code> 这一项的值是 2。</p></div></article>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，节奏由你定</h2><p class="sec-dek">字典用键找值：方括号找不到就报 KeyError，get() 给备用值，setdefault() 一次设好默认值，items() 一次取出键和值。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>键 → 值</b><p><code>{键: 值, …}</code> 用花括号写；<code>d[键]</code> 取值。找不到键会抛 <code>KeyError</code>，也不能像列表那样切片。</p></div><div class="recap-card"><b>遍历与 in</b><p><code>keys()</code>、<code>values()</code>、<code>items()</code> 交给 <code>for</code> 遍历；<code>items()</code> 的每项可以拆成 <code>k, v</code>。直接 <code>in</code> 查键。</p></div><div class="recap-card"><b>get / setdefault</b><p><code>get(键, 备用)</code> 只读，不修改字典；<code>setdefault(键, 默认)</code> 缺键时写入。数数时用它起头，再用 <code>pprint()</code> 排版。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课把字典放进字典、把列表装进字典：给井字棋盘建模，并完成游戏物品清单。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>本课不设打卡。卡住、看到 KeyError，或想把运行结果记到学习笔记里，随时贴代码或报错的最后一行。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0013-nested-data-inventory.html">下一课：嵌套数据与库存清单 →</a></h3><p>下一课把字典和列表叠起来：先给井字棋盘建模，再写一个会统计物品总数的库存清单程序。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>为什么字典不能用数字位置切片？<code>get()</code> 和 <code>setdefault()</code> 到底差在哪？为什么 <code>count[character]</code> 第一次会报错？把代码或报错最后一行记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材 §5.1–5.2 · PDF 第 104–110 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter5" target="_blank" rel="noopener">Chapter 5 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>C · <code>['A', 42, 'C']</code></li>
+<li>D · 先显示 Pooka，然后抛出 <code>KeyError: 'color'</code></li>
+<li>A · False / True</li>
+<li><code>print(inventory.get('ruby', 0))</code></li>
+<li>B · <code>{'b': 1, 'o': 2, 'k': 1}</code></li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

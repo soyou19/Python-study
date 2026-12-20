@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 20 课 · 组织文件：复制、移动、遍历 | Python 自动化课堂</title>
+  <meta name="description" content="文件一多，手工整理就像搬一座山。这一课学会用 shutil 复制、移动和改名，用 os.walk() 走遍子文件夹——而且只在临时沙盒里动手。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0020-file-organization">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0019-file-projects.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 20 · 教材第 9 章 · §9.1–9.2</p>
+            <h1 id="lesson-title">让 Python<br><span class="accent">整理文件夹</span></h1>
+            <p class="hero-deck">文件一多，手工整理就像搬一座山。这一课学会用 shutil 复制、移动和改名，用 os.walk() 走遍子文件夹——而且只在临时沙盒里动手。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>5</b> 个即时检查</span><span><b>沙盒</b> 安全练习</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">20</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">复制、改名、遍历几层文件夹，并知道删除前该怎样安全彩排。</p><p>你会分清 copy 与 copytree，避开 move 的改名陷阱，让 os.walk() 逐层交出文件清单；完整项目示例会自行创建并清理临时沙盒。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会复制<br>会遍历</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：shelve 与 pprint</a>
+<a href="#copy-move">01　复制、移动与改名</a>
+<a href="#delete-walk">02　安全删除与 os.walk</a>
+<a href="#project">03　小项目：沙盒彩排</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 179 页<br><a href="https://automatetheboringstuff.com/1e/chapter9" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">先回看：上一课的 shelve 与 pprint</h2><p class="sec-dek">上一课做完了第 8 章的文件项目。先答一题，把 shelve 和 pprint 的记忆叫回来。</p></div></header>
+<p class="lead">上一课我们做了文件项目：用 <code>shelve</code> 把变量存到硬盘，用 <code>pprint.pformat()</code> 把数据变成可读的 Python 代码字符串，还生成了随机测验卷。先答一题，检查 <code>shelve</code> 的用法是否还在。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="shelf 值用起来像字典：用方括号和键来存值。修改完以后要调用 close()，确保数据写入。" data-success="答对了：像字典一样用 shelfFile['cats'] = cats 存数据，最后用 shelfFile.close() 关闭。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>上一课学过用 <code>shelve</code> 保存数据。打开 <code>shelfFile = shelve.open('mydata')</code> 后，要把列表 <code>cats</code> 存进去，并安全地结束写入，应该怎么写？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>shelfFile.append(cats)，再调用 shelfFile.close()</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>shelfFile['cats'] = cats，再调用 shelfFile.close()</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>shelfFile.write(cats)，再调用 shelfFile.close()</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>shelfFile['cats'] = cats，不需要调用 close()</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>shelve.open()</code> 返回的 shelf 值像字典一样使用：<code>shelfFile['cats'] = cats</code> 把列表存进去，之后可以用 <code>shelfFile['cats']</code> 取回。修改完要调用 <code>shelfFile.close()</code>，让数据确实写入硬盘。</p></div></article>
+<p>如果这题拿不准，回看<a href="0019-file-projects.html">上一课：文件项目</a>里 §8.3 的 <code>shelve</code> 部分。接下来，我们要从“保存数据”走到“整理硬盘上已有的文件”：复制、移动、改名和遍历。</p>
+</section>
+<section class="chapter" id="copy-move" aria-labelledby="h-copy-move"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">搬运文件 · 约 8 分钟</p><h2 id="h-copy-move">shutil：复制、移动与改名</h2><p class="sec-dek">shutil 是 Python 自带的工具箱。先学 copy、copytree、move，再把“目标文件夹”看清楚。</p></div></header>
+<p class="lead"><code>shutil</code> 是 Python 自带的模块，名字来自 shell utilities，用来在程序里复制、移动和改名文件和文件夹。用之前先写 <code>import shutil</code>，不用安装。</p>
+<p><strong>复制一个文件</strong>用 <code>shutil.copy(source, destination)</code>。如果第二个参数是一个已经存在的文件夹，副本会保留原来的文件名；如果第二个参数写成一个文件名，副本就用那个新名字。原文件仍然留在原处。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>复制单个文件：第二个参数可以是文件夹或新文件名</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1"># 假设当前文件夹里已有 report.txt，backup 文件夹也已经存在
+import shutil
+
+shutil.copy('report.txt', 'backup')                  # 副本叫 backup/report.txt
+shutil.copy('report.txt', 'backup/report_2024.txt')  # 副本改名为 report_2024.txt</code></pre></figure>
+<p>第一行在已有的 <code>backup</code> 文件夹里多出一份 <code>report.txt</code>；第二行又复制了一份，并把副本命名为 <code>report_2024.txt</code>。原来的 <code>report.txt</code> 一直没动。<code>shutil.copy()</code> 会返回被复制文件的路径字符串。</p>
+<p><strong>复制整个文件夹</strong>用 <code>shutil.copytree(原文件夹, 新文件夹)</code>：它会新建“新文件夹”，再把原文件夹里的文件和所有子文件夹一起复制过去。<strong>新文件夹必须还不存在</strong>；已经存在就会报错。<code>copytree</code> 的 “tree” 就是目录树的 tree。</p>
+<article class="exercise quiz" data-exercise="check-2" data-hint="复制整棵目录树要用 copytree；copy 只用于单个文件，move 是移动而不是复制。" data-success="答对了：shutil.copytree(原文件夹, 新文件夹) 会把整个文件夹和子文件夹一起复制。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>文件夹 <code>photos</code> 里还有 <code>cats</code>、<code>dogs</code> 两个子文件夹。现在想把整棵 <code>photos</code> 复制成一个还<strong>不存在</strong>的文件夹 <code>photos_backup</code>，应该用哪一行？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>shutil.copy('photos', 'photos_backup')</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>shutil.move('photos', 'photos_backup')</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>shutil.copytree('photos', 'photos_backup')</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>shutil.copytree('photos_backup', 'photos')</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>shutil.copytree('photos', 'photos_backup')</code> 会新建 <code>photos_backup</code>，并把 <code>photos</code> 的文件、<code>cats</code> 和 <code>dogs</code> 一起复制进去。<code>copy()</code> 用于单个文件，<code>move()</code> 会把原文件夹挪走，D 选项还把源和目标写反了。</p></div></article>
+<p><strong>移动或改名</strong>用 <code>shutil.move(原位置, 新位置)</code>。它是<strong>移动</strong>：原位置不再保留，文件或文件夹出现在新位置。把同一文件夹里的文件写到一个新名字，就实现了改名。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>先准备目标文件夹，再移动或改名</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">import os
+import shutil
+
+# 只在你自己的练习文件夹里试；完整的临时沙盒示例在下面的 03 节
+os.makedirs('archive', exist_ok=True)       # 先把目标文件夹准备好
+shutil.move('draft.txt', 'archive')          # archive 里多出 draft.txt
+shutil.move('archive/draft.txt', 'archive/draft_final.txt')  # 原地改名</code></pre></figure>
+<p>第一条 <code>move</code> 把 <code>draft.txt</code> 放进已经存在的 <code>archive</code> 文件夹，并保留原名；第二条把它在 <code>archive</code> 里改名为 <code>draft_final.txt</code>。第二条执行后，<code>archive/draft.txt</code> 这个旧名字就不存在了。</p>
+<div class="callout"><span class="callout-title">move 的两个坑</span><p><strong>目标文件夹不存在：</strong><code>shutil.move('draft.txt', 'archive')</code> 不会创建 archive 文件夹，而是把 draft.txt 改名为一个叫 archive 的文件（连扩展名也没了）。先 <code>os.makedirs('archive', exist_ok=True)</code>，再移动。</p><p><strong>目标里已有同名文件：</strong>教材说旧版可能直接覆盖；本课在 Windows + Python 3.12 的临时沙盒里实测，会抛出 <code>shutil.Error: Destination path ... already exists</code>，原文件不动。不同版本可能不同，所以移动前先用 <code>os.path.exists()</code> 检查目标，别依赖“会不会覆盖”。</p></div>
+<article class="exercise quiz" data-exercise="check-3" data-hint="目标位置不存在时，move 会把第二个参数当成“新名字”，而不是“要新建的文件夹”。" data-success="答对了：draft.txt 被改名成名为 archive 的文件，它现在是一个没有扩展名的文件。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>当前文件夹里只有 <code>draft.txt</code>，没有叫 <code>archive</code> 的文件夹。执行下面的代码后，最可能看到什么？</h3><pre class="prompt-code">shutil.move('draft.txt', 'archive')</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>多出一个名为 archive 的文件，draft.txt 不见了</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>多出一个 archive 文件夹，里面躺着 draft.txt</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>原文件还在，还多出一份 archive/draft.txt</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>程序报错，提示找不到 archive 文件夹</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>shutil.move()</code> 发现 <code>archive</code> 不是已存在的文件夹，就把第二个参数当作新文件名，于是 <code>draft.txt</code> 被改名为 <code>archive</code>。想放进文件夹，先用 <code>os.makedirs('archive', exist_ok=True)</code> 把目标文件夹准备好。</p></div></article>
+</section>
+<section class="chapter" id="delete-walk" aria-labelledby="h-delete-walk"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">删除与遍历 · 约 8 分钟</p><h2 id="h-delete-walk">删除前先彩排，遍历交给 os.walk()</h2><p class="sec-dek">删除函数不会弹出“确定吗？”。先认清谁永久、谁进回收站，再让 os.walk() 带你逐层查看。</p></div></header>
+<p class="lead">文件管理也有危险动作。先分清哪一个删除会永久消失、哪一个只是送到回收站；想处理每个子文件夹里的文件，则要请出 <code>os.walk()</code>。</p>
+<h3>删除：分清永久与回收站</h3>
+<div class="table-wrap"><table><caption>表 1 · 前三个是 Python 自带的删除；最后一个是第三方库 send2trash。</caption><thead><tr><th>调用</th><th>作用</th><th>能从回收站找回吗</th></tr></thead><tbody><tr><td><code>os.unlink(path)</code></td><td>永久删除一个文件</td><td>不能</td></tr>
+<tr><td><code>os.rmdir(path)</code></td><td>删除一个空文件夹；文件夹非空时不能删</td><td>不能</td></tr>
+<tr><td><code>shutil.rmtree(path)</code></td><td>永久删除整个文件夹，连同所有子文件夹和文件</td><td>不能</td></tr>
+<tr><td><code>send2trash.send2trash(path)</code></td><td>把文件或文件夹送到系统回收站（先安装第三方库）</td><td>通常可由你手动还原</td></tr></tbody></table></div>
+<p><code>send2trash</code> 不是 Python 自带的。本课验证所用的 Python 3.12 环境没有预装它；要用时，请在终端运行 <code>pip install send2trash</code>，安装成功后再 <code>import send2trash</code>。它把目标送进回收站，之后可由你手动还原；<code>send2trash()</code> 自己不能从回收站取回文件。回收站没清空前，它也不会释放磁盘空间。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>演示：send2trash 需要先安装（本课不实际运行）</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3"># 先安装：pip install send2trash
+import send2trash
+
+# 演示：真的运行会把文件送进回收站；本课不实际执行。
+send2trash.send2trash('旧草稿.txt')</code></pre></figure>
+<div class="callout callout--teal"><span class="callout-title">删除前的安全彩排</span><p><strong>1. 先只在练习沙盒里试。</strong>确认目标路径是你自己创建、可以丢弃的目录；不要拿桌面或整个磁盘路径练手。</p><p><strong>2. 先让程序只打印、不删除。</strong>把真正删除的那一行前面加 <code>#</code> 注释掉，运行带 <code>print()</code> 的版本；核对清单后，再取消注释。</p><p><strong>3. 能用回收站就用 <code>send2trash</code>。</strong>只有确实要释放空间、并且已经确认清单时，才用 <code>shutil.rmtree()</code> 这类永久删除。</p></div>
+<article class="exercise quiz" data-exercise="check-4" data-hint="rmtree 的 tree 就是“树”：它会把整棵目录树一起删掉；rmdir 只能删空文件夹。" data-success="答对了：shutil.rmtree() 递归删除整棵目录树，而且不可恢复。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>关于删除文件或文件夹，下面哪个说法正确？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>os.rmdir() 能把里面有文件的文件夹一次删空</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>shutil.rmtree() 删除前会询问是否确认</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>send2trash 删除的文件会永久消失，无法恢复</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>shutil.rmtree() 会连同子文件夹和文件一起永久删除</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>os.rmdir()</code> 只能删空文件夹；<code>shutil.rmtree()</code> 不确认，直接永久删除整个文件夹及其内容；<code>send2trash</code> 会把东西送进回收站，让你可以手动还原，但它不能从回收站取回文件，也不释放磁盘空间。</p></div></article>
+<h3>遍历：os.walk() 逐层交出三样东西</h3>
+<p><code>os.walk(路径)</code> 是 Python 自带的目录树遍历工具。把它放在 for 循环里，每一轮它会交出三个值：</p>
+<div class="table-wrap"><table><caption>表 2 · 每一轮 os.walk() 交出的三个值。</caption><thead><tr><th>变量名（可自取）</th><th>它是什么</th></tr></thead><tbody><tr><td><code>folder</code></td><td>当前这一轮的文件夹路径（字符串）</td></tr>
+<tr><td><code>subfolders</code></td><td>当前文件夹里子文件夹的名字列表</td></tr>
+<tr><td><code>filenames</code></td><td>当前文件夹里文件的名字列表（只有名字，不是路径）</td></tr></tbody></table></div>
+<p>它默认从上往下一层层走，自动进入每个子文件夹，而且不会改变程序的当前工作目录。注意 <code>filenames</code> 里只有名字——要打开或复制时，用 <code>os.path.join(folder, name)</code> 把它拼回完整路径。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>示例：假设当前目录下有 资料/ 目录树（资料/readme.txt 和 资料/旧档/日记.txt）</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">import os
+
+for folder, subfolders, filenames in os.walk('资料'):
+    print('当前文件夹：', folder)
+    print('子文件夹：', subfolders)
+    print('文件：', filenames)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">当前文件夹： 资料
+子文件夹： ['旧档']
+文件： ['readme.txt']
+当前文件夹： 资料\旧档
+子文件夹： []
+文件： ['日记.txt']</pre>
+<p>第二轮 <code>folder</code> 变成了 <code>资料\旧档</code>，<code>subfolders</code> 是空列表：程序已经自动走进去。此时 <code>filenames</code> 里的 <code>日记.txt</code> 只是名字，并不是完整路径；要得到完整路径，还得用 <code>os.path.join(folder, name)</code>。</p>
+</section>
+<section class="chapter" id="project" aria-labelledby="h-project"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">动手写 · 约 8 分钟</p><h2 id="h-project">小项目：在沙盒里彩排一次文件整理</h2><p class="sec-dek">运行完整程序：它向系统借一个临时文件夹，把复制、改名、遍历和一小步删除全排练一遍，退出时自动清理。</p></div></header>
+<p class="lead">下面这个完整程序可以反复运行，不会碰你的真实文件。它用 <code>tempfile.TemporaryDirectory()</code> 向系统借一个全新的临时文件夹，把所有动作都限制在里面；离开 <code>with</code> 代码块时，临时文件夹会自动删除。</p>
+<ol class="steps"><li><p><strong>先读流程：</strong>建出 <code>reports</code> 目录树 → <code>shutil.copy()</code> 复制单个文件 → <code>shutil.copytree()</code> 复制整棵树 → 在副本里用 <code>shutil.move()</code> 改名 → 用 <code>os.walk()</code> 列出副本文件 → 只删除沙盒里的 <code>scratch</code>。</p></li><li><p><strong>运行：</strong>打开<a href="../practice/0020-file-organization.py">本课示例文件</a>，保存到自己的练习文件夹，或直接在课程目录里运行 <code>python 0020-file-organization.py</code>。</p></li><li><p><strong>核对输出：</strong>和下面终端里的结果逐行对照。</p></li><li><p><strong>改一次再运行：</strong>把 <code>summary_copy.txt</code> 改成 <code>summary_copy_2.txt</code>，先预测哪一行输出会变，再运行验证。</p></li></ol>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>0020-file-organization.py · 完整程序（只在临时沙盒里操作）</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">&quot;&quot;&quot;第 20 课示例：在临时沙盒里练习复制、移动、改名和遍历。
+
+运行：python 0020-file-organization.py
+所有操作都发生在 tempfile.TemporaryDirectory() 创建的临时文件夹里，
+程序退出时它会自动清理，不会碰你的真实文件。
+&quot;&quot;&quot;
+
+import os
+import shutil
+import tempfile
+
+
+def show_path(path, start):
+    &quot;&quot;&quot;把绝对路径变成适合在屏幕上看的相对路径。&quot;&quot;&quot;
+    return os.path.relpath(path, start).replace(os.sep, &quot;/&quot;)
+
+
+with tempfile.TemporaryDirectory() as sandbox:
+    reports = os.path.join(sandbox, &quot;reports&quot;)
+    march = os.path.join(reports, &quot;2024&quot;, &quot;march&quot;)
+    drafts = os.path.join(reports, &quot;drafts&quot;)
+    os.makedirs(march)
+    os.makedirs(drafts)
+
+    def write_file(path, text):
+        with open(path, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+            f.write(text)
+
+    write_file(os.path.join(reports, &quot;summary.txt&quot;), &quot;summary&quot;)
+    write_file(os.path.join(march, &quot;sales.txt&quot;), &quot;sales&quot;)
+    write_file(os.path.join(drafts, &quot;old.txt&quot;), &quot;draft&quot;)
+
+    # 1. copy：复制单个文件，并给它一个新名字。
+    copied = shutil.copy(
+        os.path.join(reports, &quot;summary.txt&quot;),
+        os.path.join(sandbox, &quot;summary_copy.txt&quot;),
+    )
+    print(&quot;复制单个文件：&quot;, show_path(copied, sandbox))
+
+    # 2. copytree：把整棵 reports 文件夹复制成 reports_backup。
+    clone = os.path.join(sandbox, &quot;reports_backup&quot;)
+    shutil.copytree(reports, clone)
+    print(&quot;复制整棵目录树：&quot;, os.path.basename(clone))
+
+    # 3. move：在副本里把 old.txt 改名为 archive.txt。
+    old = os.path.join(clone, &quot;drafts&quot;, &quot;old.txt&quot;)
+    new = os.path.join(clone, &quot;drafts&quot;, &quot;archive.txt&quot;)
+    shutil.move(old, new)
+    print(&quot;改名后：&quot;, show_path(new, sandbox))
+
+    # 4. os.walk：逐层访问 clone 里的每个文件夹。
+    print(&quot;副本里的文件：&quot;)
+    for folder, subfolders, filenames in os.walk(clone):
+        subfolders.sort()
+        for name in sorted(filenames):
+            print(&quot; &quot;, show_path(os.path.join(folder, name), clone))
+
+    # 5. rmtree：只删除自己刚创建的 scratch 文件夹。
+    scratch = os.path.join(sandbox, &quot;scratch&quot;)
+    os.makedirs(scratch)
+    write_file(os.path.join(scratch, &quot;junk.txt&quot;), &quot;junk&quot;)
+    print(&quot;准备删除（仅在沙盒内）：&quot;, show_path(scratch, sandbox))
+    shutil.rmtree(scratch)
+    print(&quot;scratch 还在吗？&quot;, os.path.exists(scratch))
+
+print(&quot;临时沙盒已自动清理。&quot;)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">复制单个文件： summary_copy.txt
+复制整棵目录树： reports_backup
+改名后： reports_backup/drafts/archive.txt
+副本里的文件：
+  summary.txt
+  2024/march/sales.txt
+  drafts/archive.txt
+准备删除（仅在沙盒内）： scratch
+scratch 还在吗？ False
+临时沙盒已自动清理。</pre>
+<p>对照着看：原来的 <code>reports/summary.txt</code> 还在，<code>summary_copy.txt</code> 是它的副本；<code>reports_backup</code> 完整保留了目录结构；<code>move</code> 的改名只发生在副本里。<code>os.walk()</code> 走过了 <code>2024/march</code> 和 <code>drafts</code>，每一轮都是用 <code>os.path.join(folder, name)</code> 把“文件夹路径 + 文件名”拼回完整路径，再打印成相对路径。</p>
+<article class="exercise answer-check" data-exercise="check-5" data-answers="os.path.join(folder, name)||folder + os.sep + name||f'{folder}/{name}'||f&quot;{folder}/{name}&quot;||f'{folder}{os.sep}{name}'||f&quot;{folder}{os.sep}{name}&quot;" data-hint="folder 是当前文件夹路径，name 只是文件名。用 os.path.join() 把两段拼成完整路径。" data-success="正确。os.path.join(folder, name) 会按系统分隔符拼出完整路径，再交给 print()。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3><code>os.walk('notes')</code> 会把 <code>notes</code> 里的每一层子文件夹都走一遍。下面程序想打印每个 <code>.txt</code> 文件的完整路径，横线处应填什么？</h3><pre class="question-code">for folder, subfolders, filenames in os.walk('notes'):
+    for name in filenames:
+        if name.endswith('.txt'):
+            print(____________________)</pre><form class="answer-form" novalidate><input id="input-check-5" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="写出拼接完整路径的表达式" aria-label="填写把 folder 和 name 拼成完整路径的表达式" aria-describedby="feedback-check-5"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-5" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">用 <code>os.path.join(folder, name)</code> 最稳妥：<code>folder</code> 是文件夹路径，<code>name</code> 只是文件名。</p></article>
+<p>想再走一步？在 <code>for name in filenames:</code> 里加一个 <code>if name.endswith('.txt'):</code>，就能只列出文本文件。把 <code>copy</code> 换成 <code>move</code> 时，记得原位置会少掉文件——所以先想清楚你要的是“留一份”还是“搬走”。</p>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，节奏由你定</h2><p class="sec-dek">复制留一份，移动换位置；删除先彩排，遍历靠 os.walk()。下次整理硬盘前，先想起这四句话。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>复制：copy 与 copytree</b><p><code>shutil.copy()</code> 复制一个文件；<code>shutil.copytree()</code> 复制整棵文件夹。前者保留原文件，后者要求新文件夹名还不存在。</p></div><div class="recap-card"><b>移动：move 也是改名</b><p><code>shutil.move()</code> 把东西挪走。目标文件夹不存在时，第二个参数会被当成新名字；移动前先 <code>os.makedirs(..., exist_ok=True)</code>，并检查有没有同名文件。</p></div><div class="recap-card"><b>删除与遍历</b><p><code>os.unlink</code> 删文件、<code>os.rmdir</code> 只删空文件夹、<code>shutil.rmtree</code> 永久删整棵树；<code>send2trash</code> 送回收站但要先安装。<code>os.walk()</code> 每轮交出 folder、subfolders、filenames。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课把今天的工具放进 ZIP 项目：用 zipfile 读、解、建压缩包，再用 shutil.move() 批量改日期名、用 os.walk() 做带编号的备份。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>本课不设打卡，按自己的节奏学就好。如果想把彩排清单用到真实文件夹上，先停一下问自己：目标路径对吗？里面已有同名文件吗？要不要先备份？拿不准就把目录树和代码记到学习笔记里。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0021-zip-and-file-projects.html">下一课：压缩、改名与备份项目 →</a></h3><p>把今天学的复制、改名和 os.walk() 组合起来：用 zipfile 读、解、建 ZIP，再做两个项目——批量改日期文件名，给文件夹做带编号的 ZIP 备份。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>为什么 <code>move</code> 把文件改名叫了 <code>archive</code>？为什么 <code>os.walk()</code> 的 <code>filenames</code> 不能直接交给 <code>open()</code>？把你拼接后的路径或报错记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">主教材 · PDF 第 179–186 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter9" target="_blank" rel="noopener">Chapter 9 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>B：shelfFile['cats'] = cats，再调用 shelfFile.close()。</li>
+<li>C：shutil.copytree('photos', 'photos_backup')</li>
+<li>A：多出一个名为 archive 的文件，draft.txt 不见了。</li>
+<li>D：shutil.rmtree() 会连同子文件夹和文件一起永久删除。</li>
+<li>os.path.join(folder, name)（或等价的路径拼接写法）</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 23 课 · Web 抓取：requests 与 BeautifulSoup | Python 自动化课堂</title>
+  <meta name="description" content="不用自己开浏览器：用 requests 把网页下载到程序里，再用 BeautifulSoup 把需要的文字和链接挑出来。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0023-web-requests-soup">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0022-debugging.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 23 · 教材第 11 章 · §11.1–11.7</p>
+            <h1 id="lesson-title">让 Python<br><span class="accent">替你上网取数</span></h1>
+            <p class="hero-deck">不用自己开浏览器：用 requests 把网页下载到程序里，再用 BeautifulSoup 把需要的文字和链接挑出来。</p>
+            <div class="hero-meta"><span><b>25–30</b> 分钟</span><span><b>2</b> 个第三方库</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">23</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">下载一个网页，并从中取出页面标题和链接。</p><p>认识 webbrowser、requests、BeautifulSoup 的分工；会把响应按块保存成文件，也会用 CSS 选择器找到元素、读出文字和属性。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会下载<br>会提取</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：先接住一个小异常</a>
+<a href="#requests">01　requests：下载与保存</a>
+<a href="#soup">02　BeautifulSoup：选元素、读属性</a>
+<a href="#project">03　项目：Lucky 与 XKCD 下载</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 211 页<br><a href="https://automatetheboringstuff.com/1e/chapter11" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">先用一题，把上一课的错误处理叫回来</h2><p class="sec-dek">第 22 课学了用 try / except 接住异常。今天的抓取也会出错，正好接着用。</p></div></header>
+<p>上一课（第 22 课）我们学用 <code>try / except</code> 接住异常。今天抓网页也会出错：网址写错、断网、页面搬家。先回头看一眼：异常抛出后，程序往哪里走？</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="raise 抛出异常后，try 中剩下的语句会被跳过；匹配的 except 接住后，程序继续往下走。" data-success="答对了：开始 → 接住了 → 结束。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 第 22 课</span><span class="exercise-state">待尝试</span></div><h3>第 22 课热身：这段程序会按什么顺序显示文字？</h3><pre class="prompt-code">try:
+    print('开始')
+    raise Exception('坏了')
+except Exception:
+    print('接住了')
+print('结束')</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>开始 → 结束</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>开始 → 接住了 → 结束</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>开始 → 坏了 → 接住了 → 结束</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>接住了 → 结束</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>print('开始')</code> 先执行；<code>raise Exception('坏了')</code> 抛出异常，<code>try</code> 中余下部分不再执行，控制权交给匹配的 <code>except Exception</code>，于是打印“接住了”。异常处理完后，程序继续打印“结束”。</p></div></article>
+<p class="code-note">不记得 <code>try / except</code> 了？回看<a href="0022-debugging.html">第 22 课：调试</a>。下面抓网页时，我们会再见到它。</p>
+</section>
+<section class="chapter" id="requests" aria-labelledby="h-requests"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">核心一 · 约 8 分钟</p><h2 id="h-requests">requests：把网页下载到程序里</h2><p class="sec-dek">webbrowser 只负责打开页面，requests 才会把内容交到程序手里。学会看状态码、取文本、按块存盘。</p></div></header>
+<p class="lead">第 11 章有四个工具，分工很清楚：</p>
+<div class="table-wrap"><table><caption>表 1 · 四个工具，各管一段。</caption><thead><tr><th>工具</th><th>它负责什么</th><th>你先记住这一句</th></tr></thead><tbody><tr><td><code>webbrowser</code></td><td>打开系统浏览器，跳到网址</td><td><code>webbrowser.open(url)</code> 只负责“打开”</td></tr>
+<tr><td><code>requests</code></td><td>从网上下载网页和文件</td><td><code>requests.get(url)</code> 把响应交给你</td></tr>
+<tr><td><code>BeautifulSoup</code></td><td>解析 HTML，找出元素</td><td><code>soup.select(...)</code> 挑出文字和链接</td></tr>
+<tr><td><code>selenium</code></td><td>启动并操控真正的浏览器</td><td>下一课：点击、填表、按特殊键</td></tr></tbody></table></div>
+<p>先用 <code>webbrowser</code> 热个身：<code>webbrowser.open('https://inventwithpython.com/')</code> 会让浏览器打开这个网址。它不把网页文字交给程序，所以想拿数据还得请 <code>requests</code> 出场。</p>
+<h3>小项目：mapIt —— 把命令行里的地址变成地图</h3>
+<p>教材 §11.1 的 mapIt 只有几行：从命令行拿到地址，拼进 Google 地图网址，再用 webbrowser 打开。<strong>命令行参数</strong>就是运行脚本时跟在文件名后面的词，例如 <code>python mapIt.py 870 Valencia St, San Francisco</code> 里的那些地址片段。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>mapIt.py 的核心：读命令行地址，打开地图</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">import sys, webbrowser
+
+address = ' '.join(sys.argv[1:])
+webbrowser.open('https://www.google.com/maps/place/' + address)</code></pre></figure>
+<p>运行后，<code>sys.argv[0]</code> 是脚本名，<code>sys.argv[1:]</code> 才是后面的地址片段；<code>' '.join(...)</code> 用空格把它们拼回一个地址，<code>webbrowser.open(...)</code> 把地址接进地图网址并打开浏览器。直接按 F5 没有参数，<code>sys.argv[1:]</code> 是空列表，所以要<strong>在终端带地址运行</strong>。书里还会在无参数时用 <code>pyperclip.paste()</code> 读剪贴板——先写 <code>if len(sys.argv) > 1:</code> 判断有没有参数。</p>
+<div class="callout callout--teal"><span class="callout-title">先装好，再导入</span><p>在终端运行 <code>pip install requests beautifulsoup4</code>。安装名是 <code>beautifulsoup4</code>，导入时却写 <code>import bs4</code>。装完后，在 Python 交互环境里输入 <code>import requests, bs4</code>：没有报错，就装好了。</p></div>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>下载《罗密欧与朱丽叶》的纯文本，看看 Response 里有什么</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">import requests
+
+url = 'https://www.gutenberg.org/cache/epub/1112/pg1112.txt'
+res = requests.get(url)
+res.raise_for_status()
+
+print(res.status_code)
+print(len(res.text))
+print(res.text[:60])</code></pre></figure>
+<p><code>requests.get(url)</code> 返回一个 <strong>Response 对象</strong>。“响应”就是服务器给你的回应：状态码、正文、原始字节都在里面。<code>res.status_code</code> 是 HTTP 状态码，200（也就是 <code>requests.codes.ok</code>）表示成功；<code>res.text</code> 是把正文解码后的字符串，所以能用 <code>len()</code> 量长度、用 <code>res.text[:60]</code> 取前 60 个字符。网页会更新，具体数字以你运行时为准。</p>
+<div class="callout"><span class="callout-title">在 get() 后面马上检查</span><p><code>res.raise_for_status()</code> 在状态码表示失败（例如 404 Not Found）时抛出异常；成功时什么也不做。想自己处理错误，就把它放进 <code>try / except</code>：<code>try: res.raise_for_status()</code>，出错时在 <code>except</code> 里打印原因。书里总是在 get() 后马上调用它。</p></div>
+<p>保存也有固定套路：用 <code>'wb'</code>（二进制写）打开文件，把 <code>res.iter_content(100000)</code> 每次给出的最多 100000 字节写进去，最后关闭文件。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>按块下载并保存：用 wb 模式写入 bytes</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">import requests
+
+res = requests.get('https://www.gutenberg.org/cache/epub/1112/pg1112.txt')
+res.raise_for_status()
+
+with open('RomeoAndJuliet.txt', 'wb') as f:
+    for chunk in res.iter_content(100000):
+        f.write(chunk)
+print('保存完毕。')</code></pre></figure>
+<p>书里写成 <code>playFile = open(..., 'wb')</code>、循环结束后 <code>playFile.close()</code>；<code>with</code> 会在代码块结束时自动关闭文件。<code>iter_content()</code> 给的是 <code>bytes</code>（字节），所以文件要用 <code>'wb'</code> 打开。每次只取一块，文件再大也不会一口气占满内存。</p>
+<article class="exercise quiz" data-exercise="check-2" data-hint="get() 交给你一个装满服务器回应的“包裹”；状态码、正文，读一读它的属性才拿得到。" data-success="答对了：返回值是 Response 对象，res.text 才是网页的文本字符串。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>下面哪一句最准确地说出了 <code>requests.get(url)</code> 返回的东西？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>网页的 HTML 字符串，可直接交给 select()</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>已经启动的浏览器窗口，可用 click() 点击</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>文件对象，必须用 .read() 才能取出文本</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>Response 对象；网页文本放在 .text 里</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>requests.get(url)</code> 返回 <code>Response</code> 对象：<code>res.status_code</code> 看状态码，<code>res.text</code> 取文本，<code>res.iter_content()</code> 按块取字节。要把 <code>res.text</code> 交给 <code>BeautifulSoup</code>，才会得到可查询的 soup。</p></div></article>
+<article class="exercise answer-check" data-exercise="check-3" data-answers="iter_content||.iter_content||res.iter_content" data-hint="不是 .text，也不是 .content：找那个“每次给一块”的方法。名字里有 iter 和 content。" data-success="正确：res.iter_content(100000) 每轮给出最多 100000 字节的 bytes，交给 f.write 写进用 wb 打开的文件。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>补全这一行，让下载的数据每次取 100000 字节写进文件。</h3><pre class="question-code">for chunk in res.________(100000):
+    f.write(chunk)</pre><form class="answer-form" novalidate><input id="input-check-3" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="只写方法名" aria-label="填写 Response 按块取字节的方法名" aria-describedby="feedback-check-3"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-3" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">名字里有 iter（逐次）和 content（内容），中间用下划线。只写方法名，不用加括号。</p></article>
+</section>
+<section class="chapter" id="soup" aria-labelledby="h-soup"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">核心二 · 约 8 分钟</p><h2 id="h-soup">BeautifulSoup：在 HTML 里按图索骥</h2><p class="sec-dek">HTML 用标签描述内容。交给 BeautifulSoup 解析后，用 CSS 选择器找标签，再读文字或属性。</p></div></header>
+<p class="lead">下载回来的 <code>res.text</code> 只是字符串。要在一堆尖括号里稳准地找到内容，交给 <code>BeautifulSoup</code> 解析——书里特别提醒：别用正则表达式硬拆 HTML。</p>
+<p>HTML 中的很多元素由开始标签和结束标签围起来（例如 <code>&lt;p&gt;</code> 和 <code>&lt;/p&gt;</code>）；标签里的 <code>class</code>、<code>id</code>、<code>href</code> 叫属性。id 在页面中应当唯一，最适合定位；class 可以出现在多个元素上。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>一段可以放进字符串的 HTML（改自教材的示例）</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">html = '''&lt;html&gt;
+  &lt;body&gt;
+    &lt;p class=&quot;slogan&quot;&gt;Learn Python the easy way!&lt;/p&gt;
+    &lt;p&gt;By &lt;span id=&quot;author&quot;&gt;Al Sweigart&lt;/span&gt;&lt;/p&gt;
+    &lt;a class=&quot;book&quot; href=&quot;/python&quot;&gt;Python 入门&lt;/a&gt;
+  &lt;/body&gt;
+&lt;/html&gt;'''</code></pre></figure>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>创建 soup，用 select 找元素，再读文字和属性</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">import bs4
+
+soup = bs4.BeautifulSoup(html, 'html.parser')
+
+span = soup.select('#author')[0]
+print(span.get_text())
+print(span.attrs)
+
+link = soup.select('a.book')[0]
+print(link.get('href'))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">Al Sweigart
+{'id': 'author'}
+/python</pre>
+<p><code>BeautifulSoup(html, 'html.parser')</code> 把字符串变成可查询的 soup 对象。第二个参数是解析器名，用 Python 自带的 <code>'html.parser'</code> 就行（书里省略了它，新版本的 bs4 会给出警告）。<code>select()</code> 返回列表：<code>select('#author')</code> 按 id 找到 span，<code>[0]</code> 取第一个 Tag。<code>get_text()</code> 取标签里的文字，<code>attrs</code> 是所有属性组成的字典，<code>get('href')</code> 取单个属性的值（没有这个属性时返回 <code>None</code>）。</p>
+<div class="table-wrap"><table><caption>表 2 · 教材表 11-2 里最常用的 CSS 选择器。</caption><thead><tr><th>传给 select() 的写法</th><th>会选中什么</th></tr></thead><tbody><tr><td><code>soup.select('div')</code></td><td>所有 <code>&lt;div&gt;</code> 元素</td></tr>
+<tr><td><code>soup.select('#author')</code></td><td><code>id="author"</code> 的那个元素</td></tr>
+<tr><td><code>soup.select('.notice')</code></td><td><code>class</code> 里含 <code>notice</code> 的所有元素</td></tr>
+<tr><td><code>soup.select('div span')</code></td><td><code>&lt;div&gt;</code> 里面（不论层级）的所有 <code>&lt;span&gt;</code></td></tr>
+<tr><td><code>soup.select('div &gt; span')</code></td><td>只选 <code>&lt;div&gt;</code> 的直接子元素 <code>&lt;span&gt;</code></td></tr>
+<tr><td><code>soup.select('input[name]')</code></td><td>带 <code>name</code> 属性的 <code>&lt;input&gt;</code>（值不限）</td></tr>
+<tr><td><code>soup.select('input[type="button"]')</code></td><td><code>type="button"</code> 的 <code>&lt;input&gt;</code></td></tr></tbody></table></div>
+<p><code>select()</code> 的结果永远是列表：没有匹配就是空列表 <code>[]</code>。对空列表写 <code>[0]</code> 会得到 <code>IndexError</code>，所以先检查，或用 <code>if</code> 分支处理找不到的情况。书里有时写 <code>getText()</code> 或 <code>.text</code>，和 <code>get_text()</code> 一样能取文字。</p>
+<div class="callout callout--teal"><span class="callout-title">选择器从哪来？</span><p>在浏览器打开目标网页，右键选择“查看网页源代码”；或按 F12 打开开发者工具，用 Inspect（检查）点中想抓的文字，看外层标签的标签名、id、class。先确认页面现在的 HTML 结构，再写选择器，不要凭猜测。书里这一段用了“查看天气页 → Inspect 温度元素”的例子。</p></div>
+<article class="exercise quiz" data-exercise="check-4" data-hint="select('a.book') 选中的是带 class=&quot;book&quot; 的 &lt;a&gt; 标签；get('href') 取的是它的 href 属性值。" data-success="答对了：/python。select 先找到标签，get('href') 再取出链接地址。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>这段程序会显示什么？</h3><pre class="prompt-code">html = '&lt;a class=&quot;book&quot; href=&quot;/python&quot;&gt;Python 入门&lt;/a&gt;'
+soup = bs4.BeautifulSoup(html, 'html.parser')
+link = soup.select('a.book')[0]
+print(link.get('href'))</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>Python 入门</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>href</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>/python</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>None</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>select('a.book')</code> 返回列表，<code>[0]</code> 拿到第一个 Tag。对它调用 <code>get('href')</code>，得到属性值 <code>/python</code>；<code>get_text()</code> 才会得到“Python 入门”。</p></div></article>
+</section>
+<section class="chapter" id="project" aria-labelledby="h-project"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">项目 · 约 10 分钟</p><h2 id="h-project">把选择器用起来：从搜索结果到整站漫画</h2><p class="sec-dek">下载 → 解析 → 取链接 → 再下载。看两个教材项目怎样装起本课的零件，再运行离线练习。</p></div></header>
+<p class="lead">单页下载和选元素只是零件。教材里有两个项目把它们串起来：Lucky 把搜索结果的前几个链接开成浏览器标签页；XKCD 则沿着“Prev（上一张）”一路下载漫画。</p>
+<h3>项目一：Lucky（“I’m Feeling Lucky”）—— 打开前几个搜索结果</h3>
+<p>用法是终端里输入 <code>python lucky.py python tutorials</code>。程序先把命令行参数拼成搜索词，用 requests 下载结果页，用 BeautifulSoup 选出结果链接，再用 webbrowser 为前几个链接各开一个标签页。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>Lucky 的核心流程（把书的旧地址换成了 https + params）</span><button class="copy-btn" type="button" data-copy="#code-6">复制代码</button></figcaption><pre><code id="code-6">import sys, webbrowser
+import requests, bs4
+
+res = requests.get('https://www.google.com/search',
+                   params={'q': ' '.join(sys.argv[1:])})
+res.raise_for_status()
+soup = bs4.BeautifulSoup(res.text, 'html.parser')
+
+linkElems = soup.select('.r a')
+numOpen = min(5, len(linkElems))
+for i in range(numOpen):
+    webbrowser.open('https://www.google.com' + linkElems[i].get('href'))</code></pre></figure>
+<div class="callout"><span class="callout-title">书里的选择器今天可能已经失效</span><p>这本教材的英文原版出版于 2015 年，<code>.r a</code> 是当年 Google 搜索结果页的结构。搜索页早已改版，照抄运行时 <code>linkElems</code> 很可能是空列表，于是一个标签页也不开。这不是你写错了，是网页变了。真实抓取前要用开发者工具核对当前页面，并遵守网站的 robots.txt 与使用条款，不频繁请求。</p></div>
+<p>这段代码真正要学的是：<code>min(5, len(linkElems))</code> 保证最多打开 5 个（结果不足 5 个就全开）；<code>linkElems[i].get('href')</code> 取出链接地址；<code>webbrowser.open(...)</code> 打开标签页。书里原本用字符串拼接出查询网址，这里用 requests 的 <code>params</code> 让库帮忙编码空格等字符。</p>
+<h3>项目二：XKCD —— 沿着 Prev 链接一直下载</h3>
+<p>XKCD 漫画的每一页都有“上一张”链接；第一张漫画的 Prev 链接的 <code>href</code> 是 <code>#</code>。于是可以循环：下载当前页 → 找到漫画图片地址并保存 → 找到 Prev 链接 → 如果 href 是 # 就 break，否则把 url 换成它 → 继续下一轮。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>按书中结构写成的一版：先判断 href == '#' 再 urljoin</span><button class="copy-btn" type="button" data-copy="#code-7">复制代码</button></figcaption><pre><code id="code-7">import os, requests, bs4
+from urllib.parse import urljoin
+
+url = 'https://xkcd.com'
+os.makedirs('xkcd', exist_ok=True)
+
+while True:
+    print('下载页面：', url)
+    res = requests.get(url)
+    res.raise_for_status()
+    soup = bs4.BeautifulSoup(res.text, 'html.parser')
+
+    comicElem = soup.select('#comic img')
+    if comicElem == []:
+        print('这一页没有普通漫画图片，跳过。')
+    else:
+        comicUrl = urljoin('https://xkcd.com', comicElem[0].get('src'))
+        res = requests.get(comicUrl)
+        res.raise_for_status()
+        name = os.path.basename(comicUrl)
+        with open(os.path.join('xkcd', name), 'wb') as f:
+            for chunk in res.iter_content(100000):
+                f.write(chunk)
+
+    prevLink = soup.select('a[rel=&quot;prev&quot;]')[0]
+    href = prevLink.get('href')
+    if href == '#':
+        break
+    url = urljoin('https://xkcd.com', href)
+print('完成。')</code></pre></figure>
+<p>这里用上了今天的全部零件：requests 下载页面和图片；BeautifulSoup 用 <code>'#comic img'</code> 找图片、用 <code>'a[rel="prev"]'</code> 找上一页链接；<code>'wb'</code> 和 <code>iter_content</code> 保存图片。书里写 <code>'http:' + src</code>，是当年的地址形式；现在用 urljoin 更稳，它会自动补好域名和 https。循环开头的 <code>os.makedirs('xkcd', exist_ok=True)</code> 建好保存图片的文件夹（已存在也不报错）；<code>os.path.basename(comicUrl)</code> 从图片地址里取出文件名，<code>os.path.join('xkcd', name)</code> 把它拼成保存路径。还要当心循环出口：在 Python 3.12 里 <code>urljoin('https://xkcd.com', '#')</code> 会丢掉 <code>#</code>，只靠 <code>url.endswith('#')</code> 判断就会死循环。所以这里先取 <code>href</code>，<code>if href == '#': break</code>，不是 # 时才 urljoin。</p>
+<div class="callout"><span class="callout-title">先小范围试，别一上来就下载整站</span><p>这段程序会一直沿着 Prev 走到底，可能发出几百次请求并把很多图片写到硬盘。第一次先只试一页，或用 <code>print</code> 看清地址再下载；遇到 <code>comicElem == []</code> 就跳过，避免对空列表取 <code>[0]</code>。网站结构也可能改版，运行前先用开发者工具确认选择器。</p></div>
+<h3>轮到你：先离线跑通两个练习</h3>
+<ol class="steps"><li><p>在终端进入课程文件夹，运行 <code>python practice/0023-web-requests-soup.py</code>（<a href="../practice/0023-web-requests-soup.py">打开示例文件</a>）。没装库就先运行 <code>pip install requests beautifulsoup4</code>。它默认解析内置的小书架页面，不需要联网。</p></li><li><p>核对输出；再打开这个文件，把 <code>select('#books a.book')</code> 临时改成 <code>select('a')</code> 运行一次，看输出多出的“关于这个小书架”是从哪来的，然后改回来。</p></li><li><p>运行 <code>python practice/0023-xkcd-preview.py</code>（<a href="../practice/0023-xkcd-preview.py">打开示例文件</a>）。它用本地小字典模拟 3 页漫画，把 while True、遇到 href == '#' 就 break，以及“跳过没有图片的页”的分支都预演一遍，不真的联网。</p></li><li><p>想体验真实下载：运行 <code>python practice/0023-download-save.py 网址 文件名</code>（<a href="../practice/0023-download-save.py">打开示例文件</a>），例如 <code>python practice/0023-download-save.py https://example.com page.html</code>。也可以给第一个脚本传网址。是否有网、网页是否允许，取决于你的环境。</p></li></ol>
+<pre class="term" role="group" aria-label="运行输出">页面标题：Python 小书架
+Python 编程快速上手 → /book/1
+流畅的 Python → /book/2</pre>
+<pre class="term" role="group" aria-label="运行输出">正在查看：https://comics.example/3/
+正在查看：https://comics.example/2/
+正在查看：https://comics.example/1/
+这一页没有普通漫画图片，跳过。
+共找到 2 张图片：
+https://img.example/comic3.png
+https://img.example/comic2.png</pre>
+<article class="exercise quiz" data-exercise="check-5" data-hint="先别急着 urljoin：Python 3.12 的 urljoin('https://xkcd.com', '#') 会丢掉 #。修好的代码先检查 href == '#'，成立就 break。" data-success="答对了：href == '#' 时执行 break，跳出循环，不再下载。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>修好的 XKCD 循环每轮末尾先用 <code>href = prevLink.get('href')</code> 取出上一张的链接。当程序走到第一张漫画、<code>href</code> 等于 <code>#</code> 时，接下来会执行什么？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>href == '#' 成立，执行 break 跳出循环</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>把 href 交给 urljoin，得到下一张的网址</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>把 url 设为 '#'，继续下一轮下载</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>程序抛出异常，循环终止并报错退出</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>urljoin('https://xkcd.com', '#')</code> 在 Python 3.12 里返回的是不带 <code>#</code> 的地址；如果靠 <code>while not url.endswith('#')</code> 判断，循环就永远不会停。修好的写法是：先 <code>href = prevLink.get('href')</code>，<code>if href == '#': break</code>，否则才 <code>url = urljoin('https://xkcd.com', href)</code>。</p></div></article>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，节奏由你定</h2><p class="sec-dek">网页是别人的，会改版；下载、解析、存盘这套动作是你的。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>四个工具的分工</b><p><code>webbrowser</code> 打开页面给人看；<code>requests</code> 下载给程序用；<code>BeautifulSoup</code> 解析 HTML；<code>selenium</code> 操控浏览器（下一课）。</p></div><div class="recap-card"><b>下载三步</b><p><code>requests.get(url)</code> → <code>res.raise_for_status()</code> 检查 → 读 <code>res.text</code>；存盘用 <code>'wb'</code> 加 <code>res.iter_content(100000)</code>。</p></div><div class="recap-card"><b>选择器与属性</b><p><code>soup.select('#id')</code>、<code>soup.select('.class')</code> 返回列表；<code>tag.get_text()</code> 取文字，<code>tag.get('href')</code> 取属性。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课：把 requests 换成 Selenium，让 Python 真正打开浏览器，点击、填表、按特殊键。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>先运行离线练习，看到自己的“页面标题”和链接再走。卡住或想贴结果，随时记下来。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0024-selenium-downloads.html">下一课：浏览器自动化：Selenium 与下载项目 →</a></h3><p>当网页要先登录、填表、点按钮才能看到内容时，就让 Selenium 真正替你操控浏览器。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>想把某段 HTML 的选择器找出来？把想抓的网页地址和想找的文字记到学习笔记里，再用开发者工具定位。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材 §11.1–11.7 · PDF 第 211–230 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter11" target="_blank" rel="noopener">Chapter 11 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>开始 → 接住了 → 结束。raise 抛出后直接跳到匹配的 except；except 执行完，再继续后面的语句。</li>
+<li>D：Response 对象；网页文本在它的 .text 里。状态码看 status_code，按块取字节用 iter_content()。</li>
+<li>iter_content。写成 res.iter_content(100000)：每轮拿一块 bytes，再 f.write(chunk)。</li>
+<li>C：/python。select('a.book')[0] 找到 &lt;a&gt; 标签，get('href') 取链接属性。</li>
+<li>A：href == '#' 时执行 break，跳出循环，不再下载。</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

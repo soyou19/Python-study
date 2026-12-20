@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 22 课 · 调试：断言与日志 | Python 自动化课堂</title>
+  <meta name="description" content="零基础 Python 第 22 课：学 raise、traceback.format_exc、assert、logging 与 IDLE 调试器，亲手修好硬币抛掷项目。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0022-debugging">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0021-zip-and-file-projects.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 22 · 教材第 10 章 · §10.1–10.7</p>
+            <h1 id="lesson-title">程序不对？<br><span class="accent">先别猜，去查</span></h1>
+            <p class="hero-deck">程序不会读心，只会照你写的做。结果不对时，学会主动报错、用断言检查假设、用日志记录过程，再用调试器把变量的值看个明白。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>5</b> 个即时检查</span><span><b>1</b> 个硬币调试项目</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">22</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">用断言、日志和调试器，修好硬币抛掷游戏。</p><p>你会用 <code>raise</code> 主动报错，用 <code>traceback.format_exc()</code> 留住线索，用 <code>assert</code> 给假设上锁，用 <code>logging</code> 记录过程，还能在 IDLE 里一步一步查看变量的值。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会报错<br>会找错</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：ZIP 工具箱</a>
+<a href="#raise">01　raise 与反向跟踪</a>
+<a href="#assert-logging">02　assert 与 logging</a>
+<a href="#debugger-project">03　IDLE 调试器与硬币项目</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 195 页<br><a href="https://automatetheboringstuff.com/1e/chapter10" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">先用 1 分钟，把 ZIP 归档带回来</h2><p class="sec-dek">开始调试之前，先回看第 21 课的 ZIP 工具箱：清单、模式与编号备份都还记得吗？</p></div></header>
+<p class="lead">在学调试之前，先做一题第 21 课的小回顾。答错也能马上知道该回看哪一节。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="namelist() 列出所有成员名；extractall() 解压全部；用 w 模式打开已有 ZIP 会清空它，a 模式才是追加。" data-success="答对了：namelist() 返回归档中所有成员名组成的列表。extractall() 解压全部，只解一个成员用 extract()。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>第 21 课的 ZIP 工具箱回来了：下面哪个说法正确？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>namelist() 返回归档中所有成员名组成的列表</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>extractall() 只解压归档里指定的一个成员</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>用 'w' 打开已有 ZIP 会保留原内容并追加</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>'a' 模式会先清空同名 ZIP 再写入新内容</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>namelist()</code> 返回归档中所有成员名组成的列表。<code>extractall(目标文件夹)</code> 解压全部成员，只解一个用 <code>extract(成员名, 目标)</code>。用 <code>'w'</code> 打开已有 ZIP 会清空原内容；<code>'a'</code> 才是保留已有成员、追加新文件。上一课的编号备份就是先找到尚不存在的编号（如 <code>project_3.zip</code>），再用 <code>'w'</code> 新建它，旧备份保持不动。</p></div></article>
+<p>上一课里，我们用 <code>zipfile</code> 读清单、解压、打包，还给备份编号。可一旦文件没进归档、旧备份被覆盖，或者程序干脆报错，我们就得找出原因。这个过程叫<strong>调试</strong>（debugging）。</p>
+<p>程序不会读心，它只会照你写的做。写代码的人每天都在制造和修复<strong>缺陷</strong>（bug），所以别把出错当成「我不行」。本课给你一套找线索的工具箱：</p>
+<div class="table-wrap"><table><caption>表 1 · 本课的调试工具箱</caption><thead><tr><th>工具</th><th>它在什么时候帮你</th></tr></thead><tbody><tr><td><code>raise</code></td><td>发现不对劲，主动停止并说出原因。</td></tr>
+<tr><td><code>traceback.format_exc()</code></td><td>把出错时的反向跟踪收成字符串，留下完整线索。</td></tr>
+<tr><td><code>assert</code></td><td>检查代码此刻必须成立的条件，不成立就立刻失败。</td></tr>
+<tr><td><code>logging</code></td><td>按级别记下运行过程，还能写进文件。</td></tr>
+<tr><td>IDLE 调试器</td><td>一次执行一行，直接查看每个变量的实际值。</td></tr></tbody></table></div>
+<p>下面四节约 27 分钟，最后再用 3 分钟收束。我们按这个顺序走：先学会主动报错和看懂线索，再给假设上锁、给过程留痕，最后用调试器亲手修好一个硬币游戏。</p>
+<p class="code-note">如果第 21 课的 ZIP 模式或成员名让你犹豫，可以回看 <a href="0021-zip-and-file-projects.html#zip-basics">第 21 课：zipfile 的读、解、建</a>；编号备份在 <a href="0021-zip-and-file-projects.html#backup-zip">项目 2：编号 ZIP 备份</a>。</p>
+</section>
+<section class="chapter" id="raise" aria-labelledby="h-raise"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">让错误说清楚 · 约 8 分钟</p><h2 id="h-raise">raise 与反向跟踪：让问题留下线索</h2><p class="sec-dek">走进死胡同时，别让程序带着错误继续跑。主动抛出异常，再读懂反向跟踪给出的位置和顺序。</p></div></header>
+<p class="lead">当 Python 遇到做不下去的事，它会发出<strong>异常</strong>（exception）信号。前面的课里，你已经见过 <code>try</code> / <code>except</code>：它守着一段代码，出错时接住异常，让程序还能继续。今天反过来：由你决定什么时候抛出异常。</p>
+<p>用 <code>raise</code> 语句可以主动抛出异常：关键字 <code>raise</code>、<code>Exception(...)</code> 的调用，再加一句说得清楚的错误消息。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>主动抛出异常（在交互式环境里输入）</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">raise Exception('This is the error message.')</code></pre></figure>
+<p>如果没有 <code>try</code> 接住，程序会停在这一行，并显示 <code>Exception: This is the error message.</code>。更常见的分工是：<strong>函数发现问题并 raise，由调用它的代码用 try / except 决定怎么处理。</strong></p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>split_bill.py · 完整可运行</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">def split_bill(total, people):
+    if people &lt;= 0:
+        raise Exception('人数必须大于 0')
+    return total / people
+
+for n in (4, 0, 2):
+    try:
+        print('每人应付：' + str(split_bill(120, n)) + ' 元')
+    except Exception as err:
+        print('没能计算：' + str(err))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">每人应付：30.0 元
+没能计算：人数必须大于 0
+每人应付：60.0 元</pre>
+<p>看第二轮循环（n = 0）：<code>split_bill</code> 里的条件成立，<code>raise Exception(...)</code> 被执行，函数当场停止，不会继续走到 <code>return</code>。异常向外传给调用处，被 <code>except Exception as err</code> 接住；<code>err</code> 是异常对象，<code>str(err)</code> 取出留给人的消息。接住这一轮之后，循环还能继续处理 n = 2。</p>
+<div class="callout callout--teal"><span class="callout-title">谁抛，谁接？</span>函数发现了问题，但不一定知道该怎么补救——让它 <code>raise</code>，把选择交给调用者。上面的调用者选择打印提示、继续下一轮。如果没有人接住异常，程序就会显示反向跟踪并停止。</div>
+<p><strong>反向跟踪</strong>（traceback）就是 Python 出错时打印的那段文字：错误消息、出错的代码行号，以及「从哪里一路调用到这里」的序列（<strong>调用栈</strong>，call stack）。读它的窍门是：<strong>先看最后一行</strong>知道是什么错，再顺着上面的行号找位置。</p>
+<p>异常被 <code>except</code> 接住时，Python 默认就不再打印这些线索了。想「既接住、又留下完整线索」，可以让 <code>traceback</code> 模块把反向跟踪变成字符串：<code>traceback.format_exc()</code>。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>traceback.format_exc()：把线索收进字符串</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">import traceback
+
+try:
+    1 / 0
+except ZeroDivisionError:
+    details = traceback.format_exc()
+    print('已收好出错线索，程序继续。')
+    print('最后一行：' + details.strip().splitlines()[-1])</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">已收好出错线索，程序继续。
+最后一行：ZeroDivisionError: division by zero</pre>
+<p><code>format_exc()</code> 要在 <code>except</code> 里面调用。它返回的是一整段多行字符串：开头是 <code>Traceback (most recent call last):</code>，中间是出错的文件、行号和代码，最后一行是异常类型与消息。这里用 <code>splitlines()[-1]</code> 只取了最后一行。实际使用时，常把整个 <code>details</code> 写进日志文件，过后再读；程序则可以继续运行。</p>
+<p class="code-note">核对依据：教材 §10.1–10.2，PDF 第 195–197 页；<a href="https://automatetheboringstuff.com/1e/chapter10" target="_blank" rel="noopener">官方第 1 版 · Chapter 10</a> 的 Raising Exceptions 与 Getting the Traceback as a String。</p>
+<article class="exercise quiz" data-exercise="check-2" data-hint="第一行 print 显示「已接住：…」；第二条 print 只取 format_exc() 的最后一行。异常消息长什么样？" data-success="答对了：第二行是 Exception: 库存不足。format_exc() 的内容有很多行，splitlines()[-1] 只留下最后一行。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>运行下面这段程序，<strong>第二行</strong>会显示什么？</h3><pre class="prompt-code">import traceback
+
+try:
+    raise Exception('库存不足')
+except Exception as err:
+    print('已接住：' + str(err))
+    print(traceback.format_exc().strip().splitlines()[-1])</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>Traceback (most recent call last):</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>已接住：库存不足</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>库存不足</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>Exception: 库存不足</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>raise 抛出的异常被 except 接住，<code>str(err)</code> 是「库存不足」，所以第一行是「已接住：库存不足」。<code>traceback.format_exc()</code> 返回整段反向跟踪字符串，最后一行是 <code>Exception: 库存不足</code>；<code>splitlines()</code> 把它拆成多行，<code>[-1]</code> 取到最后一行。</p></div></article>
+</section>
+<section class="chapter" id="assert-logging" aria-labelledby="h-assert-logging"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">给假设上锁，给过程留痕 · 约 8 分钟</p><h2 id="h-assert-logging">assert 与 logging：把线索留在程序里</h2><p class="sec-dek">结果不对却没报错时，断言检查「理应如此」的条件，日志记录「实际发生了什么」。</p></div></header>
+<p class="lead">上一课的备份如果编号算错、文件没进 ZIP，程序未必会报错，却会交出错误的结果。很多缺陷不声不响。<strong>断言</strong>和<strong>日志</strong>，就是让程序在运行时主动给你留下证据的两种方法。</p>
+<p><strong>断言</strong>（assert）是一句「我断定这里必须为真」的检查，写成 <code>assert 条件, '消息'</code>。条件为 True 时它什么也不做；为 False 时，它抛出 <code>AssertionError</code>，并带上你写的那句话。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>assert：条件成立时，什么也不发生</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">score = 85
+assert 0 &lt;= score &lt;= 100, '分数越界：' + str(score)
+print('分数有效：' + str(score))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">分数有效：85</pre>
+<p>把 <code>score</code> 改成 120 再运行：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>断言失败：程序立刻停下</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">score = 120
+assert 0 &lt;= score &lt;= 100, '分数越界：' + str(score)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">Traceback (most recent call last):
+  ...
+AssertionError: 分数越界：120</pre>
+<p class="code-note">上面的 <code>...</code> 表示省略了文件路径与行号；实际运行时它们会出现在 <code>Traceback</code> 与 <code>AssertionError</code> 之间。</p>
+<p>这就是「快速失败」（fail fast）：程序在离问题最近的地方立刻停下，而不是带着错误的值继续跑出更奇怪的结果。断言针对的是<strong>程序员的假设</strong>——例如「切换灯色后必须至少有一盏红灯」——不是用户输入。用户输入不合格，应该用上一节的 <code>raise</code> 抛异常；断言失败时就应该让程序崩溃，<strong>不要用 try / except 去接住 AssertionError</strong>，否则你亲手遮住了线索。</p>
+<div class="callout"><span class="callout-title">断言不是输入校验</span>教材里的交通灯模拟：<code>switchLights()</code> 切换后两个方向必须至少有一盏红灯，于是作者在函数末尾写了 <code>assert 'red' in stoplight.values(), 'Neither light is red! ' + str(stoplight)</code>。一旦两个方向都不是红灯，程序立刻报出当时的灯色。另外注意：用 <code>python -O 程序.py</code> 运行会关闭所有断言，所以 assert 只适合开发时自检，不能代替输入验证。</div>
+<article class="exercise quiz" data-exercise="check-3" data-hint="assert 后面的条件为 False 时才会触发 AssertionError。哪一条的条件对 spam=5 不成立？" data-success="答对了：5 &gt;= 10 为 False，所以 assert 抛出 AssertionError: spam 小于 10。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>变量 <code>spam</code> 的值是 5。下面哪一条 <code>assert</code> 会触发 <code>AssertionError</code>？</h3><pre class="prompt-code">spam = 5</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>assert spam &gt; 0, 'spam 应为正数'</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>assert spam &gt;= 10, 'spam 小于 10'</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>assert spam == 5, 'spam 不是 5'</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>assert spam &lt; 10, 'spam 太大了'</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>spam 为 5 时，<code>spam &gt; 0</code>、<code>spam == 5</code>、<code>spam &lt; 10</code> 都是 True，断言通过。只有 <code>spam &gt;= 10</code> 是 False，所以触发 AssertionError，并显示逗号后的那句消息。</p></div></article>
+<h3>换个工具：logging 日志</h3>
+<p>假设循环跑了几百次，结果不对。到处插 <code>print()</code> 能看见值，但修好以后还要一条条删。<code>logging</code> 模块是更专业的「打印」：消息带级别，能只看重要的、能一行全部关掉，还能写进文件。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>带日志的阶乘：每一步的值都记下来</span><button class="copy-btn" type="button" data-copy="#code-6">复制代码</button></figcaption><pre><code id="code-6">import logging
+logging.basicConfig(level=logging.DEBUG,
+                    format='%(levelname)s - %(message)s')
+
+def factorial(n):
+    logging.debug('开始计算 ' + str(n) + ' 的阶乘')
+    total = 1
+    for i in range(1, n + 1):
+        total *= i
+        logging.debug('i is ' + str(i) + ', total is ' + str(total))
+    return total
+
+print(factorial(5))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">DEBUG - 开始计算 5 的阶乘
+DEBUG - i is 1, total is 1
+DEBUG - i is 2, total is 2
+DEBUG - i is 3, total is 6
+DEBUG - i is 4, total is 24
+DEBUG - i is 5, total is 120
+120</pre>
+<p>日志把循环里每一步的值都留了下来。教材里，这个阶乘函数原来把循环写成 <code>for i in range(n + 1)</code>：日志会显示 <code>i is 0, total is 0</code>，后面一路都是 0——问题一眼就定位到循环的起点。改成 <code>range(1, n + 1)</code> 后才得到正确的 120。日志不替你改代码，它只是把「实际发生了什么」摊开给你看。</p>
+<p><code>basicConfig</code> 的 <code>format</code> 决定每条日志的样子：<code>%(levelname)s</code> 是级别，<code>%(message)s</code> 是消息；格式里加上 <code>%(asctime)s</code>，还会带上日期和时间，方便追查。</p>
+<div class="table-wrap"><table><caption>表 2 · Python 的五个日志级别</caption><thead><tr><th>级别（由低到高）</th><th>记录函数</th><th>什么时候用</th></tr></thead><tbody><tr><td><strong>DEBUG</strong></td><td><code>logging.debug()</code></td><td>最细的诊断细节，通常只在找问题时关心。</td></tr>
+<tr><td><strong>INFO</strong></td><td><code>logging.info()</code></td><td>一般事件，确认程序按预期工作。</td></tr>
+<tr><td><strong>WARNING</strong></td><td><code>logging.warning()</code></td><td>可能有问题，但程序还能工作。</td></tr>
+<tr><td><strong>ERROR</strong></td><td><code>logging.error()</code></td><td>某个操作失败了。</td></tr>
+<tr><td><strong>CRITICAL</strong></td><td><code>logging.critical()</code></td><td>最严重的错误，程序可能无法继续。</td></tr></tbody></table></div>
+<p>把 <code>level</code> 想成「最低显示门槛」：设成 <code>logging.DEBUG</code>，五个级别都会显示；设成 <code>logging.ERROR</code>，就只有 ERROR 和 CRITICAL 会显示。不设 <code>level</code> 时默认是 WARNING，所以 <code>logging.debug()</code> 和 <code>logging.info()</code> 默认看不到——不是没执行，而是被门槛挡住了。</p>
+<p>调试结束后，不必删掉每一条日志。在 <code>import logging</code> 附近加一行 <code>logging.disable(logging.CRITICAL)</code>，所有级别都会被禁用；在这行前面加 <code>#</code> 注释掉，就又恢复显示。如果想把日志写入文件，给 <code>basicConfig</code> 加一个 <code>filename</code>：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>把日志写进文件（filename 参数）</span><button class="copy-btn" type="button" data-copy="#code-7">复制代码</button></figcaption><pre><code id="code-7">import logging
+logging.basicConfig(filename='myProgramLog.txt',
+                    level=logging.DEBUG,
+                    format='%(asctime)s - %(levelname)s - %(message)s')
+logging.debug('这一行会写进 myProgramLog.txt')</code></pre></figure>
+<p>运行后屏幕保持干净，消息会写进 <code>myProgramLog.txt</code>，用文本编辑器打开就能读。日志是写给程序员的诊断信息；给用户看的提示（比如「文件未找到」「请输入数字」）仍应使用 <code>print()</code>，否则关掉日志后，用户也看不到重要提示了。</p>
+<p class="code-note">小提醒：同一次 Python 会话里，<code>basicConfig</code> 通常只在第一次生效。如果你改了 level 或 format 却没看到变化，在 IDLE 的 Shell 菜单点 <strong>Restart Shell</strong> 再运行。</p>
+<article class="exercise answer-check" data-exercise="check-4" data-answers="DEBUG" data-hint="五个级别里最低的是 DEBUG。把 level 设到它，DEBUG 及以上的消息才会全部显示。" data-success="正确。填入 DEBUG 后整行是 level=logging.DEBUG，门槛降到最低，五个级别都会显示。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>下面程序里的 <code>logging.debug('开始处理')</code> 一条也没有显示。横线处填什么，才能让最低的 DEBUG 级别也显示出来？</h3><pre class="question-code">import logging
+logging.basicConfig(level=logging.______,
+                    format='%(levelname)s - %(message)s')
+logging.debug('开始处理')</pre><form class="answer-form" novalidate><input id="input-check-4" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="只填横线处的写法" aria-label="填写 basicConfig 的 level 参数值，让 DEBUG 日志显示" aria-describedby="feedback-check-4"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-4" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">注意横线前面已经有 <code>logging.</code>；只填大写的级别名。</p></article>
+</section>
+<section class="chapter" id="debugger-project" aria-labelledby="h-debugger-project"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">慢镜头与项目 · 约 9 分钟</p><h2 id="h-debugger-project">IDLE 调试器：把变量的值看个明白</h2><p class="sec-dek">日志告诉你发生过什么；调试器让你在任意一行停下来，直接看到此刻每个变量实际是什么。</p></div></header>
+<p class="lead">读代码猜值容易猜错。<strong>调试器</strong>（debugger）让程序一次只走一行，每走一步都能看变量的实际值。它不替你思考，但把事实摆在你面前。</p>
+<ol class="steps"><li><p><strong>打开调试控制窗口。</strong>在 IDLE 的 Shell 窗口菜单选 <code>Debug → Debugger</code>。在弹出的 Debug Control 窗口里勾选 <strong>Stack、Locals、Source、Globals</strong> 四个复选框，把调用栈、局部变量、源代码和全局变量都显示出来。</p></li><li><p><strong>让程序停在第一行。</strong>在 IDLE 编辑器打开程序，按 <strong>F5</strong>（或 <code>Run → Run Module</code>）运行。调试控制窗口开着时，程序会在第一条指令之前暂停。注意：它显示的是<strong>即将执行</strong>的代码行——这一行此时还没运行。</p></li><li><p><strong>用按钮一步一步走。</strong>下一行是函数调用时，用 <strong>Over</strong> 把整个调用当作一步（不进去），或用 <strong>Step</strong> 进入函数第一行。五个按钮的分工见下表。</p></li><li><p><strong>调试完就关掉调试器。</strong>再选一次 <code>Debug → Debugger</code> 关闭它，否则下次按 F5 又会停在第一行。</p></li></ol>
+<div class="table-wrap"><table><caption>表 3 · IDLE 调试控制窗口的五个按钮</caption><thead><tr><th>按钮</th><th>它做什么</th></tr></thead><tbody><tr><td><strong>Go</strong></td><td>全速运行到程序结束，或直到遇到一个断点。</td></tr>
+<tr><td><strong>Step</strong></td><td>执行下一行代码，然后再次暂停；如果下一行是函数调用，就<strong>进入</strong>那个函数的第一行。</td></tr>
+<tr><td><strong>Over</strong></td><td>执行下一行代码；如果下一行是函数调用，就把<strong>整个调用</strong>当作一步跑完，不进入函数内部。</td></tr>
+<tr><td><strong>Out</strong></td><td>全速执行，直到<strong>当前函数返回</strong>，也就是从你用 Step 进来的函数里「走出来」。</td></tr>
+<tr><td><strong>Quit</strong></td><td>立即终止程序，停止这次调试。</td></tr></tbody></table></div>
+<div class="callout"><span class="callout-title">Step 还是 Over？</span>下一行是 <code>print()</code>，或一个你只关心结果的函数调用时，按 <strong>Over</strong> 更省时间；想钻进函数里逐行看，才用 <strong>Step</strong>。不小心 Step 进了不感兴趣的函数，用 <strong>Out</strong> 出来。</div>
+<p>教材里有个一眼看不出的错：程序读入 5、3、42，最后却用 <code>print('The sum is ' + first + second + third)</code> 显示出 <code>The sum is 5342</code>。代码没崩溃，但 <code>input()</code> 得到的是字符串，<code>+</code> 把三个字符串连起来了。在调试器里停到最后一行时，你会发现 <code>first</code>、<code>second</code>、<code>third</code> 的值都是字符串，而不是整数。这时才明白该用 <code>int()</code> 转换——<strong>看到实际的值，比盯着代码猜快得多</strong>。</p>
+<h3>循环太长？设个断点</h3>
+<p>如果循环有 1000 次，一行行点 Over 太慢。<strong>断点</strong>（breakpoint）让程序全速运行，直到指定的那一行才暂停：在编辑器里右键那一行，选 <strong>Set Breakpoint</strong>（该行会高亮）。在调试器下运行程序，它会先停在第 1 行；点 <strong>Go</strong>，程序就会一路跑到断点再停。清除断点：在同一行右键，选 <strong>Clear Breakpoint</strong>。</p>
+<p>教材的提醒：如果想在 <code>if i == 500:</code> 成立时才停，断点要设在 <code>if</code> <strong>里面</strong>的代码行上。设在 <code>if</code> 判断本身，它每轮循环都会执行，会停 1000 次。</p>
+<h3>动手项目：修好硬币抛掷游戏</h3>
+<p>现在把工具用起来。下面这段程序来自教材 §10.8 的实践项目：玩家有两次机会猜硬币的正反面。它有几处缺陷，运行起来几乎总猜不中。先别急着改——运行、观察、找证据。代码保留教材里的英文提示，方便对照原文。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>coinFlip.py · 教材 §10.8 的有缺陷版本</span><button class="copy-btn" type="button" data-copy="#code-8">复制代码</button></figcaption><pre><code id="code-8">import random
+guess = ''
+while guess not in ('heads', 'tails'):
+    print('Guess the coin toss! Enter heads or tails:')
+    guess = input()
+toss = random.randint(0, 1) # 0 is tails, 1 is heads
+if toss == guess:
+    print('You got it!')
+else:
+    print('Nope! Guess again!')
+    guesss = input()
+    if toss == guess:
+        print('You got it!')
+    else:
+        print('Nope. You are really bad at this game.')</code></pre></figure>
+<article class="exercise quiz" data-exercise="check-5" data-hint="看两个值的来源：random.randint 返回数字，input 返回字符串。数字和字符串能相等吗？" data-success="答对了：toss 是整数 0 或 1，guess 是字符串 heads 或 tails，== 永远为 False。把 0/1 先翻成 tails/heads 再比就修好了第一处。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>运行教材里的原版硬币游戏时，即使输入 <code>heads</code> 也总是显示 <code>Nope!</code>。主要原因是什么？</h3><pre class="prompt-code">toss = random.randint(0, 1)   # 0 is tails, 1 is heads
+guess = input()
+if toss == guess:</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>random.randint(0, 1) 只会返回 0</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>while 条件写反，第一次比较被跳过</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>toss 是整数而 guess 是字符串，永远不相等</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>input() 只能接收数字，输入 heads 会报错</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>random.randint(0, 1) 返回整数 0 或 1，而 input() 读到的 guess 是字符串 'heads' 或 'tails'。整数 1 和字符串 'heads' 用 == 比较永远是 False，所以第一次猜中也会走 else。教材原题还有第二处缺陷：代码把第二次输入存进了 guesss（多一个 s），下一行却仍比较旧的 guess；应改成 guess = input()。</p></div></article>
+<ol class="steps"><li><p><strong>先运行，记下现象。</strong>把代码保存为 <code>coin_flip.py</code>，按 F5 运行，输入 <code>heads</code> 或 <code>tails</code>。多试几次：就算输入合法，是不是总显示 <code>Nope!</code>？第二次明明猜对了，是不是仍说你「really bad」？</p></li><li><p><strong>看实际的值。</strong>在 <code>if toss == guess:</code> 那一行设断点，用调试器查看 Locals 或 Globals；或者在 <code>toss = random.randint(0, 1)</code> 后面临时加一句 <code>print(toss, repr(guess))</code>。你会看到 <code>toss</code> 是整数 0 或 1，<code>guess</code> 是字符串 <code>'heads'</code> 或 <code>'tails'</code>。</p></li><li><p><strong>修复第一处。</strong>把整数翻译成对应的字符串再比较：在 <code>toss = random.randint(0, 1)</code> 下面加一行 <code>toss = 'heads' if toss == 1 else 'tails'</code>。</p></li><li><p><strong>修复第二处。</strong>再试一次：第一次没中、第二次猜对时，程序仍说「Nope. You are really bad at this game.」。看第二次输入那一行：<code>guesss = input()</code> 多写了一个 <code>s</code>，下一行比较的还是第一次的旧 <code>guess</code>。把 <code>guesss = input()</code> 改成 <code>guess = input()</code>。</p></li><li><p><strong>验证三种结局。</strong>第一次猜中 → <code>You got it!</code>；第一次没中、第二次猜中 → <code>You got it!</code>；两次都没中 → <code>Nope. You are really bad at this game.</code>。</p></li></ol>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>对照：两处关键修改（节选）</span><button class="copy-btn" type="button" data-copy="#code-9">复制代码</button></figcaption><pre><code id="code-9"># 在 toss = random.randint(0, 1) 的下一行加：
+toss = 'heads' if toss == 1 else 'tails'
+
+# 把 else 分支里的 guesss = input() 改成：
+guess = input()</code></pre></figure>
+<p>修好后的完整程序在这里：<a href="../practice/0022-coin-toss.py">0022-coin-toss.py</a>——可以直接运行，或用 IDLE 打开对照。本课的 raise、traceback、assert、logging 四个小演示也在 <a href="../practice/0022-debugging.py">0022-debugging.py</a> 里，运行一次就能看到上面出现过的输出。</p>
+<p><strong>可选挑战：</strong>第二次输入没有检查是否为 heads/tails，试试用 while 循环也校验它；或者用 <code>guess.strip().lower()</code> 接受 <code>Heads</code> 这样的大小写。它们是让游戏更健壮的加分项，不是教材原题必须修的两处缺陷。</p>
+<p class="code-note">核对依据：教材 §10.3–10.8，PDF 第 197–209 页；<a href="https://automatetheboringstuff.com/1e/chapter10" target="_blank" rel="noopener">官方第 1 版 · Chapter 10</a> 的 Assertions、Logging、IDLE Debugger、Breakpoints 与 Debugging Coin Toss。</p>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">04</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">把四件调试工具收进工具箱</h2><p class="sec-dek">出错时别猜：读最后一行、留下证据、看实际的值。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>raise 与反向跟踪</b><p>发现做不下去就 <code>raise Exception('消息')</code>；<code>traceback.format_exc()</code> 在 <code>except</code> 里把完整反向跟踪变成字符串。</p></div><div class="recap-card"><b>assert（断言）</b><p>检查「必须为真」的程序员假设；失败就抛 <code>AssertionError</code>，不要用 try 接住。用 <code>-O</code> 运行会关闭断言。</p></div><div class="recap-card"><b>logging（日志）</b><p>DEBUG &lt; INFO &lt; WARNING &lt; ERROR &lt; CRITICAL。用 <code>level</code> 控制显示门槛，<code>logging.disable(logging.CRITICAL)</code> 关闭日志，<code>filename=...</code> 写入文件。</p></div><div class="recap-card"><b>IDLE 调试器</b><p>Step 进入函数，Over 跳过调用，Out 从当前函数出来，Go 跑到结束或断点；在想要暂停的代码行上右键设置断点。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课离开本地文件，去网上取数据：<code>requests</code> 负责把网页抓下来，<code>BeautifulSoup</code> 负责从 HTML 里找内容。到时如果请求或解析卡住，就用本课练的眼力：读报错最后一行，看实际的值。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">卡住或想记录，都可以停下来整理笔记</h3><p>本课不设打卡，按自己的节奏学就好。遇到读不懂的报错，或想分享修好的硬币游戏，随时把代码或最后一行报错记到学习笔记里。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0023-web-requests-soup.html">下一课：Web 抓取：requests 与 BeautifulSoup →</a></h3><p>带着「找证据」的眼光进入第 11 章：用 <code>requests</code> 把网页抓下来，再用 <code>BeautifulSoup</code> 从 HTML 里挑出你要的内容。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong><code>raise</code> 和 <code>assert</code> 到底怎么分工？<code>logging.debug</code> 为什么没显示？断点该设在哪一行？把你遇到的代码或报错贴过来，再看。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材第 10 章 · PDF 第 195–209 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter10" target="_blank" rel="noopener">Chapter 10 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>A：namelist() 返回归档中所有成员名组成的列表。extractall() 解压全部；'w' 清空同名归档，'a' 才追加。</li>
+<li>D：第二行是 Exception: 库存不足（完整反向跟踪的最后一行）。</li>
+<li>B：assert spam >= 10, 'spam 小于 10'。对 5 来说条件为 False。</li>
+<li><code>DEBUG</code>（横线前已有 <code>logging.</code>，整行是 <code>level=logging.DEBUG</code>）。</li>
+<li>C：toss 是整数而 guess 是字符串，== 永远不成立。第二处缺陷是 guesss = input() 应改为 guess = input()。</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

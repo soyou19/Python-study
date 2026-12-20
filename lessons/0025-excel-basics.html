@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 25 课 · Excel 基础：openpyxl 读写 | Python 自动化课堂</title>
+  <meta name="description" content="把重复的表格活交给程序：打开工作簿、找到单元格、逐行读取数据，再按条件改价，另存一份新表。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0025-excel-basics">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0024-selenium-downloads.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 25 · 教材第 12 章 · §12.1–12.6</p>
+            <h1 id="lesson-title">让 Python<br><span class="accent">打开 Excel</span></h1>
+            <p class="hero-deck">把重复的表格活交给程序：打开工作簿、找到单元格、逐行读取数据，再按条件改价，另存一份新表。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>1</b> 个批量改价小程序</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">25</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">读出 Excel 里的数据，按条件改价，再另存一份新表。</p><p>你会用 <code>openpyxl</code> 打开工作簿、找到工作表、读取单元格，再把修改保存到新文件。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会打开<br>会读写</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：从浏览器回到表格</a>
+<a href="#open">01　打开工作簿，找到工作表</a>
+<a href="#cells">02　单元格、行与列</a>
+<a href="#write">03　写入、保存与批量改价</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 238 页<br><a href="https://automatetheboringstuff.com/1e/chapter12" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">前置回顾 · 约 3 分钟</p><h2 id="h-warmup">先热身：上一课的浏览器，还会认吗？</h2><p class="sec-dek">第 24 课用 Selenium 操作浏览器。今天把同样的“找到它、读出它”带到 Excel 里。</p></div></header>
+<article class="exercise quiz" data-exercise="check-1" data-hint="find_element 找到的是页面元素；send_keys 把文字送进去；Keys.ENTER 代表回车键。" data-success="答对了：先按 id 找到输入框，输入 Python，再按回车。上一课操作浏览器，这一课用 openpyxl 操作表格。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>上一课：这段 Selenium 4 代码在做什么？</h3><pre class="prompt-code">browser.get(&quot;https://example.com/search&quot;)
+box = browser.find_element(By.ID, &quot;kw&quot;)
+box.send_keys(&quot;Python&quot;)
+box.send_keys(Keys.ENTER)</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>打开搜索页，再点击按钮</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>找到搜索框，输入并回车</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>找到搜索框，再读取文字</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>打开搜索页，再读取文字</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>find_element(By.ID, "kw")</code> 按 id 找到页面元素，这里是一个输入框；<code>send_keys("Python")</code> 向它输入文字；<code>send_keys(Keys.ENTER)</code> 模拟按下回车键。</p></div></article>
+<p>这是对第 24 课的回顾；不确定可以回看 <a href="0024-selenium-downloads.html">第 24 课</a>。今天我们放下浏览器，打开每天都会遇到的表格。</p>
+<p class="lead">一个 Excel 文件叫<strong>工作簿</strong>（workbook），里面每一张标签页叫<strong>工作表</strong>（worksheet）；行与列交叉出的方格是<strong>单元格</strong>（cell）。</p>
+<p>负责读写 <code>.xlsx</code> 的第三方库叫 <code>openpyxl</code>，Python 没有自带。先在终端安装一次：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>安装 openpyxl（只需一次）</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">pip install openpyxl</code></pre></figure>
+<p>装好后在 Python 里执行 <code>import openpyxl</code>，没有报错就说明能用了。本课代码按当前的 <strong>openpyxl 3.1.5</strong> 实测；教材第 12 章按 2.1.4 撰写，旧方法名怎么换，第 01 节有对照表。 <span class="source-ref">教材 §12.1–12.2 · PDF 第 237–238 页</span></p>
+<div class="table-wrap"><table><caption>表 1 · 三个词，三种对象。</caption><thead><tr><th>你熟悉的说法</th><th>在 openpyxl 里</th><th>怎么拿到它</th></tr></thead><tbody><tr><td>工作簿（整个 .xlsx 文件）</td><td><code>Workbook</code> 对象 <code>wb</code></td><td><code>openpyxl.load_workbook("practice/0025-sales.xlsx")</code></td></tr>
+<tr><td>工作表（底部标签页）</td><td><code>Worksheet</code> 对象 <code>ws</code></td><td><code>wb["销售记录"]</code> 或 <code>wb.active</code></td></tr>
+<tr><td>单元格（行列交叉的一格）</td><td><code>Cell</code> 对象，内容在 <code>.value</code></td><td><code>ws["B2"]</code></td></tr></tbody></table></div>
+</section>
+<section class="chapter" id="open" aria-labelledby="h-open"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">打开工作簿 · 约 6 分钟</p><h2 id="h-open">第一步：打开工作簿，找到工作表</h2><p class="sec-dek">教材 §12.3 的例子是 example.xlsx；我们换成项目里会生成的销售表，步骤完全一样。</p></div></header>
+<p class="lead">读表格的第一条链路只有四步：<strong>文件 → 工作簿 → 工作表 → 单元格</strong>。先走前三步。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>打开工作簿，取出工作表</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">import openpyxl
+
+wb = openpyxl.load_workbook(&quot;practice/0025-sales.xlsx&quot;)
+print(wb.sheetnames)        # ['销售记录']
+ws = wb[&quot;销售记录&quot;]
+print(ws.title)             # 销售记录
+print(wb.active.title)      # 销售记录</code></pre></figure>
+<p><code>openpyxl.load_workbook("practice/0025-sales.xlsx")</code> 把文件读进来，返回一个 Workbook 对象。下面的例子假设你在课程文件夹（practice 的上一层）里；如果已经进入 practice 文件夹，把路径写成 <code>"0025-sales.xlsx"</code> 即可。文件名要写对：文件不在当前工作目录时会报 <code>FileNotFoundError</code>，可以用 <code>os.getcwd()</code> 看看现在在哪，或者写出完整路径。 <span class="source-ref">教材 §12.3.1–12.3.2 · PDF 第 239–240 页</span></p>
+<p><code>wb.sheetnames</code> 是全部表名组成的列表；<code>wb["销售记录"]</code> 按名字取出 Worksheet 对象；<code>wb.active</code> 是工作簿打开时所在的活动表；<code>ws.title</code> 是表名，也可以改。</p>
+<p>如果还没生成 <code>0025-sales.xlsx</code>，先运行最后一节的项目脚本，它会帮你建好这张表；也可以把文件名换成你电脑上任意一个 <code>.xlsx</code> 文件的路径。</p>
+<div class="table-wrap"><table><caption>表 2 · 教材里的旧方法名，和现在该用的写法。</caption><thead><tr><th>教材（openpyxl 2.1.4）</th><th>现在（openpyxl 3.x）</th></tr></thead><tbody><tr><td><code>wb.get_sheet_names()</code></td><td><code>wb.sheetnames</code></td></tr>
+<tr><td><code>wb.get_sheet_by_name("Sheet1")</code></td><td><code>wb["Sheet1"]</code></td></tr>
+<tr><td><code>wb.get_active_sheet()</code></td><td><code>wb.active</code></td></tr>
+<tr><td><code>ws.get_highest_row()</code>、<code>ws.get_highest_column()</code></td><td><code>ws.max_row</code>、<code>ws.max_column</code></td></tr>
+<tr><td><code>wb.remove_sheet(ws)</code></td><td><code>wb.remove(ws)</code></td></tr></tbody></table></div>
+<div class="callout callout--teal"><span class="callout-title">为什么旧名跑不通</span><p>2016 年的教材使用 openpyxl 2.1.4。在本课实测的 3.1.5 中，<code>get_active_sheet()</code>、<code>get_highest_row()</code> 已经不存在，另一些旧名虽然还留着，却会提示“已弃用”。新代码请统一用右列的写法；<a href="https://openpyxl.readthedocs.io/en/stable/tutorial.html" target="_blank" rel="noopener">openpyxl 官方教程</a>也是这么教的。</p></div>
+<article class="exercise quiz" data-exercise="check-2" data-hint="按工作表名字取 Worksheet，像查字典一样用方括号；wb.sheetnames 只是名字组成的列表。" data-success="答对了：wb[&quot;销售&quot;] 才是 Worksheet 对象。wb.active 拿到的是活动表「说明」，wb.sheetnames[1] 只是字符串「销售」。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>工作簿里有三张表：<code>["说明", "销售", "备份"]</code>，活动表是「说明」。哪一行能让 <code>sheet</code> 指向「销售」工作表？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>sheet = wb.active</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>sheet = wb.sheetnames[1]</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>sheet = wb[&quot;销售&quot;]</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>sheet = wb.get_sheet(&quot;销售&quot;)</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>wb[表名]</code> 直接返回 Worksheet 对象。活动表是「说明」，所以 <code>wb.active</code> 不对；<code>wb.sheetnames</code> 的元素只是表名字符串；并不存在 <code>wb.get_sheet()</code> 这个方法。</p></div></article>
+</section>
+<section class="chapter" id="cells" aria-labelledby="h-cells"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">读取数据 · 约 8 分钟</p><h2 id="h-cells">单元格、行与列：把数据读出来</h2><p class="sec-dek">一格用坐标定位；一整片用 max_row / max_column 看边界，用 iter_rows 逐行读。</p></div></header>
+<p class="lead">数据装在一个个<strong>单元格</strong>里。最直接的办法，是像在 Excel 里一样叫出它的坐标。</p>
+<p>下面是 0025-sales.xlsx 的内容。先看表，再读代码。</p>
+<div class="table-wrap"><table><caption>表 3 · 项目脚本生成的 0025-sales.xlsx。</caption><thead><tr><th>行 / 列</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><td>1</td><td>产品</td><td>每磅价格</td><td>磅数</td></tr>
+<tr><td>2</td><td>Apple</td><td>1.5</td><td>10</td></tr>
+<tr><td>3</td><td>Garlic</td><td>2</td><td>20</td></tr>
+<tr><td>4</td><td>Celery</td><td>1</td><td>15</td></tr>
+<tr><td>5</td><td>Lemon</td><td>1.1</td><td>12</td></tr>
+<tr><td>6</td><td>Garlic</td><td>2</td><td>8</td></tr></tbody></table></div>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>按坐标读单元格，顺便看表有多大</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">print(ws[&quot;B2&quot;].value)                          # 1.5
+cell = ws[&quot;B2&quot;]
+print(cell.coordinate, cell.row, cell.column)  # B2 2 2
+print(ws.cell(row=2, column=2).value)          # 1.5
+print(ws.max_row, ws.max_column)               # 6 3</code></pre></figure>
+<p><code>ws["B2"]</code> 得到的是 Cell 对象，不是值；内容藏在 <code>.value</code> 里。<code>ws.cell(row=2, column=2)</code> 用行列号，和 <code>ws["B2"]</code> 指向同一格，行号、列号都从 1 开始（不是 0）。<code>.coordinate</code> 给出 <code>B2</code>，<code>.row</code> 给出 2，<code>.column</code> 在 3.x 里给出数字 2。 <span class="source-ref">教材 §12.3.3 · PDF 第 240–241 页</span></p>
+<div class="callout callout--teal"><span class="callout-title">教材里 c.column 是 B？现在不一样了</span><p>这是 2.1.4 的旧行为。现在 <code>cell.column</code> 返回数字；要列字母请用 <code>cell.column_letter</code>。另外，教材中的 <code>sheet.columns[1]</code> 直接下标在 3.x 会报 <code>TypeError</code>（提示类似 <code>'tuple_iterator' object is not subscriptable</code>；具体对象名随环境而异，不要死背），所以本课用更直接的 <code>iter_rows()</code> 逐行读。</p></div>
+<p>列字母和数字也能互相转换（教材 §12.3.4）：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>列字母 ↔ 列号</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">from openpyxl.utils import get_column_letter, column_index_from_string
+
+print(get_column_letter(27))              # AA
+print(column_index_from_string(&quot;AA&quot;))    # 27</code></pre></figure>
+<p>读整张表用循环。<code>ws.iter_rows(min_row=2, values_only=True)</code> 从第 2 行开始（跳过表头），每次给出一行元组；<code>values_only=True</code> 只要值，不要 Cell 对象：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>逐行读出每一行的值</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">for row in ws.iter_rows(min_row=2, values_only=True):
+    print(row)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">('Apple', 1.5, 10)
+('Garlic', 2, 20)
+('Celery', 1, 15)
+('Lemon', 1.1, 12)
+('Garlic', 2, 8)</pre>
+<p>第 1 行表头被跳过了。也可以用切片 <code>ws["A1":"C3"]</code> 拿一块矩形区域，得到按行排列的 Cell 元组；记住它给的是 Cell，不是值。教材的普查项目就是从第 2 行开始循环几千行，每行用列号取州、县、人口，再放进字典里累加。 <span class="source-ref">教材 §12.3.5–12.4 · PDF 第 242–247 页</span></p>
+<p>另外，Excel 里的日期会被 openpyxl 读成 <code>datetime</code> 对象，不是字符串（第 15 章、第 30 课会讲）。读到的值不像预期时，先 <code>print(type(值))</code> 看看类型。</p>
+<article class="exercise quiz" data-exercise="check-3" data-hint="先用坐标拿到 Cell 对象，再用 .value 取内容；行列号从 1 开始，列在前、行在后。" data-success="答对了：ws[&quot;B2&quot;] 是 Cell 对象，.value 才是 1.5。ws[&quot;A2&quot;].value 读到的是 Apple；ws[&quot;2B&quot;] 不是合法坐标。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>销售表里，Apple 的每磅价格 1.5 存在 B2。哪个表达式能取出这个数字？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>ws[&quot;B2&quot;].value</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>ws[&quot;B2&quot;]</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>ws[&quot;A2&quot;].value</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>ws[&quot;2B&quot;].value</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>ws["B2"]</code> 得到 Cell 对象，<code>.value</code> 才是值 <code>1.5</code>；直接写 <code>ws["B2"]</code> 得到的是对象本身。<code>ws["A2"].value</code> 是 Apple；<code>"2B"</code> 不是合法坐标，列字母要写在行号前面。</p></div></article>
+<article class="exercise answer-check" data-exercise="check-4" data-answers="max_row||ws.max_row" data-hint="想一想：哪个属性告诉你工作表当前最后一行的行号？代码里已经替你 +1 了。" data-success="正确：ws.max_row 是 6，range(2, 6 + 1) 正好走到第 6 行；少了 +1 就会漏掉最后一行。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>最后一行是第 6 行。要补齐循环终点，横线处该填哪个属性名？</h3><pre class="question-code">for row in range(2, ws.________ + 1):
+    name = ws.cell(row=row, column=1).value</pre><form class="answer-form" novalidate><input id="input-check-4" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="填写属性名" aria-label="填写获取工作表最后一行的属性名" aria-describedby="feedback-check-4"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-4" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">它和 <code>max_column</code> 是一对，返回的都是整数。</p></article>
+<p>记住这条边界写法：<code>range(2, ws.max_row + 1)</code> 才包含最后一行；<code>range</code> 的终点本身不会执行。</p>
+</section>
+<section class="chapter" id="write" aria-labelledby="h-write"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">写入与项目 · 约 10 分钟</p><h2 id="h-write">写入、保存，再做一把批量改价器</h2><p class="sec-dek">只把改动放在内存里不算数：写单元格 → 改整列 → wb.save() 另存新文件。</p></div></header>
+<p class="lead">读得出，就改得动。给单元格赋新值，和给变量赋值一样简单。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>写单元格、新建工作簿、保存</span><button class="copy-btn" type="button" data-copy="#code-6">复制代码</button></figcaption><pre><code id="code-6">ws[&quot;B2&quot;] = 3.07
+ws.cell(row=2, column=2).value = 3.07    # 同一格，两种写法
+
+wb = openpyxl.Workbook()                 # 新建一个空工作簿
+ws = wb.active                           # 默认只有一张工作表，叫 Sheet
+ws.title = &quot;销售记录&quot;
+ws[&quot;A1&quot;] = &quot;产品&quot;
+ws.append([&quot;Apple&quot;, 1.5, 10])            # append：把一组值写进下一行
+wb.save(&quot;新表.xlsx&quot;)</code></pre></figure>
+<p><code>ws["B2"] = 3.07</code> 与 <code>ws.cell(row=2, column=2).value = 3.07</code> 等价：找到单元格，给它一个新值。<code>openpyxl.Workbook()</code> 新建空工作簿；<code>ws.append(一行值)</code> 把列表依次写进下一行。要加、删工作表：<code>wb.create_sheet("备份")</code>、<code>wb.remove(wb["备份"])</code>；注意 <code>remove()</code> 要传 Worksheet 对象，不是表名字符串。 <span class="source-ref">教材 §12.5–12.6 · PDF 第 247–252 页</span></p>
+<div class="callout"><span class="callout-title">改了不等于存了</span><p>对 <code>wb</code> 或 <code>ws</code> 的修改只发生在内存里；没有 <code>wb.save("新文件.xlsx")</code>，磁盘上的文件一点没变。保存时换一个新文件名，原表就能留作备份（教材 §12.5.1 的建议）。</p></div>
+<h3>项目：按条件给销售表改价（教材 §12.6）</h3>
+<p>现在把“要改什么”存进字典 <code>PRICE_UPDATES</code>，再逐行检查 A 列；如果产品名在字典里，就把 B 列的价格改成对应的新值。这样以后要加一种产品、改一个价格，只需改字典，不用重写一串 <code>if</code>。</p>
+<p>下面是完整程序，也在 <a href="../practice/0025-excel-basics.py">practice/0025-excel-basics.py</a>。前半段先造出一张示例销售表，后半段才是我们要学的读取与改价。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>0025-excel-basics.py · 完整程序</span><button class="copy-btn" type="button" data-copy="#code-7">复制代码</button></figcaption><pre><code id="code-7"># 第 25 课 · Excel 基础：openpyxl 读写
+# 运行：python practice/0025-excel-basics.py
+# 第一次运行会生成 0025-sales.xlsx（小销售表）；
+# 再按条件改价，另存为 0025-sales-updated.xlsx，绝不覆盖原文件。
+
+from pathlib import Path
+import openpyxl
+
+HERE = Path(__file__).resolve().parent          # 生成的文件放在脚本旁边
+sales_file = HERE / &quot;0025-sales.xlsx&quot;
+updated_file = HERE / &quot;0025-sales-updated.xlsx&quot;
+
+# 1) 准备一张小销售表（平时，这张表是别人已经做好的 Excel 文件）
+wb = openpyxl.Workbook()
+ws = wb.active
+ws.title = &quot;销售记录&quot;
+ws.append([&quot;产品&quot;, &quot;每磅价格&quot;, &quot;磅数&quot;])
+ws.append([&quot;Apple&quot;, 1.50, 10])
+ws.append([&quot;Garlic&quot;, 2.00, 20])
+ws.append([&quot;Celery&quot;, 1.00, 15])
+ws.append([&quot;Lemon&quot;, 1.10, 12])
+ws.append([&quot;Garlic&quot;, 2.00, 8])
+wb.save(sales_file)
+
+# 2) 重新从磁盘打开，按名字找到工作表
+wb = openpyxl.load_workbook(sales_file)
+print(&quot;工作表：&quot;, wb.sheetnames)
+ws = wb[&quot;销售记录&quot;]
+print(&quot;行数、列数：&quot;, ws.max_row, ws.max_column)
+print(&quot;B2：&quot;, ws[&quot;B2&quot;].value, &quot;| C2：&quot;, ws.cell(row=2, column=3).value)
+
+# 3) 逐行读取：min_row=2 跳过第 1 行表头；values_only 只拿值
+for row in ws.iter_rows(min_row=2, values_only=True):
+    print(row)
+
+# 4) 按条件批量改价：先把“谁要改成多少”放进字典
+PRICE_UPDATES = {&quot;Garlic&quot;: 3.07, &quot;Celery&quot;: 1.19, &quot;Lemon&quot;: 1.27}
+for row in range(2, ws.max_row + 1):             # +1 才会走到最后一行
+    name = ws.cell(row=row, column=1).value
+    if name in PRICE_UPDATES:
+        ws.cell(row=row, column=2).value = PRICE_UPDATES[name]
+
+# 5) 只把修改保存在新文件里，原表还在
+wb.save(updated_file)
+
+# 6) 再打开新文件，核对改后的价格
+check = openpyxl.load_workbook(updated_file)
+check_ws = check[&quot;销售记录&quot;]
+prices = [check_ws.cell(row=r, column=2).value for r in range(2, check_ws.max_row + 1)]
+print(&quot;改价后的 B 列：&quot;, prices)
+print(&quot;已保存：&quot;, updated_file.name)</code></pre></figure>
+<p>运行后应看到：</p>
+<pre class="term" role="group" aria-label="运行输出">工作表： ['销售记录']
+行数、列数： 6 3
+B2： 1.5 | C2： 10
+('Apple', 1.5, 10)
+('Garlic', 2, 20)
+('Celery', 1, 15)
+('Lemon', 1.1, 12)
+('Garlic', 2, 8)
+改价后的 B 列： [1.5, 3.07, 1.19, 1.27, 3.07]
+已保存： 0025-sales-updated.xlsx</pre>
+<h3>动手：运行并改一改</h3>
+<ol class="steps"><li><p>如果还没装库，先在终端运行 <code>pip install openpyxl</code>。</p></li><li><p>在课程文件夹里运行 <code>python practice/0025-excel-basics.py</code>（或在 IDLE 中打开它按 F5）。它会在 practice 文件夹生成 <code>0025-sales.xlsx</code> 和 <code>0025-sales-updated.xlsx</code>。</p></li><li><p>核对输出。再用 Excel 打开这两张表：Garlic、Celery、Lemon 的 B 列价格变了，Apple 没变；原表 0025-sales.xlsx 还是旧价。</p></li><li><p>自己改一处：在 <code>PRICE_UPDATES</code> 里把 Garlic 的新价改成 3.50，或加一行 <code>"Apple": 1.80</code>（注意逗号和引号），再跑一次。先猜哪几行会变，再核对。</p></li></ol>
+<div class="callout"><span class="callout-title">三个最常见的错</span><ul><li>循环终点写成 <code>range(2, ws.max_row)</code>：最后一行被漏掉，记得 <code>+ 1</code>。</li><li>忘记 <code>.value</code>：打印或比较的是 Cell 对象，不是值。</li><li>忘记 <code>wb.save(...)</code>，或直接覆盖原文件：前者没有写入磁盘，后者丢了备份。</li></ul></div>
+<article class="exercise quiz" data-exercise="check-5" data-hint="save 是 Workbook 对象的方法，不是 Worksheet 的方法，也不是 openpyxl 模块的函数。" data-success="正确：wb.save(&quot;new.xlsx&quot;) 把整本工作簿写到新文件，原文件 0025-sales.xlsx 保持不动。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>改价循环跑完了，但 Excel 打开原文件还是旧价格。要让改后的表存进新文件 <code>new.xlsx</code>，最后应补哪一行？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>ws.save(&quot;new.xlsx&quot;)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>wb.load_workbook(&quot;new.xlsx&quot;)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>openpyxl.save(wb, &quot;new.xlsx&quot;)</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>wb.save(&quot;new.xlsx&quot;)</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>save()</code> 是 Workbook 对象 <code>wb</code> 的方法，参数是新的文件名。<code>ws</code> 没有 <code>save()</code>，<code>openpyxl.save()</code> 也不存在。保存到新名字，才能保留原表作退路。</p></div></article>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">04</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事：会打开、会读、会另存</h2><p class="sec-dek">工作簿、工作表、单元格，一层层找到数据；读到之后，循环和字典就能帮你批量处理。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>工作簿 → 工作表 → 单元格</b><p><code>load_workbook()</code> 得到 <code>wb</code>；<code>wb["表名"]</code> 或 <code>wb.active</code> 得到 <code>ws</code>；<code>ws["B2"].value</code> 才是格里的值。</p></div><div class="recap-card"><b>读整片数据</b><p><code>ws.max_row</code> / <code>ws.max_column</code> 看大小；<code>ws.iter_rows(min_row=2, values_only=True)</code> 逐行拿值。</p></div><div class="recap-card"><b>改完一定要保存</b><p>写入只改内存里的 <code>wb</code>；<code>wb.save("新文件.xlsx")</code> 才会落盘。另存新名，原表留底。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课在同一张表上继续：用 Font 设字体、写公式、调整行列、冻结窗格，再插入一张图表。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>不设打卡。若卡在“文件找不到”或“改了却没保存”，把代码和报错最后一行记到学习笔记里；想分享改价结果也欢迎。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0026-excel-advanced.html">下一课：Excel 进阶：样式、公式与图表 →</a></h3><p>下一课在同一张表上继续：用 Font 设字体、写公式、调整行列、冻结窗格，再插入一张图表。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong><code>wb.sheetnames</code> 和 <code>wb.active</code> 有什么区别？为什么 <code>print(ws["B2"])</code> 不显示文字？<code>FileNotFoundError</code> 怎么办？把你的代码或报错最后一行记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材第 12 章 §12.1–12.6 · PDF 第 238–252 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter12" target="_blank" rel="noopener">Chapter 12 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>B · 找到搜索框，输入并回车</li>
+<li>C · sheet = wb["销售"]</li>
+<li>A · ws["B2"].value</li>
+<li>max_row（即 ws.max_row）</li>
+<li>D · wb.save("new.xlsx")</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

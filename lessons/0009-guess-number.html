@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 09 课 · 项目：猜数字游戏 | Python 自动化课堂</title>
+  <meta name="description" content="把学过的零件拼起来：电脑随机想一个 1 到 20 的数，你来猜，它告诉你“太大”还是“太小”。六次之内能猜中吗？">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0009-guess-number">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0008-scope-none-exceptions.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 09 · 教材第 3 章 · §3.8（补 §2.8–2.9）</p>
+            <h1 id="lesson-title">项目：<br><span class="accent">猜数字游戏</span></h1>
+            <p class="hero-deck">把学过的零件拼起来：电脑随机想一个 1 到 20 的数，你来猜，它告诉你“太大”还是“太小”。六次之内能猜中吗？</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>1</b> 个可玩的游戏</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">09</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">写一个能玩的猜数字游戏：电脑随机出题，最多猜 6 次，猜中提前结束，没猜中揭晓答案。</p><p>你会用 import random 取随机整数，把 input、int、while、if、函数和 break 串成一个完整程序，并认识另一个提前结束程序的工具 sys.exit()。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会猜<br>会玩</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：接住错误以后</a>
+<a href="#import-random">01　import random 与 sys.exit()</a>
+<a href="#build">02　拆解与完整程序</a>
+<a href="#play">03　试玩、验证与升级</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 79 页<br><a href="https://automatetheboringstuff.com/1e/chapter3" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">上一课的函数边界，还认得吗？</h2><p class="sec-dek">先做一道第 08 课的小题：try/except 接住错误后，函数交回了什么。</p></div></header>
+<p>猜数字游戏会用到不少旧零件。先用一道小题，确认上一课的 try/except 和 None 还在手里。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="12 / 3 得到浮点数 4.0；12 / 0 出错后被 except 接住，执行的是 return None。" data-success="答对了：share(12, 3) 返回 4.0；share(12, 0) 触发 ZeroDivisionError，被接住后返回 None。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>运行这段程序，会显示什么？</h3><pre class="prompt-code">def share(candies, kids):
+    try:
+        return candies / kids
+    except ZeroDivisionError:
+        return None
+
+print(share(12, 3))
+print(share(12, 0))</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>只显示 4.0</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>先显示 4.0，再显示 0</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>先显示 4.0，再显示 None</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>先显示 4.0，然后程序崩溃</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>12 / 3</code> 得 4.0。<code>12 / 0</code> 触发 <code>ZeroDivisionError</code>，执行跳到 <code>except</code> 里的 <code>return None</code>。程序没有崩溃，两行 print 都正常显示。</p></div></article>
+<p class="code-note">不确定就回看<a href="0008-scope-none-exceptions.html#exceptions">第 08 课的 try/except</a>。</p>
+</section>
+<section class="chapter" id="import-random" aria-labelledby="h-import-random"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">新零件 · 约 7 分钟</p><h2 id="h-import-random">import：把别人写好的工具请进来</h2><p class="sec-dek">random 和 sys 都是 Python 自带的标准库模块。先用 import 导入，再用“模块名.函数名”调用里面的函数。</p></div></header>
+<p class="lead">要让每局的答案都不一样，需要随机数。Python 标准库里有一个 <code>random</code> 模块——别人写好的一包工具，用 <code>import</code> 就能拿来用。</p>
+<p><strong>模块</strong>（module）就是一个装着相关函数的 Python 程序。Python 自带了一组模块，叫<strong>标准库</strong>（standard library）：<code>random</code> 管随机数，<code>sys</code> 和 Python 运行环境有关。它们装好 Python 就有，<strong>不需要用 pip 安装</strong>。</p>
+<p>想用模块里的函数，先写 <code>import 模块名</code>。比如：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>导入 random，并取一个 1 到 20 的随机整数</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">import random
+
+secret_number = random.randint(1, 20)
+print(secret_number)</code></pre></figure>
+<p>某次运行可能显示：</p>
+<pre class="term" role="group" aria-label="运行输出">13</pre>
+<p><code>import random</code> 把 random 模块请进来。之后用 <code>random.randint(1, 20)</code> 调用它里面的 <code>randint()</code> 函数：前面的 <code>random.</code> 说明“去 random 模块里找”，两个参数 1 和 20 是范围的下界和上界。<strong>1 和 20 都可能取到</strong>，每次调用的结果都可能不同。</p>
+<p>调用时模块名前缀不能省：只写 <code>randint(1, 20)</code> 会得到 <code>NameError</code>。想一次导入几个模块，可以写 <code>import random, sys</code>，用逗号隔开。另外，<code>from random import *</code> 也能用，但调用时不用写 <code>random.</code> 反而看不清函数来自哪里；本书推荐写完整的 <code>random.randint()</code>。 <span class="source-ref">教材 §2.8 · PDF 第 65–66 页</span></p>
+<h3>另一个标准库工具：sys.exit()</h3>
+<p>想让程序提前结束，可以用 <code>sys.exit()</code>。它在 <code>sys</code> 模块里，所以也要先导入。和 <code>break</code> 不同：<code>break</code> 只跳出循环，循环后面的代码还会执行；<code>sys.exit()</code> 会立刻结束整个程序，后面的代码都不再执行。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>输入 exit，用 sys.exit() 立刻结束程序</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">import sys
+
+while True:
+    answer = input('输入 exit 结束：')
+    if answer == 'exit':
+        sys.exit()
+    print('你输入了：' + answer)</code></pre></figure>
+<pre class="term" role="group" aria-label="sys.exit() 程序运行示例"><span class="out">输入 exit 结束：</span><span class="user-input">hello</span>
+<span class="out">你输入了：hello</span>
+<span class="out">输入 exit 结束：</span><span class="user-input">exit</span></pre>
+<p>这个循环的条件永远是 True，里面也没有 break。唯一的出口是 <code>if answer == 'exit':</code> 里的 <code>sys.exit()</code>：一旦执行到它，整个程序立刻停止。输入别的词，程序会一直问下去。 <span class="source-ref">教材 §2.9 · PDF 第 66 页</span></p>
+<div class="callout callout--teal"><span class="callout-title">break 与 sys.exit() 怎么选？</span><p>只想离开循环，还要执行循环后面的收尾代码（比如公布答案、统计次数）→ 用 <code>break</code>。想当场结束整个程序，后面的代码一律不执行 → 用 <code>sys.exit()</code>（先 <code>import sys</code>）。本课的主游戏用 <code>break</code>；你也可以在猜中时打印祝贺，然后直接调用 <code>sys.exit()</code> 结束。</p></div>
+<article class="exercise quiz" data-exercise="check-2" data-hint="randint 的两端都包括：1 可以，20 也可以。哪个数不在 1 到 20 里？" data-success="答对了：0 不在范围内。random.randint(1, 20) 可以返回 1 到 20 的任意整数，包含 1 和 20。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>下面哪个数不可能被 <code>random.randint(1, 20)</code> 返回？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>1</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>13</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>20</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>0</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>random.randint(1, 20)</code> 从 1 到 20 中随机取一个整数，<strong>两端都包含</strong>。所以 1、13、20 都可能被返回，0 不可能。</p></div></article>
+</section>
+<section class="chapter" id="build" aria-labelledby="h-build"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">项目拆解 · 约 10 分钟</p><h2 id="h-build">写一个猜数字游戏</h2><p class="sec-dek">先看清游戏规则，再读完整程序。读不懂长程序时，就把它拆回“随机出题、读入、比较、结束”这几块。</p></div></header>
+<ul><li>电脑从 1 到 20 里随机想一个整数，不告诉你。</li><li>你最多猜 6 次；每次猜完，电脑告诉你“太小了”“太大了”还是猜中。</li><li>猜中就提前结束，并告诉你有几次；6 次都没中，就公布答案。</li></ul>
+<p>下面是完整程序，保存在 <code>guess_number.py</code>。先通读一遍，不用背；后面会逐块解释。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>guess_number.py · 完整程序</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">import random
+
+def play_game():
+    secret_number = random.randint(1, 20)
+    print('我想好了一个 1 到 20 之间的整数。')
+    guesses_taken = 0
+
+    while guesses_taken &lt; 6:
+        print('请猜一个数（还剩 ' + str(6 - guesses_taken) + ' 次机会）：')
+        guess = int(input())
+        guesses_taken = guesses_taken + 1
+
+        if guess &lt; secret_number:
+            print('太小了。')
+        elif guess &gt; secret_number:
+            print('太大了。')
+        else:
+            break
+
+    if guess == secret_number:
+        print('猜对了！你用了 ' + str(guesses_taken) + ' 次。')
+    else:
+        print('很遗憾，答案是 ' + str(secret_number) + '。')
+
+play_game()</code></pre></figure>
+<p class="code-note">完整示例文件：<a href="../practice/0009-guess-number.py">practice/0009-guess-number.py</a>。下面先把零件对回代码。</p>
+<div class="table-wrap"><table><caption>表 1 · 七块零件，各管一件事。</caption><thead><tr><th>代码</th><th>它在做什么</th></tr></thead><tbody><tr><td><code>import random</code></td><td>把 random 模块导入进来。</td></tr>
+<tr><td><code>random.randint(1, 20)</code></td><td>生成 1 到 20 的随机整数，两端都包括。</td></tr>
+<tr><td><code>def play_game():</code> … <code>play_game()</code></td><td>把整局游戏装进函数；最后一行调用它，游戏才真正开始。</td></tr>
+<tr><td><code>while guesses_taken &lt; 6:</code></td><td>最多猜 6 次；每猜一次，<code>guesses_taken</code> 加 1。</td></tr>
+<tr><td><code>guess = int(input())</code></td><td>读入玩家的文字，再用 <code>int()</code> 变成整数，才能和答案比大小。</td></tr>
+<tr><td><code>if / elif / else</code></td><td>猜小了、猜大了，或者猜中。猜中时执行 <code>break</code>。</td></tr>
+<tr><td><code>break</code></td><td>立刻跳出 while，继续执行循环后面的 <code>if</code>。</td></tr></tbody></table></div>
+<p>最外面用 <code>def play_game():</code> 把整局游戏装进函数，最后一行顶格的 <code>play_game()</code> 才真正开始玩。好处是：函数里用到的变量都是局部变量；以后想再玩一局，只要再调用一次。</p>
+<p>循环用 <code>while guesses_taken &lt; 6:</code>：<code>guesses_taken</code> 从 0 开始，每猜一次加 1。到了第 6 次之后，条件变成 False，循环自然结束。每轮开头打印的“还剩”次数，是用 <code>6 - guesses_taken</code> 算出来的。</p>
+<p><code>guess = int(input())</code> 一步做两件事：<code>input()</code> 拿到玩家输入的字符串，<code>int()</code> 把它变成整数。不转换的话，<code>guess &lt; secret_number</code> 就是用字符串和整数比大小，会报 <code>TypeError</code>。</p>
+<p>三个分支里，猜小了显示“太小了。”，猜大了显示“太大了。”，否则就是猜中了，执行 <code>break</code> 立刻跳出 while。循环后面的 <code>if guess == secret_number:</code> 再区分两种结局：猜中，或者 6 次都没中。显示次数和答案前，先用 <code>str()</code> 把整数变成字符串，再用 <code>+</code> 拼起来。 <span class="source-ref">教材 §3.8 · PDF 第 79–82 页</span></p>
+<article class="exercise quiz" data-exercise="check-3" data-hint="15 太大，9 太小，12 正好。注意 tries 在每次比较之前已经加了 1，然后才 break。" data-success="答对了：tries 依次变成 1、2、3；第三次猜中 12 时 break 跳出循环，循环后的 print 显示用了 3 次。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>如果玩家依次输入 15、9、12，最后一行会显示什么？</h3><pre class="prompt-code">answer = 12
+tries = 0
+while tries &lt; 6:
+    guess = int(input())
+    tries = tries + 1
+    if guess &lt; answer:
+        print('太小了')
+    elif guess &gt; answer:
+        print('太大了')
+    else:
+        break
+print('用了', tries, '次')</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>用了 3 次</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>用了 2 次</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>用了 4 次</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>用了 6 次</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>tries</code> 初值是 0，每读入一次猜测就加 1：15 和 9 都不相等，不 break；第三次猜 12，<code>else</code> 里的 <code>break</code> 让 while 立刻结束。<code>tries</code> 是 3，最后一行显示“用了 3 次”。</p></div></article>
+<article class="exercise answer-check" data-exercise="check-4" data-answers="guesses_taken &lt; 6||6 &gt; guesses_taken||guesses_taken &lt;= 5||5 &gt;= guesses_taken" data-hint="每猜一次，guesses_taken 就加 1。要在它变成 6 时停止，条件就该在它小于 6 时继续。" data-success="正确：这个条件在 guesses_taken 等于 0 到 5 时为 True，正好猜 6 次；变成 6 后循环停止。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>想让 <code>guesses_taken</code> 从 0 开始、最多猜 6 次，横线处的 while 条件应该怎么写？</h3><pre class="question-code">guesses_taken = 0
+
+while ____________:
+    guess = int(input('请猜：'))
+    guesses_taken = guesses_taken + 1
+    print('你猜了：', guess)</pre><form class="answer-form" novalidate><input id="input-check-4" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：n &lt; 3" aria-label="填写 while 后面的循环条件" aria-describedby="feedback-check-4"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-4" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">只写条件表达式，不用写 while 和冒号。guesses_taken 从 0 开始；条件为 True 时继续猜。</p></article>
+</section>
+<section class="chapter" id="play" aria-labelledby="h-play"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">试玩与升级 · 约 8 分钟</p><h2 id="h-play">运行、验证，再给游戏加一层保护</h2><p class="sec-dek">先真正玩几局，看三种结局对不对；再用 try/except 接住乱输入，用 sys.exit() 做一个“猜中就结束”的版本。</p></div></header>
+<p>把程序保存为 <code>guess_number.py</code>，在 IDLE 里按 <strong>F5</strong>，或在终端进入保存的文件夹，输入 <code>python guess_number.py</code> 后回车。也可以直接打开<a href="../practice/0009-guess-number.py">本课的游戏示例文件</a>。</p>
+<p>下面是一次运行示例。这次电脑想到的答案是 17（实际运行由 random 决定，每次可能不同）；<strong>金色的数字是你输入的内容</strong>。</p>
+<pre class="term" role="group" aria-label="猜数字游戏运行示例（答案是 17）"><span class="out">我想好了一个 1 到 20 之间的整数。</span>
+<span class="out">请猜一个数（还剩 6 次机会）：</span>
+<span class="user-input">10</span>
+<span class="out">太小了。</span>
+<span class="out">请猜一个数（还剩 5 次机会）：</span>
+<span class="user-input">15</span>
+<span class="out">太小了。</span>
+<span class="out">请猜一个数（还剩 4 次机会）：</span>
+<span class="user-input">18</span>
+<span class="out">太大了。</span>
+<span class="out">请猜一个数（还剩 3 次机会）：</span>
+<span class="user-input">16</span>
+<span class="out">太小了。</span>
+<span class="out">请猜一个数（还剩 2 次机会）：</span>
+<span class="user-input">17</span>
+<span class="out">猜对了！你用了 5 次。</span></pre>
+<p>读一遍输出：猜 10 和 15 都显示“太小了”，猜 18 显示“太大了”，16 又太小；第 5 次猜中 17，<code>break</code> 让 while 提前结束，接着执行循环后面的 <code>if guess == secret_number:</code>，显示“猜对了！你用了 5 次。”。要是 6 次都没猜中，循环因为条件变 False 而结束，程序会走到 <code>else</code>，公布答案。</p>
+<h3>轮到你：三种结局都试一次</h3>
+<ol class="steps"><li><p><strong>正常猜中。</strong>随便猜一个数，根据“太大/太小”的提示缩小范围，直到猜中。观察最后一句里的次数是不是你实际猜的次数。</p></li><li><p><strong>六次都没中。</strong>重开程序，连续输入 1、2、3、4、5、6（如果碰巧猜中就重开）。第 6 次之后，程序该公布答案。</p></li><li><p><strong>故意乱输入。</strong>在提示后输入 <code>abc</code>。会看到什么？（下一段就来修它。）</p></li></ol>
+<h3>常见的三个卡点</h3>
+<div class="table-wrap"><table><caption>表 2 · 如果程序不按预期工作，先从这里找。</caption><thead><tr><th>现象</th><th>原因</th><th>怎么改</th></tr></thead><tbody><tr><td><code>TypeError: '&lt;' not supported between instances of 'str' and 'int'</code></td><td>忘了用 <code>int()</code>，<code>guess</code> 还是字符串</td><td>写成 <code>guess = int(input())</code></td></tr>
+<tr><td>输入 <code>abc</code> 后出现 <code>ValueError</code></td><td><code>int('abc')</code> 不能把字母变成整数</td><td>用 <code>try / except ValueError</code> 接住（见下面的升级）</td></tr>
+<tr><td>运行后什么也不发生</td><td>只定义了 <code>play_game</code>，却没有调用它</td><td>在文件最后顶格写一行 <code>play_game()</code></td></tr></tbody></table></div>
+<h3>升级：接住 ValueError，让乱输入不算次数</h3>
+<p>上一课学过 try/except。如果玩家输入的不是整数，<code>int(input())</code> 会触发 <code>ValueError</code>，程序就崩了。把读入的代码放进 try，出错就提示并 continue，让这次输入不占用 6 次机会：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>把读入包进 try，并用 continue 跳过计数</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">    while guesses_taken &lt; 6:
+        print('请猜一个数（还剩 ' + str(6 - guesses_taken) + ' 次机会）：')
+        try:
+            guess = int(input())
+        except ValueError:
+            print('要输入整数，比如 10。这次不算。')
+            continue
+        guesses_taken = guesses_taken + 1</code></pre></figure>
+<p><code>continue</code> 会回到 while 开头重新判断条件。因为跳到 continue 时还没执行 <code>guesses_taken = guesses_taken + 1</code>，所以乱输入不扣次数。完整的升级版还加了“再来一局”，可以打开<a href="../practice/0009-guess-number-robust.py">0009-guess-number-robust.py</a> 运行。</p>
+<article class="exercise quiz" data-exercise="check-5" data-hint="int('abc') 触发 ValueError，被 except 接住；int('5') 乘 2 得 10；碰到 if text == 'q' 时调用的是 sys.exit()。" data-success="答对了：abc 被 except 接住并提示，5 显示 10，q 触发 sys.exit()，整个程序立刻结束。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>依次输入 abc、5、q，会看到什么？</h3><pre class="prompt-code">import sys
+
+while True:
+    text = input('请输入整数（输入 q 退出）：')
+    if text == 'q':
+        sys.exit()
+    try:
+        print(int(text) * 2)
+    except ValueError:
+        print('请输入整数。')</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>输入 abc 后程序崩溃，显示 ValueError</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>先提示“请输入整数。”，再显示 10，输入 q 后程序结束</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>先显示 10，再提示“请输入整数。”，输入 q 后程序结束</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>输入 q 后回到循环开头，程序不会结束</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>int('abc')</code> 触发 <code>ValueError</code>，被 <code>except</code> 接住，所以只显示提示、不会崩溃；<code>5 * 2</code> 显示 10；最后 <code>text == 'q'</code> 成立，执行 <code>sys.exit()</code>，整个程序当场结束，不会再回到循环开头。</p></div></article>
+<h3>选做：让猜中后立刻结束</h3>
+<p>想试试 <code>sys.exit()</code> 在游戏里的效果？本课的<a href="../practice/0009-guess-number-sysexit.py">sys.exit() 版猜数字</a>没有 break：猜中时先打印祝贺，再调用 <code>sys.exit()</code>，程序当场结束。也可以在本课的主程序里，把猜中时的 <code>break</code> 换成打印祝贺加 <code>sys.exit()</code>（记得先在文件顶部 <code>import sys</code>）。</p>
+<p>想多练一点，还可以改两处：把 6 次机会改成 4 次（<code>while guesses_taken &lt; 6</code> 和提示里的 <code>6 - guesses_taken</code> 都要改）；把范围从 1–20 改成 1–100（改 <code>random.randint(1, 20)</code> 和提示文字）。</p>
+<h3>选做挑战：Collatz 序列</h3>
+<p>教材 §3.11.1 的经典挑战：写一个 <code>collatz(number)</code> 函数。如果 <code>number</code> 是偶数，就打印并返回 <code>number // 2</code>；如果是奇数，就打印并返回 <code>3 * number + 1</code>。再用 <code>while</code> 把返回值交给下一次调用，直到得到 1：从 3 出发会经过 <code>10 → 5 → 16 → 8 → 4 → 2 → 1</code>。</p>
+<p>输入也要验证（§3.11.2）：用 <code>try / except ValueError</code> 接住不是整数的输入，提示后重新输入。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>选做挑战：collatz.py · 完整程序</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">def collatz(number):
+    if number % 2 == 0:
+        result = number // 2
+    else:
+        result = 3 * number + 1
+    print(result)
+    return result
+
+while True:
+    text = input('请输入一个正整数：')
+    try:
+        number = int(text)
+    except ValueError:
+        print('要输入整数，比如 3。')
+        continue
+    if number &lt;= 0:
+        print('请输入大于 0 的正整数。')
+        continue
+    break
+
+while number != 1:
+    number = collatz(number)
+print('到 1 了！')</code></pre></figure>
+<pre class="term" role="group" aria-label="Collatz 序列运行示例（输入 3）"><span class="out">请输入一个正整数：</span><span class="user-input">3</span>
+<span class="out">10</span>
+<span class="out">5</span>
+<span class="out">16</span>
+<span class="out">8</span>
+<span class="out">4</span>
+<span class="out">2</span>
+<span class="out">1</span>
+<span class="out">到 1 了！</span></pre>
+<p>先输入 3 核对上面的输出；再输入 <code>abc</code>，应该看到提示后重新询问，而不是崩溃。示例文件：<a href="../practice/0009-collatz.py">0009-collatz.py</a>。 <span class="source-ref">教材 §3.11.1–3.11.2 · PDF 第 81–82 页</span></p>
+<p class="code-note">核对依据：<span class="source-ref">教材 §3.8 · PDF 第 79–82 页</span>；<span class="source-ref">教材 §2.8–2.9 · PDF 第 65–66 页</span>；<a href="https://automatetheboringstuff.com/1e/chapter3" target="_blank" rel="noopener">Chapter 3</a>；<a href="https://automatetheboringstuff.com/1e/chapter2" target="_blank" rel="noopener">Chapter 2（导入模块与 sys.exit）</a>。</p>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，节奏由你定</h2><p class="sec-dek">一个程序不用一次写完：先拿随机数，再读入、比较、决定何时结束，最后把整局包进函数并在结尾调用它。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>import random</b><p><code>import random</code> 导入标准库模块；<code>random.randint(1, 20)</code> 返回 1 到 20 的随机整数，两端都包含。调用时别忘了 <code>random.</code> 前缀。</p></div><div class="recap-card"><b>把零件拼起来</b><p>随机出题 → <code>int(input())</code> 读入猜测 → <code>if/elif/else</code> 比大小 → 猜中 <code>break</code> → 循环外判断猜中还是次数用完。整局装进 <code>play_game()</code>，最后要调用它。</p></div><div class="recap-card"><b>两个结束工具</b><p><code>break</code> 只跳出循环，循环后面的代码继续执行；<code>sys.exit()</code> 要先 <code>import sys</code>，会立刻结束整个程序。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课进入第 4 章：列表。今天用 secret_number 只存一个答案；下一课会把一组数据一起放进一个变量，再逐个处理。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>不设打卡，放心把程序运行几遍。想让电脑接住乱输入、或猜中后立刻结束，就试试本课的升级版和 sys.exit() 版。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0010-list-basics.html">下一课：列表：把一组数据装进变量 →</a></h3><p>今天一次只猜一个数；下一课会把许多数据装进列表，一次处理一整组。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>为什么 while 循环里要写 break？为什么第 6 次之后循环会停？为什么输入要套一层 int()？输入 abc 时又是谁接住了错误？把代码、运行结果或报错最后一行记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材 §3.8 · PDF 第 79–82 页（补 §2.8–2.9 · 第 65–66 页）</span> · <a href="https://automatetheboringstuff.com/1e/chapter3" target="_blank" rel="noopener">Chapter 3 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>先显示 4.0，再显示 None</li>
+<li>0</li>
+<li>用了 3 次</li>
+<li><code>guesses_taken &lt; 6</code>（或 <code>6 &gt; guesses_taken</code>、<code>guesses_taken &lt;= 5</code>、<code>5 &gt;= guesses_taken</code>）</li>
+<li>先提示“请输入整数。”，再显示 10，输入 q 后程序结束</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

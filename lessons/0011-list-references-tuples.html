@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 11 课 · 列表引用、复制与元组 | Python 自动化课堂</title>
+  <meta name="description" content="零基础 Python 第 11 课：神奇 8 球、字符串与元组、可变与不可变、list() 与 tuple() 转换、列表引用与函数传参、copy.copy 和 copy.deepcopy，并用逗号代码项目收束。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0011-list-references-tuples">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0010-list-basics.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 11 · 教材第 4 章 · §4.5–4.10</p>
+            <h1 id="lesson-title">列表的名字、<br><span class="accent">副本与元组</span></h1>
+            <p class="hero-deck">列表能改，字符串和元组不能原地改；把列表赋给新变量时，有时只是多了一个名字，而不是多了一份数据。今天把“同一份”还是“另一份”弄清楚。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>1</b> 个项目：逗号代码</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">11</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">分清“同一个列表的多个名字”和“独立副本”，再写出把列表变成英文逗号句的函数。</p><p>你会用列表和随机下标做神奇 8 球，认识字符串、元组与 <code>list()</code>、<code>tuple()</code>，看懂引用、<code>copy.copy()</code> 和 <code>copy.deepcopy()</code>，最后完成逗号代码。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>分得清<br>同一份 / 另一份</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：清单操作回顾</a>
+<a href="#sequences">01　神奇8球、字符串与元组</a>
+<a href="#references">02　引用与复制</a>
+<a href="#comma-code">03　项目：逗号代码</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 95 页<br><a href="https://automatetheboringstuff.com/1e/chapter4" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">上一课的清单：每一步还记得吗？</h2><p class="sec-dek">先用一题唤醒第 10 课：改值、append、del、负下标和 len，看看最后留下什么。</p></div></header>
+<p class="lead">每学一个新概念，就回头看一眼刚用过的工具。下面这段程序在对列表连续做三次操作，先自己在草稿上写出每一步的结果。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="按顺序跟踪：改下标 1 → append 到末尾 → del 删掉下标 0；最后用 -1 取末尾，用 len 数数量。" data-success="答对了：最后列表是 ['买牛奶和面包', '周报', '读书']，末项是“读书”，len 为 3。"><div class="exercise-top"><span class="exercise-label">前置热身 · 1</span><span class="exercise-state">待尝试</span></div><h3>运行后，屏幕上会显示什么？</h3><pre class="prompt-code">tasks = ['回复邮件', '买牛奶', '写周报']
+tasks[1] = '买牛奶和面包'
+tasks.append('读书')
+del tasks[0]
+print(tasks[-1], len(tasks))</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>回复邮件 3</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>买牛奶和面包 2</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>读书 3</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>周报 3</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>改下标 1 后是 <code>['回复邮件', '买牛奶和面包', '写周报']</code>；<code>append('读书')</code> 后有三项；<code>del tasks[0]</code> 删除首项，留下 <code>['买牛奶和面包', '周报', '读书']</code>。<code>tasks[-1]</code> 是 <code>'读书'</code>，<code>len(tasks)</code> 是 <code>3</code>。</p></div></article>
+<p>如果这题拿不准，回看<a href="0010-list-basics.html">第 10 课：列表：把一组数据装进变量</a>。</p>
+</section>
+<section class="chapter" id="sequences" aria-labelledby="h-sequences"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">随机抽取与不可变序列 · 约 10 分钟</p><h2 id="h-sequences">神奇 8 球：会取值，也分可变与不可变</h2><p class="sec-dek">列表可以随机抽出一条消息；字符串和元组也像列表一样能取值，却不能原地改表项。</p></div></header>
+<p class="lead">先做一个小的神奇 8 球：把回答装进列表，再用随机数产生一个合法下标。之后把目光转向字符串和元组：它们也支持下标、切片、<code>len</code>、<code>in</code> 和 <code>for</code>，但有一项重要限制。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>magic8ball.py · 用随机下标抽一条回答</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">import random
+
+messages = [
+    '会实现的',
+    '再等一等',
+    '现在还不能确定',
+    '别抱太大希望',
+]
+index = random.randint(0, len(messages) - 1)
+print(messages[index])</code></pre></figure>
+<p>这个列表有 4 条消息，<code>len(messages) - 1</code> 是 3；<code>random.randint(0, 3)</code> 会返回 0、1、2、3 中的整数（两端都包含）。它们正好是四个合法下标。每次运行可能显示四条中的不同一条；如果以后增删 <code>messages</code> 的表项，这行下标表达式仍会自动适配长度。也可以运行<a href="../practice/0011-magic-eightball.py">本课的列表版神奇 8 球示例</a>。</p>
+<article class="exercise quiz" data-exercise="check-2" data-hint="下标从 0 开始，最后一项的下标是 len(messages) - 1。还要记住 random.randint 的两端都包含。" data-success="答对了：0 到 3 正好对应四个表项；若用 4 当下标会越界，若从 1 开始就会漏掉第一条。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>这个列表有 4 条消息，<code>random.randint(a, b)</code> 的返回值要当下标。a 和 b 应分别是什么？</h3><pre class="prompt-code">import random
+messages = ['再去试试', '今天别等', '结果不错', '再想一会儿']
+print(messages[random.randint(a, b)])</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>0 和 3</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>0 和 4</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>1 和 4</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>1 和 3</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>合法下标是 <code>0、1、2、3</code>，也就是 <code>0</code> 到 <code>len(messages) - 1</code>。因为 <code>random.randint(0, 3)</code> 包含 0 和 3，每个下标都可能出现，也不会产生越界的 4。</p></div></article>
+<h3>字符串：像列表一样取值，但不能原地改</h3>
+<p>可以把字符串看成单个字符组成的只读序列。假设 <code>name = 'Zophie'</code>：</p>
+<div class="table-wrap"><table><caption>表 1 · 字符串也支持下标、切片、len、in 和 for。</caption><thead><tr><th>表达式</th><th>结果</th><th>说明</th></tr></thead><tbody><tr><td><code>name[0]</code></td><td><code>'Z'</code></td><td>按下标取字符</td></tr>
+<tr><td><code>name[-2]</code></td><td><code>'i'</code></td><td>负数下标同样可用</td></tr>
+<tr><td><code>name[0:4]</code></td><td><code>'Zoph'</code></td><td>切片得到的是字符串</td></tr>
+<tr><td><code>len(name)</code></td><td><code>6</code></td><td><code>in</code>、<code>not in</code>、<code>for</code> 也能用在字符串上</td></tr></tbody></table></div>
+<p>但字符串是<strong>不可变的</strong>（immutable）：已经创建的字符串，不能把其中某个字符换掉。下面这行会报错：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>不可变：不能给字符串的某个下标赋值</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">name = 'Zophie'
+name[0] = 'J'</code></pre></figure>
+<p>运行会得到 <code>TypeError: 'str' object does not support item assignment</code>。要得到内容不同的字符串，可以用切片和连接拼出一个<strong>新字符串</strong>：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>用切片和 + 拼出一个新字符串</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">word = 'cat'
+new_word = 'b' + word[1:]
+print(word)
+print(new_word)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">cat
+bat</pre>
+<p>原来的 <code>word</code> 仍是 <code>'cat'</code>，<code>new_word</code> 才是新值 <code>'bat'</code>。把 <code>word = 'cut'</code> 这样给变量重新赋值是允许的，那只是让变量指向另一个字符串，和原地修改字符不是一回事。</p>
+<h3>元组：用圆括号写的不可变序列</h3>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>tuple.py · 元组也能取值和切片</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">point = (3, 5)
+print(point[0], point[1], len(point))
+print(point[0:2])</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">3 5 2
+(3, 5)</pre>
+<p>元组用圆括号，像列表一样能按下标取值、切片（得到的是元组）、用 <code>len</code> 和 <code>for</code>。但元组像字符串一样<strong>不可变</strong>：<code>point[0] = 7</code> 会得到 <code>TypeError: 'tuple' object does not support item assignment</code>。可以用元组向读代码的人表示：这组值不打算改变。</p>
+<div class="callout"><span class="callout-title">一个逗号的区别</span><p><code>type(('hello',))</code> 是 <code>&lt;class 'tuple'&gt;</code>，而 <code>type(('hello'))</code> 是 <code>&lt;class 'str'&gt;</code>。圆括号里只有一个值时，后面的逗号不能省；<code>()</code> 是空元组。</p></div>
+<p>想在列表和元组之间转换，用 <code>list()</code> 和 <code>tuple()</code>。它们会返回对应类型的新值；<code>list('hi')</code> 会把字符串拆成字符列表。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>list() 与 tuple()：转换类型</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">letters = tuple(['a', 'b', 'c'])
+print(letters)
+back = list(letters)
+print(back)
+print(list('hi'))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">('a', 'b', 'c')
+['a', 'b', 'c']
+['h', 'i']</pre>
+<div class="table-wrap"><table><caption>表 2 · 三者都能按顺序取值；只有列表可变。</caption><thead><tr><th>能力</th><th>列表</th><th>字符串</th><th>元组</th></tr></thead><tbody><tr><td>下标、切片、<code>len</code>、<code>in</code>、<code>for</code></td><td>可以</td><td>可以</td><td>可以</td></tr>
+<tr><td>用下标改值，如 <code>x[0] = 新值</code></td><td>可以</td><td>报 <code>TypeError</code></td><td>报 <code>TypeError</code></td></tr>
+<tr><td>用 <code>append</code>、<code>remove</code> 等原地增删</td><td>可以</td><td>不可以</td><td>不可以</td></tr></tbody></table></div>
+<article class="exercise quiz" data-exercise="check-3" data-hint="可变 = 能原地改表项；不可变 = 不能这样改。给变量重新赋值是另一回事。" data-success="答对了：元组不可变，给 point[0] 赋值会报 TypeError；另外三段分别是在重新绑定变量、修改列表和给列表追加。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>下面哪段代码运行时会报 <code>TypeError</code>？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>word = 'cat'; word = 'cut'</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>nums = [1, 2]; nums[0] = 9</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>letters = list('abc'); letters.append('d')</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>point = (3, 5); point[0] = 7</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>A 只是把 <code>word</code> 重新绑定到新字符串，合法；B 修改列表表项，合法；C 先用 <code>list()</code> 把字符串转成列表，再 <code>append</code>，合法。D 中 <code>point</code> 是元组，不能给表项赋值，会得到 <code>TypeError</code>。</p></div></article>
+</section>
+<section class="chapter" id="references" aria-labelledby="h-references"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">引用、传参、浅复制与深复制 · 约 10 分钟</p><h2 id="h-references">两个变量，可能指向同一份列表</h2><p class="sec-dek">列表变量保存的是指向列表的引用。复制引用很方便，但改到同一份数据时，另一个名字也会看见。</p></div></header>
+<p class="lead">整数和字符串是不可变的，给变量重新赋值不会改到另一个变量。列表却可以被原地修改，所以“变量里的值是什么”变得更重要：对列表来说，变量里保存的是<strong>引用</strong>，也就是“列表在哪里”的线索。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>不可变的值：重新赋值互不影响</span><button class="copy-btn" type="button" data-copy="#code-6">复制代码</button></figcaption><pre><code id="code-6">x = 42
+y = x
+x = 100
+print(x)
+print(y)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">100
+42</pre>
+<p>把 <code>x</code> 改成 100，<code>y</code> 仍是 42。现在对比列表：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>两个名字指向同一个列表</span><button class="copy-btn" type="button" data-copy="#code-7">复制代码</button></figcaption><pre><code id="code-7">spam = [0, 1, 2, 3]
+cheese = spam
+cheese[1] = 'Hello!'
+print(spam)
+print(cheese)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">[0, 'Hello!', 2, 3]
+[0, 'Hello!', 2, 3]</pre>
+<p><code>cheese = spam</code> 只把<strong>引用</strong>复制给 <code>cheese</code>，并没有复制列表。两个变量现在指向同一个列表，所以通过 <code>cheese[1]</code> 改表项，<code>spam</code> 看到的也变了。</p>
+<p>把列表传进函数时也是同样的道理：参数拿到的是引用的拷贝，和外面的变量指向同一个列表。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>传递引用：函数里的 append 改到了原列表</span><button class="copy-btn" type="button" data-copy="#code-8">复制代码</button></figcaption><pre><code id="code-8">def add_item(items):
+    items.append('新任务')
+
+todo = ['买菜', '读书']
+add_item(todo)
+print(todo)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">['买菜', '读书', '新任务']</pre>
+<p>函数没有用 <code>return</code> 交回列表，<code>todo</code> 却多了一项，因为 <code>items</code> 和 <code>todo</code> 指向同一个列表，<code>append</code> 当场修改了它。理解这一点，才能避免“我只是在函数里改了参数，怎么外面的列表也变了”的困惑。</p>
+<h3>copy：想要独立副本时</h3>
+<p><code>copy.copy()</code> 会新建一个外层列表，而不是只复制引用。对于只装数字、字符串等不可变表项的平铺列表，改动副本不会影响原列表。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>copy.copy()：平铺列表的独立副本</span><button class="copy-btn" type="button" data-copy="#code-9">复制代码</button></figcaption><pre><code id="code-9">import copy
+plan = ['牛奶', '面包']
+backup = copy.copy(plan)
+backup.append('鸡蛋')
+print(plan)
+print(backup)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">['牛奶', '面包']
+['牛奶', '面包', '鸡蛋']</pre>
+<p>但如果列表里面还有列表，<code>copy.copy()</code> 只复制外层，内层列表仍被两份外层列表共享。要连内层也复制，就用 <code>copy.deepcopy()</code>。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>浅复制 vs 深复制：改到内层列表时见分晓</span><button class="copy-btn" type="button" data-copy="#code-10">复制代码</button></figcaption><pre><code id="code-10">import copy
+grid = [[1, 2], [3, 4]]
+shallow = copy.copy(grid)
+deep = copy.deepcopy(grid)
+shallow[0].append(9)
+print(grid)
+print(deep)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">[[1, 2, 9], [3, 4]]
+[[1, 2], [3, 4]]</pre>
+<p><code>shallow = copy.copy(grid)</code> 后，<code>shallow[0]</code> 和 <code>grid[0]</code> 还是同一个内层列表，所以 <code>shallow[0].append(9)</code> 也改到了 <code>grid</code>。<code>deep = copy.deepcopy(grid)</code> 把内层列表也复制了，因此 <code>deep</code> 保持原样。可以打开<a href="../practice/0011-list-references-tuples.py">引用与复制实验室</a>，把整段代码跑一遍。</p>
+<article class="exercise quiz" data-exercise="check-4" data-hint="copy.copy 只复制外层；b[0] 和 a[0] 仍指向同一个内层列表。deepcopy 的内层也独立。" data-success="答对了：b[0] 和 a[0] 共享内层，所以 a[0] 变成 [1, 2, 9]；c 是深复制，c[0] 仍是 [1, 2]。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>运行后，屏幕上会显示什么？</h3><pre class="prompt-code">import copy
+a = [[1, 2], [3, 4]]
+b = copy.copy(a)
+c = copy.deepcopy(a)
+b[0].append(9)
+print(a[0], c[0])</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>[1, 2] [1, 2]</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>[1, 2, 9] [1, 2]</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>[1, 2, 9] [1, 2, 9]</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>[1, 2] [1, 2, 9]</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>b = copy.copy(a)</code> 是浅复制：外层是新的，但 <code>b[0]</code> 与 <code>a[0]</code> 指向同一个内层列表。对 <code>b[0]</code> 执行 <code>append(9)</code>，<code>a[0]</code> 也变成 <code>[1, 2, 9]</code>。<code>c = copy.deepcopy(a)</code> 把内层一起复制，所以 <code>c[0]</code> 不受影响，仍是 <code>[1, 2]</code>。</p></div></article>
+</section>
+<section class="chapter" id="comma-code" aria-labelledby="h-comma-code"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">动手项目 · 约 8 分钟</p><h2 id="h-comma-code">逗号代码：把列表写成一个英文句子</h2><p class="sec-dek">输入一个列表，返回用逗号分隔、在最后一项前放 and 的字符串。把循环、下标和字符串连接合在一起。</p></div></header>
+<p class="lead">这是教材 §4.10.1 的实践项目。输入 <code>['apples', 'bananas', 'tofu', 'cats']</code>，希望函数<strong>返回</strong>字符串 <code>'apples, bananas, tofu, and cats'</code>：前几项之间是“逗号 + 空格”，最后一项前用 <code>and </code> 接上。</p>
+<p>想法很直接：先处理最后一项之前的所有表项，每一项后面加一个 <code>, </code>；循环结束后，再接上 <code>and </code> 和最后一项 <code>items[-1]</code>。下面这个版本还顺手处理了空列表、只有一项和只有两项的情况，让“任意列表”都有自然的结果。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>0011-comma-code.py · 完整程序</span><button class="copy-btn" type="button" data-copy="#code-11">复制代码</button></figcaption><pre><code id="code-11">def comma_code(items):
+    if len(items) == 0:
+        return ''
+    if len(items) == 1:
+        return items[0]
+    if len(items) == 2:
+        return items[0] + ' and ' + items[1]
+
+    result = ''
+    for i in range(len(items) - 1):
+        result += items[i] + ', '
+    return result + 'and ' + items[-1]
+
+spam = ['apples', 'bananas', 'tofu', 'cats']
+print(comma_code(spam))
+print(comma_code(['apples', 'bananas']))
+print(comma_code(['tofu']))
+print('空列表返回：[' + comma_code([]) + ']')</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">apples, bananas, tofu, and cats
+apples and bananas
+tofu
+空列表返回：[]</pre>
+<p>对四项的 <code>spam</code>，<code>range(len(items) - 1)</code> 是 <code>range(3)</code>，<code>i</code> 依次为 0、1、2，于是 <code>result</code> 拼成 <code>'apples, bananas, tofu, '</code>；再加上 <code>'and '</code> 和最后一项，就得到目标句子。注意函数里用的是 <code>return</code>，不是 <code>print</code>；只有把字符串交回调用处，外部才能继续使用它。</p>
+<article class="exercise answer-check" data-exercise="check-5" data-answers="items[-1]||items[len(items)-1]||items[len(items) - 1]||items[(len(items) - 1)]" data-hint="负数下标 -1 就是最后一个表项；也可以写成 items[len(items) - 1]。" data-success="正确。items[-1] 取到最后一个表项，和前面的字符串拼起来，就是 apples, bananas, tofu, and cats。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>下面函数要返回正确格式。对至少 3 项的列表，横线上应填什么，才能把最后一项接在 <code>and </code> 后面？</h3><pre class="question-code">def comma_code(items):
+    if len(items) == 0:
+        return ''
+    if len(items) == 1:
+        return items[0]
+    if len(items) == 2:
+        return items[0] + ' and ' + items[1]
+
+    result = ''
+    for i in range(len(items) - 1):
+        result += items[i] + ', '
+    return result + 'and ' + ____________</pre><form class="answer-form" novalidate><input id="input-check-5" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：items[...]" aria-label="填写 comma_code 函数 return 行末尾取最后一项的表达式" aria-describedby="feedback-check-5"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-5" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">只填横线处的表达式。它要对任意长度的列表都能取到最后一项，不要写死某个下标。</p></article>
+<h3>轮到你：运行、核对、再改一个列表</h3>
+<ol class="steps"><li><p>打开<a href="../practice/0011-comma-code.py">示例文件 0011-comma-code.py</a>，或在 IDLE 中新建文件，照着上面的完整代码输入并保存。</p></li><li><p>运行：IDLE 中按 <strong>F5</strong>；或在终端进入保存文件的文件夹，输入 <code>python 0011-comma-code.py</code> 后回车。</p></li><li><p>先核对：屏幕应显示上面 4 行实测输出；第一行必须是 <code>apples, bananas, tofu, and cats</code>，最后一项 tofu 后面的逗号不能丢。</p></li><li><p>再改一次：把最后四行测试换成 <code>print(comma_code(['milk', 'bread', 'eggs']))</code>，先预测再运行（它会得到 <code>milk, bread, and eggs</code>）；再试一个只有一项的列表和一个空列表，观察哪个 <code>if</code> 分支生效。</p></li></ol>
+<p class="code-note"><strong>选做挑战（教材 §4.10.2 字符图网格）：</strong>用嵌套列表 <code>grid</code> 存放由单个字符组成的图；按坐标读写 <code>grid[x][y]</code>（<code>x</code> 向右、<code>y</code> 向下），设置或读取行列交点处的字符，再用两层循环按列把整幅图打印出来。这是选做延伸，不计入本课检查。</p>
+<div class="callout callout--teal"><span class="callout-title">小检查：返回值还是显示？</span><p>题目说的是“函数返回一个字符串”。如果函数里只写 <code>print(result)</code> 而没有 <code>return</code>，调用结果会是 <code>None</code>。本项目的函数在每个分支里都用 <code>return</code> 把字符串交回来；主程序最后再用 <code>print</code> 把返回值显示出来。</p></div>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事：可变性、引用、复制</h2><p class="sec-dek">同一个列表可以有多个名字，也可以有真正的副本。分清“改的是哪份数据”，再决定直接用引用、copy.copy，还是 copy.deepcopy。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>可变与不可变</b><p>列表可变，能改表项、增删；字符串和元组不可变，不能原地改表项。三者都支持下标、切片、<code>len</code>、<code>in</code> 和 <code>for</code>。</p></div><div class="recap-card"><b>引用与传参</b><p><code>b = a</code> 对列表只复制引用，两个名字指向同一份数据；把列表传给函数也一样，函数里的 <code>append</code> 会改到原列表。</p></div><div class="recap-card"><b>浅复制与深复制</b><p><code>copy.copy()</code> 新建外层列表，但嵌套的内层仍共享；<code>copy.deepcopy()</code> 连内层也复制，副本才完全独立。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课换一种查找方式：不再靠位置编号，而是给每个值一个名字（键）。字典就要登场了。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">同一份，还是另一份？跑一遍就清楚</h3><p>能分清同一份列表和独立副本，就已经跨过列表最容易绊倒人的地方。本课不设打卡；卡住时随时把代码或报错最后一行记到学习笔记里。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0012-dictionary-basics.html">下一课：字典：用键找到值 →</a></h3><p>列表按位置找值，字典用名字（键）找值。下一课把现实里成对的“名称 → 结果”装进一个变量。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong><code>a = b</code> 和 <code>copy.copy(b)</code> 差在哪？为什么改了 <code>shallow[0]</code> 连原列表也变？是返回字符串还是打印字符串？把代码或问题记下来，我们对着例子拆。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材 §4.5–4.10 · PDF 第 95–103 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter4" target="_blank" rel="noopener">Chapter 4 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>读书 3。最终列表是 ['买牛奶和面包', '周报', '读书']。</li>
+<li>0 和 3。四个表项的下标是 0 到 3，random.randint 两端都包含。</li>
+<li>D。point 是元组，point[0] = 7 会报 TypeError。</li>
+<li>[1, 2, 9] [1, 2]。浅复制的内层与 a 共享；深复制的 c 不受影响。</li>
+<li>items[-1]（或 items[len(items) - 1]）。它取到列表最后一个表项。</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

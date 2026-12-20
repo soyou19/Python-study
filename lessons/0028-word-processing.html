@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 28 课 · Word 文档自动化 | Python 自动化课堂</title>
+  <meta name="description" content="Word 能编辑的秘密，藏在三层结构里：Document 装着 Paragraph，Paragraph 装着 Run。用 python-docx 读出段落与样式，再写标题、分页、图片，把一份名单变成一叠定制邀请函。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0028-word-processing">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0027-pdf-processing.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 28 · 教材第 13 章 · §13.3–13.6</p>
+            <h1 id="lesson-title">让 Word<br><span class="accent">替你写邀请函</span></h1>
+            <p class="hero-deck">Word 能编辑的秘密，藏在三层结构里：Document 装着 Paragraph，Paragraph 装着 Run。用 python-docx 读出段落与样式，再写标题、分页、图片，把一份名单变成一叠定制邀请函。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>5</b> 个即时检查</span><span><b>1</b> 套邀请函</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">28</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">用 python-docx 读懂段落与 Run，再把客人名单变成每位一页的邀请函 Word 文档。</p><p>先读 <code>Paragraph</code> 和 <code>Run</code>，再把样式、分页符和图片写进新文档；最后用一个完整脚本生成 <code>invitations.docx</code>。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会读<br>会写<br>会排版</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：上一课 pypdf</a>
+<a href="#structure">01　结构：Document、Paragraph、Run</a>
+<a href="#build">02　写入：标题、样式、分页、图片</a>
+<a href="#invite">03　项目：定制邀请函</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 273 页<br><a href="https://automatetheboringstuff.com/1e/chapter13" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">上一课：pypdf 怎样把页面加进新 PDF</h2><p class="sec-dek">先用 1 分钟回看 pypdf 的 Writer。答错就顺着提示回看第 27 课。</p></div></header>
+<p>上一课的 PDF 把版面定死；这一课的 Word（<code>.docx</code>）保留了可编辑的文字和样式。先热身，再进入 Word 的三层结构。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="pypdf 的方法名用小写加下划线；往 Writer 里加一页用 add_page(page)，不是书里的驼峰写法。" data-success="对：writer.add_page(page) 把这一页加入 PdfWriter，再用 write() 写出。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>上一课用 pypdf 重新装订 PDF。下面哪一句能把 <code>page</code> 加进新 PDF 的 <code>writer</code>？</h3><pre class="prompt-code">reader = PdfReader(&quot;0027-notice.pdf&quot;)
+page = reader.pages[0]
+writer = PdfWriter()
+# 接下来写哪一句？</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>writer.addPage(page)</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>writer.add_page(page)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>writer.append(page)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>writer.pages.add(page)</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>add_page</code> 是 pypdf 的写法；<code>addPage</code> 是教材里旧 PyPDF2 的名字。若把单个 Page 对象传给 <code>writer.append()</code> 也不行——<code>append</code> 接收的是另一个 PDF 文件或 Reader，不是一页。</p></div></article>
+<p class="code-note">不确定就回看<a href="0027-pdf-processing.html">第 27 课 · PDF 文档自动化</a>。准备好了，翻到下一页认识 Word 的三层对象。</p>
+</section>
+<section class="chapter" id="structure" aria-labelledby="h-structure"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">先读懂结构 · 约 8 分钟</p><h2 id="h-structure">一份 Word，三层对象</h2><p class="sec-dek">Word 不是一大串字符：页面中的每个段落是 Paragraph，段内样式相同的一段文字是 Run。</p></div></header>
+<p class="lead">教材用三种对象表示 <code>.docx</code>：<strong>Document</strong> 是整个文档，<strong>Paragraph</strong> 是段落，<strong>Run</strong> 是段落里一段样式相同的连续文字。读懂这三层，你既能取纯文本，也能找到“只给某个词加粗”的那一小段。</p>
+<p>在终端安装：<code>pip install python-docx</code>。注意：安装包名是 <code>python-docx</code>，代码里却写 <code>import docx</code>；<code>pip install docx</code> 是另一个包，教材特意提醒别装错。本课示例在 <code>practice</code> 文件夹，完整脚本是 <a href="../practice/0028-word-processing.py">practice/0028-word-processing.py</a>。</p>
+<div class="inline-pairs"><div class="mini-card"><span class="mini-label">Document</span><strong>整份文档</strong><p class="small muted"><code>docx.Document(...)</code> 的返回值。<code>doc.paragraphs</code> 是 Paragraph 对象的列表。</p></div><div class="mini-card"><span class="mini-label">Paragraph</span><strong>一个段落</strong><p class="small muted">按一次回车就开始新段落。<code>para.text</code> 是该段的纯文本，<code>para.runs</code> 是 Run 的列表。</p></div><div class="mini-card"><span class="mini-label">Run</span><strong>一段同样的样式</strong><p class="small muted">样式连续相同的一段字，比如加粗的“one evening”。<code>run.text</code> 是它自己的文字，<code>run.bold</code> 等是样式属性。</p></div></div>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>读 0028-demo.docx：段落数、文字、Run 与粗体属性</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">import docx
+
+doc = docx.Document(&quot;0028-demo.docx&quot;)
+print(len(doc.paragraphs))                # 4 段
+print(doc.paragraphs[0].text)             # Volunteer Night
+print(doc.paragraphs[0].style.name)        # Title
+print(len(doc.paragraphs[1].runs))         # 4 个 Run
+print(doc.paragraphs[1].runs[1].text)      # one evening
+print(doc.paragraphs[1].runs[1].bold)      # True</code></pre></figure>
+<p>在 <code>practice</code> 文件夹里运行完整脚本的开头，会看到：</p>
+<pre class="term" role="group" aria-label="运行输出">段落数: 4
+0 | Title | Volunteer Night
+1 | Normal | Join us for one evening of good company.
+2 | Intense Quote | Where: Room 204. When: Friday 19:00.
+3 | Normal | Bring a friend. All are welcome.
+第 2 段有 4 个 Run：
+   'Join us for ' | bold = None | italic = None
+   'one evening' | bold = True | italic = None
+   ' of ' | bold = None | italic = None
+   'good company.' | bold = None | italic = True</pre>
+<p>逐行读：<code>doc.paragraphs</code> 是 Paragraph 列表，<code>len(doc.paragraphs)</code> 得 4 段；<code>doc.paragraphs[0].text</code> 取第 1 段的文字；<code>doc.paragraphs[1].runs</code> 是第 2 段的 Run 列表，<code>runs[1].text</code> 是 <code>one evening</code>，它的 <code>bold</code> 是 <code>True</code>。下标同样从 0 开始。</p>
+<div class="table-wrap"><table><caption>表 1 · 0028-demo.docx 的四段：第 2 段被样式拆成了 4 个 Run。</caption><thead><tr><th>段落下标</th><th>para.style.name</th><th>para.text</th><th>Run 数</th></tr></thead><tbody><tr><td>0</td><td>Title</td><td>Volunteer Night</td><td>1</td></tr>
+<tr><td>1</td><td>Normal</td><td>Join us for one evening of good company.</td><td>4</td></tr>
+<tr><td>2</td><td>Intense Quote</td><td>Where: Room 204. When: Friday 19:00.</td><td>1</td></tr>
+<tr><td>3</td><td>Normal</td><td>Bring a friend. All are welcome.</td><td>1</td></tr></tbody></table></div>
+<div class="callout"><span class="callout-title">为什么一句话变成 4 个 Run？</span><p>第 2 段依次是：<code>'Join us for '</code>（普通）、<code>'one evening'</code>（粗体）、<code>' of '</code>（普通）、<code>'good company.'</code>（斜体）。Run 是“样式相同的一段文字”：样式一变，后面的字就进入新的 Run。所以 <code>para.text</code> 是合并后的整句；想单独改 <code>one evening</code> 的粗体，就要找到 <code>para.runs[1]</code>。<code>run.bold</code> 可以是 <code>True</code>（启用）、<code>False</code>（关闭）或 <code>None</code>（这一层没单独设置，跟随样式）。</p></div>
+<h3 id="fulltext">只要全文：把每段的 text 拼起来</h3>
+<p>如果只关心文字、不关心样式，就遍历 <code>doc.paragraphs</code>，把每段的 <code>para.text</code> 收集起来，再用换行符拼成一个字符串。教材的 <code>readDocx.py</code> 就是这几行：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>get_text：把整份 Word 读成一个字符串</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">def get_text(filename):
+    doc = docx.Document(filename)
+    lines = []
+    for para in doc.paragraphs:
+        lines.append(para.text)
+    return &quot;\n&quot;.join(lines)
+
+print(get_text(&quot;0028-demo.docx&quot;))</code></pre></figure>
+<p>运行后会逐行打印出四段文字（<code>Volunteer Night</code>、<code>Join us...</code>、<code>Where: Room 204...</code>、<code>Bring a friend...</code>）。<code>para.text</code> 已经丢掉了粗体、斜体等格式，只留下文本；想要格式，就要回头读 <code>para.runs</code>。</p>
+<p class="code-note">核对依据：<span class="source-ref">教材 §13.3–13.3.2 · PDF 第 273–275 页</span> · <a class="source-ref" href="https://automatetheboringstuff.com/1e/chapter13" target="_blank" rel="noopener">官方第 1 版 Chapter 13</a></p>
+<article class="exercise quiz" data-exercise="check-2" data-hint="doc.paragraphs[1] 是第 2 段。数一数表 1 里它有几个 Run，再按从 0 开始的下标找 runs[1]；bold 是创建时设置的属性。" data-success="答对了：第 2 段有 4 个 Run，runs[1] 是粗体的 one evening，所以显示 True。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>对示例文件 <code>0028-demo.docx</code> 运行下面这段，会显示什么？</h3><pre class="prompt-code">doc = docx.Document(&quot;0028-demo.docx&quot;)
+para = doc.paragraphs[1]
+print(len(para.runs))
+print(para.runs[1].text, para.runs[1].bold)</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>第一行 1；第二行 one evening True</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>第一行 4；第二行 one evening None</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>第一行 4；第二行 one evening True</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>第一行 4；第二行 good company. True</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>doc.paragraphs[1]</code> 是第 2 段，它的 <code>runs</code> 有 4 项（下标 0 到 3）；<code>runs[1]</code> 的文本是 <code>one evening</code>，创建时设过 <code>bold = True</code>，所以第二行是 <code>one evening True</code>。想读合并后的整句用 <code>para.text</code>，想读单个样式文字用 <code>para.runs[i].text</code>。</p></div></article>
+</section>
+<section class="chapter" id="build" aria-labelledby="h-build"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">写入与排版 · 约 9 分钟</p><h2 id="h-build">写一份新 Word：从空白到图文并茂</h2><p class="sec-dek">docx.Document() 新建文档；add_paragraph/add_run 写文字，add_heading 起标题，add_break 换页，add_picture 放图。</p></div></header>
+<p class="lead">写文档记住三个动作：<strong>new</strong>（<code>docx.Document()</code> 新建空白文档）→ 用 <code>add_…</code> 往末尾添加内容 → <code>doc.save('文件名.docx')</code> 保存。教材提醒：新段落只能加到文档末尾，新 Run 只能加到段落末尾。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>从空白到图文并茂：标题、Run、样式、图片</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">import docx
+from docx.shared import Inches
+from docx.enum.text import WD_BREAK
+
+doc = docx.Document()                        # 新的空白文档
+doc.add_heading(&quot;Volunteer Night&quot;, 0)         # 0 = Title 样式
+p = doc.add_paragraph(&quot;Join us for &quot;)
+p.add_run(&quot;one evening&quot;).bold = True          # 在段尾追加一个 Run
+doc.add_paragraph(&quot;Where: Room 204.&quot;, style=&quot;Intense Quote&quot;)
+doc.add_picture(&quot;0028-invitation-badge.png&quot;, width=Inches(2.4))
+doc.save(&quot;0028-output/new-doc.docx&quot;)</code></pre></figure>
+<p>逐句看：<code>doc.add_heading('Volunteer Night', 0)</code> 添加一个 Title 样式的大标题（0 是 Title，1 到 9 是一级到九级标题；教材介绍了 0–4，当前 1.2.0 实测可到 9）。<code>doc.add_paragraph('Join us for ')</code> 返回新的 Paragraph；<code>p.add_run('one evening')</code> 在该段末尾追加 Run，返回的 Run 可以马上设置 <code>.bold = True</code>。</p>
+<p>常用 Run 属性：<code>run.bold = True</code>、<code>run.italic = True</code>、<code>run.underline = True</code>、<code>run.strike = True</code>。和读取时一样，可以写 <code>True</code>、<code>False</code> 或 <code>None</code>。段落样式用 <code>doc.add_paragraph('文字', style='Intense Quote')</code> 或 <code>para.style = 'Quote'</code>。</p>
+<p>段落和 Run 的已有样式也能改。示例脚本把第 1 段的样式改成 <code>Quote</code>，再给第 2 段的粗体 Run 加下划线，然后另存为新文件；原文件 <code>0028-demo.docx</code> 不受影响：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>改样式：给段落换样式，给 Run 加下划线</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">doc = docx.Document(&quot;0028-demo.docx&quot;)
+doc.paragraphs[0].style = &quot;Quote&quot;             # 改段落样式
+doc.paragraphs[1].runs[1].underline = True      # 给这个 Run 加下划线
+doc.save(&quot;0028-output/restyled.docx&quot;)</code></pre></figure>
+<p>重新打开 <code>restyled.docx</code>，示例脚本会打印 <code>另存后第 1 段的样式: Quote</code> 和 <code>另存后加粗 Run 的下划线: True</code>。这里只改了样式属性，文字没有动；改动只保存在新文件里，原文件 <code>0028-demo.docx</code> 不变。</p>
+<h3 id="breaks">换行 vs 分页：add_break()</h3>
+<p>在 Run 上调用 <code>run.add_break()</code>，默认插入的是<strong>换行</strong>（同一段里的新行）；传入 <code>WD_BREAK.PAGE</code> 才是<strong>分页符</strong>，让后面的内容从新的一页开始。分页符是插在这个 Run 后面的。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>先普通换行，再插入分页符：两个东西不一样</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">from docx.enum.text import WD_BREAK
+
+doc = docx.Document()
+p = doc.add_paragraph(&quot;第一页文字&quot;)
+p.add_run().add_break()                   # 普通换行，还在同一段
+p.add_run().add_break(WD_BREAK.PAGE)       # 分页符：后面的内容另起一页
+doc.add_paragraph(&quot;第二页文字&quot;)
+doc.save(&quot;0028-output/two-pages.docx&quot;)</code></pre></figure>
+<div class="callout"><span class="callout-title">书里的写法，在今天要改哪里（python-docx 1.2.0 实测）</span><p>① 教材写 <code>docx.text.WD_BREAK.PAGE</code>；当前版本 <code>docx.text</code> 没有 <code>WD_BREAK</code>，要写成 <code>from docx.enum.text import WD_BREAK</code>，再用 <code>WD_BREAK.PAGE</code>。<br>② 教材提醒样式名去掉空格、字符样式加 <code>Char</code>（如 <code>'QuoteChar'</code>）；当前 1.2.0 可直接用样式面板上的名字，如 <code>'Intense Quote'</code>、<code>'Quote Char'</code>、<code>'Subtle Emphasis'</code>。最稳的仍是直接设 <code>run.bold</code>、<code>run.italic</code>、<code>run.underline</code>。<br>③ 教材的 <code>add_heading</code> 讲 0–4；1.2.0 支持 0–9。</p></div>
+<h3 id="pictures">图片：add_picture()</h3>
+<p>在文档末尾插入图片：<code>doc.add_picture('文件.png', width=Inches(2.4))</code>。可选的 <code>width</code>、<code>height</code> 用 <code>docx.shared.Inches()</code> 或 <code>docx.shared.Cm()</code> 指定宽度和高度；不写就用图片原始尺寸。<code>add_picture()</code> 会在文档末尾新增一个装着图片的段落——所以它在正文里的位置，取决于你哪一步调用它。示例脚本给每份邀请函都插了同一张 <code>0028-invitation-badge.png</code>。</p>
+<article class="exercise answer-check" data-exercise="check-3" data-answers="0" data-hint="add_heading 的第二个参数是级别：0 是 Title 样式，1 才是一级标题（Heading 1）。" data-success="对。level=0 得到 Title 样式；level=1 得到 Heading 1。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>要让 <code>doc.add_heading('邀请函', ____)</code> 使用文档大标题样式（Title），横线处应填哪个整数？</h3><form class="answer-form" novalidate><input id="input-check-3" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="填一个整数" aria-label="填写 add_heading 的级别，用来得到 Title 样式" aria-describedby="feedback-check-3"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-3" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">add_heading 的第二个参数是级别：0 是 Title 样式，1 才是一级标题（Heading 1）。</p></article>
+<article class="exercise answer-check" data-exercise="check-4" data-answers="add_break" data-hint="方法名由 add 和 break 两部分组成，中间用下划线；参数 WD_BREAK.PAGE 决定它是分页符而不是普通换行。" data-success="正确。run.add_break(WD_BREAK.PAGE) 会在该 Run 后面插入分页符。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>邀请函写完一位客人后要另起一页。补全 Run 的方法名，让这里插入分页符：</h3><pre class="question-code">from docx.enum.text import WD_BREAK
+
+end = invite.add_paragraph()
+end.add_run().________(WD_BREAK.PAGE)</pre><form class="answer-form" novalidate><input id="input-check-4" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="填方法名" aria-label="填写 Run 对象上用来插入分页符的方法名" aria-describedby="feedback-check-4"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-4" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">教材 §13.3.8：Run 对象的方法；不传参数时只换行。</p></article>
+<p class="code-note">核对依据：<span class="source-ref">教材 §13.3.5–13.3.9 · PDF 第 277–282 页</span> · <span class="source-ref">写入与标题 · PDF 第 279–281 页</span> · <a class="source-ref" href="https://python-docx.readthedocs.io/en/latest/" target="_blank" rel="noopener">python-docx 官方文档</a></p>
+</section>
+<section class="chapter" id="invite" aria-labelledby="h-invite"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">项目与边界 · 约 8 分钟</p><h2 id="h-invite">邀请函项目：一份名单，一客一页</h2><p class="sec-dek">读 guests.txt，用 python-docx 给每位客人生成一个 Title、一张图片、几段正文；除了最后一位，后面用分页符隔到新页。</p></div></header>
+<p class="lead">教材 §13.6.2 的邀请函项目：<code>guests.txt</code> 每行一个名字，生成一份 Word 文档，每位客人独占一页。教材把特殊样式提前做进 Word 模板；本课直接用内置样式，同样能完成，而且从零就能运行。</p>
+<ol class="steps"><li><p><strong>读名单。</strong>用 <code>read_text(encoding="utf-8").splitlines()</code> 逐行读出，去掉首尾空白并跳过空行。</p></li><li><p><strong>新建文档并遍历。</strong><code>invite = docx.Document()</code>；用 <code>enumerate(guests)</code> 同时拿到下标 <code>index</code> 和名字 <code>guest</code>。</p></li><li><p><strong>写一位客人的邀请函。</strong>依次 <code>add_heading</code>（Title 0）、<code>add_picture</code>（宽 2.4 英寸）、问候语、正文、时间地点（部分 Run 加粗）和结束语。</p></li><li><p><strong>在客人之间分页。</strong>只要 <code>index &lt; len(guests) - 1</code>，就新建一个段落，用 <code>add_run().add_break(WD_BREAK.PAGE)</code> 插入分页符。</p></li><li><p><strong>保存。</strong><code>invite.save(OUT / 'invitations.docx')</code>，然后用 Word、WPS 或 LibreOffice 打开，逐页检查。</p></li></ol>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>邀请函项目 · 每位客人一页（python-docx 版）</span><button class="copy-btn" type="button" data-copy="#code-6">复制代码</button></figcaption><pre><code id="code-6">import docx
+from docx.enum.text import WD_BREAK
+from docx.shared import Inches
+from pathlib import Path
+
+BASE = Path(__file__).resolve().parent
+OUT = BASE / &quot;0028-output&quot;
+OUT.mkdir(exist_ok=True)
+guests = [name.strip() for name in
+          (BASE / &quot;0028-guests.txt&quot;).read_text(encoding=&quot;utf-8&quot;).splitlines()
+          if name.strip()]
+
+invite = docx.Document()  # 新的空白文档
+for index, guest in enumerate(guests):
+    invite.add_heading(&quot;邀请函&quot;, 0)
+    invite.add_picture(str(BASE / &quot;0028-invitation-badge.png&quot;), width=Inches(2.4))
+    invite.add_paragraph(f&quot;亲爱的 {guest}：&quot;)
+    invite.add_paragraph(&quot;诚邀您参加 Python 自动化课堂的结业茶话会。&quot;)
+    line = invite.add_paragraph()
+    line.add_run(&quot;时间：&quot;).bold = True
+    line.add_run(&quot;12 月 28 日 19:00&quot;)
+    line.add_run(&quot;　地点：&quot;).bold = True
+    line.add_run(&quot;图书馆 204 室&quot;)
+    invite.add_paragraph(&quot;期待与你见面！&quot;)
+    if index &lt; len(guests) - 1:  # 最后一位后面不用加分页符
+        end = invite.add_paragraph()
+        end.add_run().add_break(WD_BREAK.PAGE)
+
+invite.save(OUT / &quot;invitations.docx&quot;)
+print(&quot;已生成邀请函: 0028-output/invitations.docx&quot;)
+print(&quot;客人数:&quot;, len(guests), &quot;| 插入的分页符:&quot;, len(guests) - 1)</code></pre></figure>
+<p>运行 <code>0028-word-processing.py</code> 的最后会看到：</p>
+<pre class="term" role="group" aria-label="运行输出">已生成邀请函: 0028-output/invitations.docx
+客人数: 5 | 插入的分页符: 4</pre>
+<p>为什么是 4 个分页符而不是 5？5 位客人排在 5 页里，只需要在相邻两位之间分页：0→1、1→2、2→3、3→4，共 4 个。最后一位后面不加，免得末尾多出一张空白页。<code>enumerate(guests)</code> 的 <code>index</code> 是 0、1、2、3、4；<code>index &lt; len(guests) - 1</code> 即 <code>index &lt; 4</code>，只在前四位之后成立。</p>
+<p>核对方式：用 Word 或 WPS 打开 <code>practice/0028-output/invitations.docx</code>，应看到 <strong>5 页</strong>，每页先是 Title 样式的“邀请函”，再是徽标图片、<code>亲爱的 ……：</code> 和正文。程序里用的是内置样式与图片；如果打开时没有看到分页，先确认导入的是 <code>from docx.enum.text import WD_BREAK</code>。</p>
+<article class="exercise quiz" data-exercise="check-5" data-hint="index 是 0、1、2、3、4；最后一位的下标是 len(guests) - 1。要排除它，条件应在 index 还没到这个下标时为真。" data-success="对。len(guests) - 1 是最后一位的下标（4）；index &lt; 4 时前四位后面加分页，最后一位不加。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3><code>guests</code> 有 5 位客人，循环写的是 <code>for index, guest in enumerate(guests):</code>。只想在“还有下一位客人”时插入分页符，哪一句条件正确？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>if index &lt; len(guests) - 1:</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>if index &lt; len(guests):</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>if index &lt;= len(guests) - 1:</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>if guest &lt; len(guests) - 1:</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>5 位客人需要 4 个分页符。<code>enumerate(guests)</code> 同时给出从 0 开始的下标和名字；<code>index &lt; len(guests) - 1</code> 在 0、1、2、3 时成立，在最后一位 <code>index = 4</code> 时不再加。<code>guest</code> 是字符串，不能和整数比大小。</p></div></article>
+<h3>轮到你：跑起来，再改一处</h3>
+<ol class="steps"><li><p><strong>运行完整示例。</strong>确认已经 <code>pip install python-docx</code>，在终端运行 <code>python practice/0028-word-processing.py</code>（或进入 practice 文件夹运行 <code>python 0028-word-processing.py</code>）。它读取 <code>0028-demo.docx</code>，并写出 <code>practice/0028-output/restyled.docx</code> 和 <code>invitations.docx</code>；完整源码就在 <a href="../practice/0028-word-processing.py">practice/0028-word-processing.py</a>。</p></li><li><p><strong>对照屏幕输出。</strong>先核对“段落数: 4”和第 2 段的 4 个 Run；最后两行应是 <code>已生成邀请函: 0028-output/invitations.docx</code> 和 <code>客人数: 5 | 插入的分页符: 4</code>。然后用 Word / WPS 打开邀请函，应看到 5 页、5 个名字、每页一张图。</p></li><li><p><strong>加一位客人做实验。</strong>在 <code>0028-guests.txt</code> 里加一行 <code>Ada Lovelace</code>，先预测再运行：屏幕应显示 <code>客人数: 6 | 插入的分页符: 5</code>，打开文件应多出第 6 页。</p></li><li><p><strong>再改一个样式。</strong>把 <code>invite.add_heading("邀请函", 0)</code> 里的 0 改成 1，重跑并打开文件：大标题会从 Title 样式变成 Heading 1 样式。其他写法不用动。</p></li></ol>
+<div class="callout callout--teal"><span class="callout-title">教材 §13.6.3：口令暴力尝试，只谈原理与边界</span><p>教材最后还有一个“暴力破解 PDF 口令”的项目：把词典里的单词（以及大小写变体）逐个交给 <code>decrypt()</code>，返回 0 就换下一个，非 0 就停下。这叫<strong>字典式暴力尝试</strong>——不是发现了漏洞，而是把所有猜测都试一遍。本课<strong>不带你写这段代码，也不提供可运行的破解脚本</strong>。只有在文件属于你、或你获得明确授权做口令恢复时，才可以尝试；不要用它试探别人的 PDF、公司文件或来历不明的文件，这可能违反法律、隐私和单位规定。也正因弱口令很快会被试出来，重要文件请使用长随机口令并妥善保管。</p></div>
+<p class="code-note">核对依据：<span class="source-ref">教材 §13.3–13.6 · PDF 第 273–284 页</span>（邀请函项目见 PDF 第 283–284 页） · <a class="source-ref" href="https://automatetheboringstuff.com/1e/chapter13" target="_blank" rel="noopener">官方第 1 版 Chapter 13</a> · <a class="source-ref" href="https://python-docx.readthedocs.io/en/latest/" target="_blank" rel="noopener">python-docx 官方文档</a>。</p>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，把文档交给 Word</h2><p class="sec-dek">Document 装段落，段落装 Run；读用 paragraphs 和 runs，写用 add_ 系列，最后用 save() 落盘。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>三层结构</b><p>Document → Paragraph → Run。<code>doc.paragraphs</code>、<code>para.text</code>、<code>para.runs[i].text</code>；样式一变，就多出一个 Run。</p></div><div class="recap-card"><b>读全文</b><p>遍历 <code>doc.paragraphs</code>，把每个 <code>para.text</code> 用 <code>"\n".join(...)</code> 拼起来，就是不含格式的全文。</p></div><div class="recap-card"><b>写与排版</b><p><code>docx.Document()</code> 新建空白文档 → <code>add_paragraph</code>/<code>add_run</code> 写字 → <code>add_heading(文字, 0)</code> 起标题 → <code>add_break(WD_BREAK.PAGE)</code> 分页 → <code>add_picture(..., width=Inches(2.4))</code> 插图 → <code>doc.save(...)</code>。</p></div><div class="recap-card"><b>项目与边界</b><p>5 位客人 → 5 个 Title、5 张图、4 个分页符（最后一位后不加）。<code>WD_BREAK</code> 从 <code>docx.enum.text</code> 导入；口令暴力尝试只谈原理与授权边界，不提供破解脚本。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课离开排版文档，转向写给程序读的数据：CSV 与 JSON。你会用 csv 模块处理表格、用 json 读写接口返回的数据，并调用 API 获取天气。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>本课不设打卡，按自己的节奏学就好。要是 Word 里的标题样式没出现、图片插不进去，或分页不在预期的位置，把相关那几行代码和报错最后一行记到学习笔记里。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0029-csv-json.html">下一课：CSV、JSON 与 API 数据 →</a></h3><p>Word 是给人看的排版文档。下一课换到写给程序读的数据格式：用 csv 和 json 读写表格与接口返回，再向 API 要天气。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>为什么一句话会变成 4 个 Run？doc.paragraphs 和 para.runs 的区别？WD_BREAK 到底从哪里导入？把报错或你的文档结构记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材 §13.3–13.6 · PDF 第 273–284 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter13" target="_blank" rel="noopener">Chapter 13 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>B. writer.add_page(page)：pypdf 的小写加下划线写法。</li>
+<li>C. 第一行 4；第二行 one evening True</li>
+<li>0（add_heading('邀请函', 0) 使用 Title 样式）</li>
+<li>add_break（end.add_run().add_break(WD_BREAK.PAGE)）</li>
+<li>A. if index &lt; len(guests) - 1:（前 4 位后加分页，最后一位不加）</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

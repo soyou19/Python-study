@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>循环速查：while、for、break 与 continue | Python 自动化课堂</title>
+  <meta name="description" content="《Python 编程快速上手》第 2 章循环速查：while、for、range()、累加器、break、continue 与无限循环。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="book-map.html"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航">
+        <a href="book-map.html">全书地图</a>
+        <a href="loops-cheatsheet.html" aria-current="page">循环速查</a>
+        <a href="../lessons/0004-while-loops.html">第 04 课</a>
+        <a href="../lessons/0005-for-range.html">第 05 课</a>
+        <a href="../lessons/0006-break-continue.html">第 06 课</a>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <header class="ref-hero">
+        <p class="eyebrow">Reference 04 · 第 2 章 · §2.7.4–2.7.10 · PDF 第 55–65 页</p>
+        <h1>循环控制<br>一页速查</h1>
+        <p class="ref-dek">让代码按条件重复、按次数重复，也能中途退出或跳过。卡住时回来查：条件、缩进、range 的终点、变化与出口。</p>
+        <div class="ref-meta"><span class="pill">while 条件</span><span class="pill">for · range()</span><span class="pill">累加器</span><span class="pill">break · continue</span><span class="pill">Ctrl-C</span></div>
+      </header>
+      <div class="ref-body">
+        <div class="cheat-grid">
+          <section class="cheat-card" aria-labelledby="lp-syntax">
+            <span class="cheat-tag">01 · SYNTAX</span>
+            <h2 id="lp-syntax">while 的基本形状</h2>
+            <pre>while 条件:
+    循环体（缩进）
+循环后的代码（不缩进）</pre>
+            <ul><li>每一轮开始前都重新求值条件。</li><li>为 <code>True</code> 时执行缩进块，再回到条件。</li><li>第一次为 <code>False</code> 时，直接跳过循环体。</li></ul>
+            <div class="cheat-callout">条件后面要有冒号；循环体要缩进；想在循环结束后执行的代码要回到原缩进。</div>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="lp-three">
+            <span class="cheat-tag">02 · THREE PARTS</span>
+            <h2 id="lp-three">能停下的三件套</h2>
+            <pre>count = 3            # 1 起点
+while count &gt; 0:     # 2 条件
+    print(count)
+    count = count - 1  # 3 更新</pre>
+            <p><strong>初始化</strong>让条件一开始为真；<strong>条件</strong>决定是否继续；<strong>更新</strong>让变量逐步走向使条件为 False 的值。</p>
+            <div class="cheat-callout"><strong>读任何 while 都找这三样：</strong>谁在变？哪一行变？变了以后条件什么时候会为 False？</div>
+          </section>
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="lp-trace">
+            <span class="cheat-tag">03 · TRACE</span>
+            <h2 id="lp-trace">追踪执行：count 从 3 出发</h2>
+            <div class="table-wrap" style="margin:.75rem 0 0"><table class="cheat-table"><thead><tr><th>来到 while 时 count</th><th>count &gt; 0</th><th>本轮动作</th><th>本轮结束后 count</th></tr></thead><tbody>
+              <tr><td><code>3</code></td><td><code>True</code></td><td>打印 3</td><td><code>2</code></td></tr>
+              <tr><td><code>2</code></td><td><code>True</code></td><td>打印 2</td><td><code>1</code></td></tr>
+              <tr><td><code>1</code></td><td><code>True</code></td><td>打印 1</td><td><code>0</code></td></tr>
+              <tr><td><code>0</code></td><td><code>False</code></td><td>跳过循环，执行循环后的代码</td><td>—</td></tr>
+            </tbody></table></div>
+            <p class="small muted">所以输出是 3、2、1，再到“发射！”——<strong>0 不会被打印</strong>。</p>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="lp-compare">
+            <span class="cheat-tag">04 · IF VS WHILE</span>
+            <h2 id="lp-compare">if 与 while 的区别</h2>
+            <div class="table-wrap" style="margin:.75rem 0 0"><table class="cheat-table"><thead><tr><th>语句</th><th>条件检查</th><th>缩进块执行次数</th></tr></thead><tbody>
+              <tr><td><code>if</code></td><td>只检查一次</td><td>0 或 1 次</td></tr>
+              <tr><td><code>while</code></td><td>每轮开始前再检查</td><td>重复到条件为 False</td></tr>
+            </tbody></table></div>
+            <p>两者都靠冒号和缩进划分代码块；区别是 <code>while</code> 的块结束后会<strong>回到条件</strong>，而 <code>if</code> 会直接往下走。</p>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="lp-infinite">
+            <span class="cheat-tag">05 · INFINITE LOOP</span>
+            <h2 id="lp-infinite">停不下来的循环</h2>
+            <pre>count = 3
+while count &gt; 0:
+    print(count)
+    # 少了：count = count - 1</pre>
+            <p>没有东西改变 <code>count</code>，条件永远为 <code>True</code>，程序会一直打印 3。这就叫<strong>无限循环</strong>。</p>
+            <div class="cheat-callout"><strong>紧急出口：</strong>按 <strong>Ctrl-C</strong> 中断程序；IDLE 里也可选 <strong>Shell → Restart Shell</strong>。<code>while True:</code> 总是为真，要配合 <code>break</code> 才能退出（后续会学）。</div>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="lp-errors">
+            <span class="cheat-tag">06 · COMMON ERRORS</span>
+            <h2 id="lp-errors">写循环时的常见坑</h2>
+            <ul><li><strong>漏冒号：</strong><code>while count &gt; 0</code> 后面要加 <code>:</code>。</li><li><strong>缩进不对：</strong>循环体的每一行要对齐；循环后的 <code>print('发射！')</code> 不要缩进。</li><li><strong>忘了更新：</strong>条件一直不变，就会无限循环。</li><li><strong>更新放错位置：</strong>如果 <code>count = count - 1</code> 跑到循环外，它不会让每轮的条件变 False。</li><li><strong>用 = 代替比较：</strong>条件里应写 <code>count &gt; 0</code>，<code>count = 0</code> 是赋值。</li></ul>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="lp-program">
+            <span class="cheat-tag">07 · COUNTDOWN</span>
+            <h2 id="lp-program">倒计时器</h2>
+            <pre>print('从几开始倒计时？')
+count = int(input())
+
+while count &gt; 0:
+    print(count)
+    count = count - 1
+
+print('发射！')</pre>
+            <p>输入 3 → 3、2、1、发射！；输入 0 → 条件一开始就是 False，只显示“发射！”。</p>
+            <p><a href="../lessons/0004-while-loops.html">回到第 04 课，做一次自动反馈练习 →</a></p>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="lp-for">
+            <span class="cheat-tag">08 · FOR LOOP</span>
+            <h2 id="lp-for">for：从 range() 逐个取值</h2>
+            <pre>for i in range(5):
+    print(i)</pre>
+            <p>输出 <code>0、1、2、3、4</code>。每轮把下一个值交给 <code>i</code>，再执行缩进的循环体；所有值用完，循环自动结束。</p>
+            <div class="cheat-callout">固定次数时，<code>for</code> 比手写 while 计数器更简洁：不用手动 <code>i = i + 1</code>，也不容易忘记更新。</div>
+          </section>
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="lp-range">
+            <span class="cheat-tag">09 · RANGE()</span>
+            <h2 id="lp-range">range()：包含起点，不包含终点</h2>
+            <div class="table-wrap" style="margin:.75rem 0 0"><table class="cheat-table"><thead><tr><th>写法</th><th>依次给出</th><th>说明</th></tr></thead><tbody>
+              <tr><td><code>range(5)</code></td><td><code>0, 1, 2, 3, 4</code></td><td>只给终点：从 0 开始，不含 5。</td></tr>
+              <tr><td><code>range(2, 6)</code></td><td><code>2, 3, 4, 5</code></td><td>起点 2，终点 6 不含。</td></tr>
+              <tr><td><code>range(1, 6, 2)</code></td><td><code>1, 3, 5</code></td><td>步长 2：每次加 2。</td></tr>
+              <tr><td><code>range(5, 0, -1)</code></td><td><code>5, 4, 3, 2, 1</code></td><td>负步长：每次减 1，不含 0。</td></tr>
+            </tbody></table></div>
+            <div class="cheat-callout"><strong>包含终点的小技巧：</strong>想得到 1 到 <code>limit</code>（包含 limit），就写 <code>range(1, limit + 1)</code>。</div>
+          </section>
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="lp-acc">
+            <span class="cheat-tag">10 · ACCUMULATOR</span>
+            <h2 id="lp-acc">累加器：先准备，循环内加，结束后用</h2>
+            <pre>total = 0
+for num in range(1, 101):
+    total = total + num
+print(total)   # 5050</pre>
+            <p><code>total = 0</code> 要放在循环<strong>外面、之前</strong>；如果放进循环体，每一轮都会清零。循环结束后再 <code>print(total)</code>。</p>
+            <p><a href="../lessons/0005-for-range.html">回到第 05 课，做一次自动反馈练习 →</a></p>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="lp-break">
+            <span class="cheat-tag">11 · BREAK</span>
+            <h2 id="lp-break">break：立刻离开整个循环</h2>
+            <pre>for num in range(1, 6):
+    if num == 3:
+        break
+    print(num)   # 输出 1、2</pre>
+            <p>num 为 3 时执行 <code>break</code>：立刻结束循环，跳到循环后面的第一条语句。3、4、5 的剩余轮次都不再处理。</p>
+            <div class="cheat-callout"><code>while True:</code> 永远为真，必须靠 <code>break</code> 这样的出口结束。别忘了在循环后再写续接的代码。</div>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="lp-continue">
+            <span class="cheat-tag">12 · CONTINUE</span>
+            <h2 id="lp-continue">continue：只跳过当前这一轮</h2>
+            <pre>for num in range(1, 6):
+    if num == 3:
+        continue
+    print(num)   # 输出 1、2、4、5</pre>
+            <p>num 为 3 时执行 <code>continue</code>：跳过本轮剩下的 <code>print(3)</code>，然后继续下一轮，处理 4、5。循环没有结束。</p>
+            <div class="cheat-callout"><strong>while 里要小心：</strong><code>continue</code> 会回到条件检查。如果让条件变 False 的更新语句在它后面，就可能被跳过并造成无限循环。</div>
+          </section>
+        </div>
+        <div class="route-note"><strong>这张速查的范围：</strong>覆盖第 2 章的 <code>while</code>、<code>for</code>、<code>range()</code>，以及循环里的 <code>break</code> 和 <code>continue</code>。</div>
+        <div class="source-list">
+          <p><strong>内容依据</strong>　<span class="source-ref">教材第 2 章 §2.7.4–2.7.5（PDF 第 55–58 页）</span> · <span class="source-ref">Ctrl-C 中断（PDF 第 60 页）</span> · <span class="source-ref">教材 §2.7.8–2.7.10（PDF 第 62–65 页）</span> · <span class="source-ref">break / continue §2.7.6–2.7.7（PDF 第 58–61 页）</span></p>
+          <p><strong>逐条核对</strong>　<a href="https://automatetheboringstuff.com/1e/chapter2" target="_blank" rel="noopener">Automate the Boring Stuff · 1st ed. Chapter 2</a> · <a href="https://docs.python.org/zh-cn/3/tutorial/controlflow.html" target="_blank" rel="noopener">Python 官方教程：4. 更多控制流工具</a></p>
+          <p><strong>课程导航</strong>　<a href="book-map.html">全书学习地图</a> · <a href="control-flow-cheatsheet.html">条件与 if 速查</a> · <a href="../lessons/0003-conditions-and-if.html">第 03 课</a> · <a href="../lessons/0004-while-loops.html">第 04 课</a> · <a href="../lessons/0005-for-range.html">第 05 课</a> · <a href="../lessons/0006-break-continue.html">第 06 课</a></p>
+        </div>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 速查不是替代练习，而是忘记时的一盏灯。</p></div><div><p><a href="book-map.html">全书地图</a></p><p><a href="#main">回到顶部 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 7–10 章 · 速查 | Python 自动化课堂</title>
+  <meta name="description" content="《Python 编程快速上手》第 7–10 章速查：正则表达式、路径与 open 读写、shelve/pprint、shutil/os.walk、zipfile，以及异常、断言、日志与调试。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <style>
+    .cheat-card .rf-when, .cheat-card .rf-edge { margin: .7rem 0 0; padding: .62rem .8rem; border-left: 3px solid var(--teal); border-radius: 0 10px 10px 0; font-family: var(--sans); font-size: .84rem; line-height: 1.68; color: var(--ink-soft); }
+    .cheat-card .rf-when { background: #e7ece2; }
+    .cheat-card .rf-edge { border-left-color: var(--accent); background: #f0e5d5; }
+    .rf-when > strong, .rf-edge > strong { display: block; margin-bottom: .12rem; font-size: .68rem; letter-spacing: .09em; }
+    .rf-when > strong { color: var(--teal); }
+    .rf-edge > strong { color: var(--accent-dark); }
+    .cheat-card .rf-edge ul { margin: .1rem 0 0; padding-left: 1.1rem; }
+    .cheat-card .rf-edge li { margin: .16rem 0; font-size: inherit; line-height: inherit; }
+    .rf-subhead { margin: .95rem 0 .1rem; font-family: var(--sans); font-size: .81rem; font-weight: 780; line-height: 1.5; color: var(--ink-soft); letter-spacing: .01em; }
+    .rf-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.05rem; align-items: start; }
+    .rf-split > * { min-width: 0; }
+    .rf-split > * > .rf-subhead:first-child { margin-top: .15rem; }
+    .rf-split pre { font-size: .82rem; }
+    .rf-split .table-wrap { margin: .55rem 0 .35rem; }
+    .rf-split .rf-note { margin-top: .5rem; }
+    .cheat-card .table-wrap { margin: .7rem 0 .4rem; }
+    .cheat-card .cheat-table code { white-space: normal; overflow-wrap: break-word; }
+    .rf-note { margin: .55rem 0 0; color: var(--muted); font-family: var(--sans); font-size: .82rem; line-height: 1.65; }
+    @media (max-width: 500px) {
+      .cheat-card .cheat-table th, .cheat-card .cheat-table td { padding-left: .55rem; padding-right: .55rem; }
+    }
+    @media (max-width: 1240px) {
+      .cheat-grid { grid-template-columns: minmax(0, 1fr); }
+      .rf-split { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media print {
+      .cheat-card { break-inside: avoid; }
+      .cheat-card pre { border: 1px solid #bbb; background: #f1f1f1; color: #111; }
+      .cheat-card .rf-when, .cheat-card .rf-edge { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="book-map.html"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航">
+        <a href="book-map.html">全书地图</a>
+        <a href="regex-files-debug-cheatsheet.html" aria-current="page">第 7–10 章速查</a>
+        <a href="functions-cheatsheet.html">函数速查</a>
+        <a href="../lessons/0016-regex-basics.html">第 16 课</a>
+        <a href="../lessons/0022-debugging.html">第 22 课</a>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <header class="ref-hero">
+        <p class="eyebrow">Reference 07 · 第 7–10 章 · PDF 第 136–209 页</p>
+        <h1>第 7–10 章 · 速查</h1>
+        <p class="ref-dek">从文本模式到持久化，再到批量整理与定位缺陷。四章的工具按“什么时候用”排好；写代码卡住时，先来查最小写法和边界。</p>
+        <div class="ref-meta"><span class="pill">正则 · re</span><span class="pill">路径 · open</span><span class="pill">shelve · pprint</span><span class="pill">shutil · os.walk</span><span class="pill">zipfile</span><span class="pill">异常 · 断言 · logging</span></div>
+      </header>
+
+      <div class="ref-body">
+        <p class="ref-intro"><strong>先认路：</strong>用正则描述文本模式，用 <code>open()</code> 读写文本，用 <code>shelve</code>、<code>shutil</code>、<code>zipfile</code> 保存与整理；出错时让异常可控、让日志留下线索。下面 7 张卡，每张都先说明<strong>什么时候用</strong>，再给最小写法与易错边界。</p>
+
+        <div class="route-band" role="group" aria-label="第 7–10 章路线">
+          <div class="route-stop"><p class="eyebrow">CH 07 · REGEX</p><h3>识别文本模式</h3><p>找第一个、找全部、取分组、替换与限定格式。</p></div>
+          <div class="route-stop"><p class="eyebrow">CH 08 · FILES</p><h3>读写与保存</h3><p>定位路径、open 文本文件、shelve 与 pprint。</p></div>
+          <div class="route-stop"><p class="eyebrow">CH 09 · ORGANIZE</p><h3>整理与归档</h3><p>复制移动、递归遍历目录树、创建和读取 ZIP。</p></div>
+          <div class="route-stop"><p class="eyebrow">CH 10 · DEBUG</p><h3>调试与留痕</h3><p>接住异常、设置断言、分级记录日志。</p></div>
+        </div>
+
+        <div class="cheat-grid">
+          <section class="cheat-card cheat-card--wide" aria-labelledby="rf-regex-core">
+            <span class="cheat-tag">01 · REGEX / MATCH</span>
+            <h2 id="rf-regex-core">正则第一步：编译、搜索、取分组</h2>
+            <div class="rf-when"><strong>什么时候用</strong>文本里有一个固定形状（电话、编号、日期），想找第一个匹配，或从一次匹配里取出几段。</div>
+            <pre>import re
+
+phone = re.compile(r'(\d{3})-(\d{3}-\d{4})')
+mo = phone.search('电话：415-555-4242；备用：212-555-0000')
+
+if mo:                         # 找不到时，search() 返回 None
+    print(mo.group())          # 整个匹配：415-555-4242
+    print(mo.group(1))         # 第 1 组：415
+    print(mo.group(2))         # 第 2 组：555-4242
+    print(mo.groups())         # ('415', '555-4242')</pre>
+
+            <h3 class="rf-subhead">最常见的符号：量词与分组</h3>
+            <div class="table-wrap"><table class="cheat-table">
+              <thead><tr><th scope="col">写法</th><th scope="col">含义</th><th scope="col">小例子</th></tr></thead>
+              <tbody>
+                <tr><td><code>(...)</code></td><td>捕获一组；按左括号从左到右编号</td><td><code>(\d{3})-(\d{4})</code> → <code>group(1)</code>、<code>group(2)</code></td></tr>
+                <tr><td><code>A|B</code></td><td>二选一</td><td><code>Bat(man|mobile)</code> → <code>Batman</code> 或 <code>Batmobile</code></td></tr>
+                <tr><td><code>?</code></td><td>前一项 0 或 1 次</td><td><code>(wo)?man</code> → 匹配 <code>woman</code> 或 <code>man</code>（不加边界时也可在 <code>Batman</code> 中找到 <code>man</code>）</td></tr>
+                <tr><td><code>*</code></td><td>前一项 0 次或多次</td><td><code>Bat(wo)*man</code> 能匹配 <code>Batman</code>，也能匹配更长的 <code>Batwowoman</code></td></tr>
+                <tr><td><code>+</code></td><td>前一项 1 次或多次</td><td><code>Bat(wo)+man</code> 不匹配 <code>Batman</code></td></tr>
+                <tr><td><code>{n}</code> <code>{n,m}</code> <code>{n,}</code> <code>{,m}</code></td><td>恰好 n 次 / n 到 m 次 / 至少 n 次 / 至多 m 次</td><td><code>\d{3}-\d{4}</code>；<code>(Ha){3,5}</code></td></tr>
+                <tr><td><code>*?</code> <code>+?</code> <code>{n,m}?</code></td><td>非贪心：能匹配时尽量少</td><td><code>&lt;.*?&gt;</code> 到第一个 <code>&gt;</code> 就停；<code>&lt;.*&gt;</code> 会贪到最后一个 <code>&gt;</code></td></tr>
+              </tbody>
+            </table></div>
+            <div class="cheat-callout"><strong>贪心 / 非贪心：</strong>默认量词会尽可能多匹配；只在量词后加 <code>?</code> 才变成非贪心，如 <code>.*?</code>。这和 <code>(wo)?</code> 里“可选”的问号不是一回事。</div>
+
+            <div class="rf-edge"><strong>易错点 / 边界</strong>
+              <ul>
+                <li><code>search()</code> 只返回<strong>第一处</strong>匹配，而且不要求整串都符合；找不到时返回 <code>None</code>。先写 <code>if mo:</code> 再调用 <code>mo.group()</code>，否则会得到 <code>AttributeError</code>。</li>
+                <li><code>group(0)</code> 或 <code>group()</code> 是整个匹配；<code>group(1)</code> 是第 1 组；<code>groups()</code> 才返回所有分组组成的元组。把 <code>groups()</code> 写成 <code>group()</code>、或把左括号数错，都会取错值。</li>
+                <li>正则字符串前写 <code>r</code>（原始字符串），否则 <code>\d</code> 等反斜杠要先被 Python 处理。要匹配真正的 <code>.</code>、<code>(</code>、<code>)</code>、<code>+</code> 等符号，用反斜杠转义，例如 <code>\.</code>。</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="rf-regex-tools">
+            <span class="cheat-tag">02 · FIND ALL / REPLACE / CLASSES</span>
+            <h2 id="rf-regex-tools">找全部、替换、限定字符与边界</h2>
+            <div class="rf-when"><strong>什么时候用</strong>想取出全部匹配、批量替换，按字符类别筛选，或检查一个字符串的开头、结尾和整体格式。</div>
+
+            <div class="rf-split">
+              <div>
+                <h3 class="rf-subhead">findall()：一次拿回全部匹配</h3>
+<pre>text = 'Cell: 415-555-9999 Work: 212-555-0000'
+
+re.compile(r'\d{3}-\d{3}-\d{4}').findall(text)
+# 没有分组 → ['415-555-9999', '212-555-0000']
+
+re.compile(r'(\d{3})-(\d{3})-(\d{4})').findall(text)
+# 有三个分组 → [('415', '555', '9999'),
+#               ('212', '555', '0000')]</pre>
+              </div>
+              <div>
+                <h3 class="rf-subhead">sub()：把所有匹配换成新文本</h3>
+<pre>hidden = re.compile(r'Agent (\w)\w*')
+hidden.sub(r'\1****', 'Agent Alice called Agent Bob.')
+# 'A**** called B****.'</pre>
+                <p class="rf-note"><code>sub(替换串, 原字符串)</code> 返回新字符串，不改原串。替换串里的 <code>\1</code> 表示第 1 组的内容，所以这里也要用原始字符串 <code>r'\1****'</code>。</p>
+              </div>
+            </div>
+
+            <div class="rf-split">
+              <div>
+                <h3 class="rf-subhead">字符分类：一类字符的简写</h3>
+                <div class="table-wrap"><table class="cheat-table">
+                  <thead><tr><th scope="col">写法</th><th scope="col">匹配什么</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>\d</code> / <code>\D</code></td><td>数字（默认含 Unicode 数字；限 ASCII 用 re.ASCII）/ 非数字</td></tr>
+                    <tr><td><code>\w</code> / <code>\W</code></td><td>字母、数字、下划线 / 非这些</td></tr>
+                    <tr><td><code>\s</code> / <code>\S</code></td><td>空格、制表符、换行等空白 / 非空白</td></tr>
+                    <tr><td><code>[aeiou]</code></td><td>方括号里的任意一个字符</td></tr>
+                    <tr><td><code>[a-z0-9]</code></td><td>范围内的一个字符：小写字母或数字</td></tr>
+                    <tr><td><code>[^aeiou]</code></td><td>不在集合里的任意一个字符</td></tr>
+                    <tr><td><code>.</code></td><td>任意一个字符，默认<strong>不含换行</strong></td></tr>
+                  </tbody>
+                </table></div>
+              </div>
+              <div>
+                <h3 class="rf-subhead">锚点、通配符与 re 标志</h3>
+<pre>re.compile(r'^Hello')     # 必须以 Hello 开头
+re.compile(r'\d$')        # 必须以数字结尾
+re.compile(r'^\d+$')      # 常见写法；严格整串用 fullmatch(r'\d+', s)
+
+re.compile(r'robocop', re.I)          # 忽略大小写
+re.compile(r'a.b', re.DOTALL)         # . 也匹配换行
+re.compile(r'''
+    \d{3}   # 三位
+    -\d{4}  # 四位
+''', re.VERBOSE)                      # 可跨行、写注释
+re.compile(r'...', re.I | re.DOTALL)  # 多个标志用 | 组合</pre>
+                <p class="rf-note"><code>re.I</code> 就是 <code>re.IGNORECASE</code>；<code>re.compile(模式, 标志)</code> 只收一个标志参数，多个用按位或 <code>|</code> 合并。<code>^</code> 在方括号外是开头，在 <code>[^...]</code> 里却是否定。</p>
+              </div>
+            </div>
+
+            <div class="rf-edge"><strong>易错点 / 边界</strong>
+              <ul>
+                <li><code>findall()</code> 的返回形态看捕获分组：<strong>0 个或恰好 1 个分组 → 字符串列表</strong>（1 个时取该组文本）；<strong>2 个及以上 → 元组列表</strong>（每个元组含各分组文本）。没有匹配时返回空列表 <code>[]</code>，不是 <code>None</code>。</li>
+                <li><code>.</code> 默认不匹配换行，加 <code>re.DOTALL</code> 才匹配；<code>\s</code> 本来就包含换行。<code>^</code> / <code>$</code> 默认面向整段字符串，不是每行；要逐行请加 <code>re.MULTILINE</code>。严格整串校验可用 <code>re.fullmatch(r'\d+', s)</code>，因为 <code>^\d+$</code> 也能匹配末尾换行之前。</li>
+                <li><code>re.VERBOSE</code> 会忽略模式里未转义的空白和 <code>#</code> 注释，多行模板因此好读；但字面空格要转义或放进字符类。忘了给 <code>re.compile()</code> 传标志，大小写和换行规则就会按默认来。</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="rf-paths-open">
+            <span class="cheat-tag">03 · PATHS &amp; OPEN</span>
+            <h2 id="rf-paths-open">路径找对，再用 open 读写文本</h2>
+            <div class="rf-when"><strong>什么时候用</strong>要找到指定文件或文件夹，把纯文本（如 .txt、.py）读进来，或把结果写回文本文件。</div>
+
+            <div class="rf-split">
+              <div>
+                <h3 class="rf-subhead">先定位：os.path 路径工具箱</h3>
+                <div class="table-wrap"><table class="cheat-table">
+                  <thead><tr><th scope="col">想做的事</th><th scope="col">写法</th></tr></thead>
+                  <tbody>
+                    <tr><td>当前目录 / 切换目录</td><td><code>os.getcwd()</code> / <code>os.chdir(path)</code></td></tr>
+                    <tr><td>拼接路径（跨系统）</td><td><code>os.path.join('data', 'a.txt')</code></td></tr>
+                    <tr><td>绝对路径 / 是否绝对</td><td><code>os.path.abspath(p)</code> / <code>os.path.isabs(p)</code></td></tr>
+                    <tr><td>目录 / 文件名 / 拆成两值</td><td><code>os.path.dirname(p)</code> / <code>os.path.basename(p)</code> / <code>os.path.split(p)</code></td></tr>
+                    <tr><td>存在？文件？文件夹？</td><td><code>os.path.exists(p)</code> / <code>os.path.isfile(p)</code> / <code>os.path.isdir(p)</code></td></tr>
+                    <tr><td>列出目录 / 文件字节数</td><td><code>os.listdir(folder)</code> / <code>os.path.getsize(p)</code></td></tr>
+                    <tr><td>创建多层文件夹</td><td><code>os.makedirs(folder, exist_ok=True)</code></td></tr>
+                  </tbody>
+                </table></div>
+              </div>
+              <div>
+                <h3 class="rf-subhead">再打开：三种文本模式</h3>
+                <div class="table-wrap"><table class="cheat-table">
+                  <thead><tr><th scope="col">模式</th><th scope="col">作用</th><th scope="col">边界</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>'r'</code></td><td>默认：只读</td><td>文件不存在 → <code>FileNotFoundError</code></td></tr>
+                    <tr><td><code>'w'</code></td><td>只写</td><td>已存在会<strong>清空重写</strong>；不存在则创建</td></tr>
+                    <tr><td><code>'a'</code></td><td>追加写</td><td>写到文件末尾；不存在则创建</td></tr>
+                  </tbody>
+                </table></div>
+                <p class="rf-note"><code>open(path, mode, encoding='utf-8')</code> 返回文件对象；省略模式就是 <code>'r'</code>。处理中文时显式写 <code>encoding='utf-8'</code>，别依赖系统默认编码。</p>
+              </div>
+            </div>
+
+            <h3 class="rf-subhead">读写文本：用 with 自动关闭文件</h3>
+<pre>with open('notes.txt', 'w', encoding='utf-8') as f:
+    count = f.write('第一行\n第二行\n')   # 返回写入字符数；不会自动补换行
+
+with open('notes.txt', 'a', encoding='utf-8') as f:
+    f.write('追加一行\n')
+
+with open('notes.txt', encoding='utf-8') as f:
+    whole = f.read()                 # 整个文件 → 一个字符串
+
+with open('notes.txt', encoding='utf-8') as f:
+    lines = f.readlines()            # 每行一项，保留行尾 \n（末行可能没有）</pre>
+
+            <div class="rf-edge"><strong>易错点 / 边界</strong>
+              <ul>
+                <li><strong>相对路径的起点是当前工作目录</strong>（<code>os.getcwd()</code>），不一定是你把脚本放在哪；<code>os.chdir()</code> 后同一路径可能指向别处。拿不准时先用 <code>os.path.abspath(p)</code> 看完整路径。</li>
+                <li><code>'w'</code> 一打开就清空旧内容（还没写也一样）；要保留就改用 <code>'a'</code>。用 <code>read()</code> 之前文件必须存在；<code>write()</code> 只接受字符串，数字要先转成 <code>str()</code>，且它<strong>不会自动换行</strong>。</li>
+                <li><code>read()</code> 得到一个大字符串，<code>readlines()</code> 得到每行组成的列表，除末行外通常保留行尾 <code>\n</code>；<code>with</code> 离开代码块会自动关闭文件，手写 <code>f.close()</code> 时别漏掉。</li>
+                <li><code>os.listdir()</code> 只给当前层级的<strong>名字</strong>（不含子文件夹里面）；<code>os.path.exists()</code> 对文件和文件夹都可能是 <code>True</code>，要区分就配合 <code>isfile()</code> / <code>isdir()</code>。</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="rf-shelve-pprint">
+            <span class="cheat-tag">04 · PERSIST VARIABLES</span>
+            <h2 id="rf-shelve-pprint">把变量留到下次：shelve 与 pprint</h2>
+            <div class="rf-when"><strong>什么时候用</strong>程序关闭后还要读回列表、字典等数据：想当字典存取就用 shelve；想要可读的文本快照就用 pprint.pformat()。</div>
+
+            <h3 class="rf-subhead">shelve：像字典一样存入二进制 shelf</h3>
+<pre>import shelve
+
+db = shelve.open('mydata')
+db['cats'] = ['Zophie', 'Pooka']
+print(db['cats'])          # ['Zophie', 'Pooka']
+print(list(db.keys()))     # ['cats']
+db.close()                 # 一定要关，数据才会可靠写回</pre>
+            <p class="rf-note">下次再 <code>shelve.open('mydata')</code> 就能用 <code>db['cats']</code> 取回。也可写 <code>with shelve.open('mydata') as db:</code> 自动关闭；<code>keys()</code>、<code>values()</code> 这类视图记得用 <code>list()</code> 转成列表。</p>
+
+            <h3 class="rf-subhead">pprint.pformat()：生成可读的 Python 数据文本</h3>
+<pre>import pprint
+
+cats = [{'name': 'Zophie', 'desc': 'chubby'}]
+text = pprint.pformat(cats)         # 返回字符串，不打印
+
+with open('myCats.py', 'w', encoding='utf-8') as f:
+    f.write('cats = ' + text + '\n')
+
+# 以后：import myCats → myCats.cats[0]['name'] 是 'Zophie'</pre>
+
+            <div class="rf-edge"><strong>易错点 / 边界</strong>
+              <ul>
+                <li>shelve 是<strong>类字典的二进制存储</strong>，不是能用记事本读的文本；Windows 下可能生成 <code>mydata.bak</code>、<code>mydata.dat</code>、<code>mydata.dir</code> 三个文件，别手动改或删其中一个。用完不 <code>close()</code>，写入可能没落盘。</li>
+                <li><code>pprint.pprint(x)</code> 是打印到屏幕，<code>pprint.pformat(x)</code> 是返回字符串。只有普通内置数据（数字、字符串、列表、字典等）适合这样存成可导入的 <code>.py</code>；任意对象或不可信文本不要这样当数据格式。</li>
+                <li>把 pformat 文本写进 <code>.py</code> 时要给它一个变量名（如 <code>cats = ...</code>），之后 <code>import myCats</code> 才拿得到 <code>myCats.cats</code>。想真正“保存变量”供程序下次直接用，多数时候选 shelve。</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="rf-organize">
+            <span class="cheat-tag">05 · ORGANIZE FILES</span>
+            <h2 id="rf-organize">复制、移动、遍历：shutil 与 os.walk</h2>
+            <div class="rf-when"><strong>什么时候用</strong>要复制、改名、移动、删除文件，或者对一个文件夹及所有子文件夹里的文件做同一件事。</div>
+
+            <div class="table-wrap"><table class="cheat-table">
+              <thead><tr><th scope="col">调用</th><th scope="col">结果 / 边界</th></tr></thead>
+              <tbody>
+                <tr><td><code>shutil.copy(src, dst)</code></td><td>复制一个文件；<code>dst</code> 是文件夹→保留原名，是文件名→另存新名。返回新路径。</td></tr>
+                <tr><td><code>shutil.copytree(src, dst)</code></td><td>复制整个文件夹树；目标目录应不存在。</td></tr>
+                <tr><td><code>shutil.move(src, dst)</code></td><td>移动或改名，返回新路径；<code>dst</code> 是已存在文件夹→移到里面，否则当作新名字。</td></tr>
+                <tr><td><code>os.unlink(path)</code></td><td>删除一个文件。</td></tr>
+                <tr><td><code>os.rmdir(path)</code></td><td>只删除空文件夹。</td></tr>
+                <tr><td><code>shutil.rmtree(path)</code></td><td>删除整个文件夹树，<strong>不可恢复</strong>（不进回收站）。</td></tr>
+              </tbody>
+            </table></div>
+
+            <h3 class="rf-subhead">os.walk()：递归遍历目录树</h3>
+<pre>import os
+
+for folder, subfolders, filenames in os.walk('data'):
+    for name in filenames:
+        full = os.path.join(folder, name)   # 只是名字，要补回目录
+        print(full)</pre>
+
+            <div class="rf-edge"><strong>易错点 / 边界</strong>
+              <ul>
+                <li><code>shutil.move()</code> 的目标若写了一个<strong>还不存在</strong>的“文件夹”名，它会当成新文件名来改名，而不是移入；目标父文件夹必须先存在。已有同名文件可能被覆盖，批量操作前先用 <code>print()</code> 空跑确认路径。</li>
+                <li><code>os.walk()</code> 每轮给出 <code>(folder, subfolders, filenames)</code>：<code>folder</code> 是当前目录，后两个只是<strong>名字列表</strong>，要处理文件得用 <code>os.path.join(folder, name)</code>。遍历顺序不保证，需要稳定顺序就配合 <code>sorted()</code>；它也不会改变当前工作目录。</li>
+                <li><code>os.unlink()</code> 只删文件，<code>os.rmdir()</code> 只删空文件夹，<code>shutil.rmtree()</code> 则连内容一起永久删除、绕不过回收站。本书建议先注释掉删除/移动语句、只打印将处理的文件；更安全的删除是第三方 <code>send2trash</code>（需另装）。</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="rf-zipfile">
+            <span class="cheat-tag">06 · ZIP ARCHIVE</span>
+            <h2 id="rf-zipfile">zipfile：查看、解压、打包一个 ZIP</h2>
+            <div class="rf-when"><strong>什么时候用</strong>要把多个文件打成一个 <code>.zip</code> 备份或发送，查看压缩包里有什么，或把压缩包里的成员解压出来。</div>
+
+            <div class="rf-split">
+              <div>
+                <h3 class="rf-subhead">读包与解压</h3>
+<pre>import zipfile
+
+with zipfile.ZipFile('example.zip') as zf:
+    print(zf.namelist())       # 包内文件/文件夹名
+    info = zf.getinfo('spam.txt')
+    print(info.file_size, info.compress_size)
+
+    zf.extractall('out')       # 全部解压到 out（不存在会创建）
+    # zf.extract('spam.txt', 'out')   # 只解压一个成员</pre>
+              </div>
+              <div>
+                <h3 class="rf-subhead">打包与追加</h3>
+<pre>with zipfile.ZipFile('new.zip', 'w') as zf:   # 'w'：新建 / 清空重写
+    zf.write('spam.txt', arcname='docs/spam.txt',
+             compress_type=zipfile.ZIP_DEFLATED)
+
+with zipfile.ZipFile('new.zip', 'a') as zf:   # 'a'：保留旧成员，追加
+    zf.write('eggs.txt', arcname='eggs.txt',
+             compress_type=zipfile.ZIP_DEFLATED)</pre>
+              </div>
+            </div>
+
+            <div class="rf-edge"><strong>易错点 / 边界</strong>
+              <ul>
+                <li><code>ZipFile(路径)</code> 默认是读模式；<code>'w'</code> 会像 <code>open(..., 'w')</code> 一样清空已有压缩包，只想补充就传 <code>'a'</code>。用完关掉（示例的 <code>with</code> 会自动关），否则 ZipFile 可能没把目录信息写完整。</li>
+                <li><code>zf.write(源文件, arcname=...)</code>：<code>arcname</code> 是它在压缩包里的名字/路径；不指定时常沿用源路径，可能把整段目录也带进去。<code>compress_type=zipfile.ZIP_DEFLATED</code> 才启用 deflate 压缩；不传则默认只存储、不压缩。</li>
+                <li><code>extractall()</code> 不给路径时会解压到<strong>当前工作目录</strong>，建议总是指定目标文件夹；<code>extract()</code> 的成员名必须和 <code>namelist()</code> 中的一致。备份目录时，别把正在生成的 ZIP 自己加进去；来源不明的包不要直接解压到重要目录。</li>
+                <li><code>getinfo('spam.txt')</code> 返回 ZipInfo：<code>file_size</code> 是原大小，<code>compress_size</code> 是压缩后大小，单位都是字节。它不负责把文件内容读出来；要直接读成员内容用 <code>zf.read(成员名)</code>（返回字节）。</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="rf-debug">
+            <span class="cheat-tag">07 · EXCEPTIONS / ASSERT / LOGGING</span>
+            <h2 id="rf-debug">出错、设防、留痕：异常与调试</h2>
+            <div class="rf-when"><strong>什么时候用</strong>遇到可预期的错误想接住并继续；想检查绝不该发生的内部假设；或者要查看程序运行时变量怎样变化、错误发生在什么调用路径。</div>
+
+            <div class="rf-split">
+              <div>
+                <h3 class="rf-subhead">try / except / else / finally：接住可预期的错误</h3>
+<pre>try:
+    n = int(text)
+except ValueError as err:
+    print('不是整数：', err)
+else:
+    print('转换成功：', n)     # 没异常才执行
+finally:
+    print('收尾：有没有异常都执行')</pre>
+                <p class="rf-note"><code>except 具体异常 as err</code> 能拿到异常对象，<code>str(err)</code> 是错误消息。只捕获你知道如何恢复的错误；未被捕获的异常会让程序以 traceback 结束。</p>
+
+                <h3 class="rf-subhead">raise 主动报错；assert 只查内部假设</h3>
+<pre>def set_age(age):
+    if age &lt; 0:
+        raise ValueError('年龄不能为负')
+    assert age &lt; 150, 'age 超出合理范围'</pre>
+                <p class="rf-note"><code>raise</code> 后面的代码不再执行，控制权交给匹配的 <code>except</code>；没有就显示 traceback。导入 <code>traceback</code> 后，在 <code>except</code> 块里调用 <code>traceback.format_exc()</code> 可拿到包含出错行和调用栈的字符串，再写入文件留证。</p>
+              </div>
+              <div>
+                <h3 class="rf-subhead">logging：分级留痕，比 print 更好关</h3>
+<pre>import logging
+
+logging.basicConfig(
+    filename='myProgramLog.txt',   # 不给就输出到屏幕
+    level=logging.DEBUG,
+    format='%(asctime)s - %(levelname)s - %(message)s'
+)
+logging.debug('total=%s, i=%s', total, i)
+logging.info('一般进度')
+logging.warning('可能有问题')
+logging.error('某一步失败')
+logging.critical('致命错误')
+
+logging.disable(logging.CRITICAL)   # 关闭全部日志</pre>
+                <p class="rf-note"><strong>级别由低到高：</strong><code>DEBUG → INFO → WARNING → ERROR → CRITICAL</code>。<code>level=...</code> 是显示阈值，例如设 <code>logging.ERROR</code> 就只看 ERROR 及以上；<code>debug()</code> 先把 level 设为 DEBUG 才看得到。把最后一行注释掉即可重新开启日志。</p>
+              </div>
+            </div>
+
+            <div class="rf-edge"><strong>易错点 / 边界</strong>
+              <ul>
+                <li><code>except</code> 后要写异常类型；裸 <code>except:</code> 会连 <code>KeyboardInterrupt</code>、<code>SystemExit</code> 一起吞掉，别用它掩盖错误。多个 <code>except</code> 时从具体到宽泛。<code>else</code> 只在 try 没有异常时执行；<code>finally</code> 无论是否异常都执行。在 <code>except</code> 里单独写 <code>raise</code> 可以重新抛出当前异常。</li>
+                <li><code>assert 条件, '消息'</code> 在条件为假时抛出 <code>AssertionError</code>，是程序员用来自检的；不要用它校验用户输入这种可恢复错误，该用异常。用 <code>python -O</code> 运行会移除断言，所以关键校验不能只靠 <code>assert</code>。</li>
+                <li>日志默认阈值通常是 WARNING：没有把级别调低时，<code>debug()</code> / <code>info()</code> 看不到。<code>logging.basicConfig()</code> 放在程序开头配置一次即可，同一进程里重复调用未必重新生效；给 <code>filename</code> 就写入文件，否则输出到屏幕。日志是给程序员看的，给用户的提示仍用 <code>print()</code>。</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <div class="route-note"><strong>卡住时的排查顺序：</strong>先读 traceback 的<strong>最后一行</strong>（异常类型和消息），再往上找<strong>出错行</strong>与调用栈；在可疑处放 <code>logging.debug()</code> 记录变量值，用 <code>assert</code> 检查绝不该发生的假设。还找不到时，在 IDLE 选 <strong>Debug → Debugger</strong>：<code>Step</code> 执行下一行并步入函数，<code>Over</code> 跨过函数调用，<code>Out</code> 跑完当前函数，<code>Go</code> 运行到<strong>断点</strong>或结束，<code>Quit</code> 结束调试；在文件编辑器里右键可疑行可选 <strong>Set Breakpoint</strong>，再次右键可 <strong>Clear Breakpoint</strong>。</div>
+
+        <div class="source-list">
+          <p><strong>内容依据</strong>　<span class="source-ref">教材第 7 章《模式匹配与正则表达式》（PDF 第 136–157 页）</span> · <span class="source-ref">第 8 章《读写文件》（PDF 第 158–177 页）</span> · <span class="source-ref">第 9 章《组织文件》（PDF 第 178–193 页）</span> · <span class="source-ref">第 10 章《调试》（PDF 第 194–209 页）</span></p>
+          <p><strong>逐条核对</strong>　<a href="https://automatetheboringstuff.com/1e/chapter7/" target="_blank" rel="noopener">Automate the Boring Stuff · 1st ed. Chapter 7</a> · <a href="https://automatetheboringstuff.com/1e/chapter8/" target="_blank" rel="noopener">Chapter 8</a> · <a href="https://automatetheboringstuff.com/1e/chapter9/" target="_blank" rel="noopener">Chapter 9</a> · <a href="https://automatetheboringstuff.com/1e/chapter10/" target="_blank" rel="noopener">Chapter 10</a></p>
+          <p><strong>配套课程</strong>　<a href="../lessons/0016-regex-basics.html">第 16 课 · 正则表达式入门</a> · <a href="../lessons/0017-regex-projects.html">第 17 课 · 提取电话和邮箱</a> · <a href="../lessons/0018-file-paths-io.html">第 18 课 · 路径与文本读写</a> · <a href="../lessons/0019-file-projects.html">第 19 课 · 测验卷与剪贴板</a> · <a href="../lessons/0020-file-organization.html">第 20 课 · 复制、移动、遍历</a> · <a href="../lessons/0021-zip-and-file-projects.html">第 21 课 · 压缩与备份</a> · <a href="../lessons/0022-debugging.html">第 22 课 · 断言与日志</a></p>
+          <p><strong>课程导航</strong>　<a href="book-map.html">全书学习地图</a> · <a href="functions-cheatsheet.html">函数速查</a> · <a href="loops-cheatsheet.html">循环速查</a></p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 速查不是替代练习，而是忘记时的一盏灯。</p></div><div><p><a href="book-map.html">全书地图</a></p><p><a href="#main">回到顶部 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

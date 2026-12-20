@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 35 课 · 图像绘制与批量项目 | Python 自动化课堂</title>
+  <meta name="description" content="上一课已经能让图片变形。这一课拿起 ImageDraw 的画笔：画形状、写中文，做一张 288×360 的定制座位卡，再把徽标脚本升级成更可靠的批处理。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0035-image-projects">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0034-pillow-basics.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 35 · 教材第 17 章 · §17.4–17.7</p>
+            <h1 id="lesson-title">让 Python<br><span class="accent">会画也会写</span></h1>
+            <p class="hero-deck">上一课已经能让图片变形。这一课拿起 ImageDraw 的画笔：画形状、写中文，做一张 288×360 的定制座位卡，再把徽标脚本升级成更可靠的批处理。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>1</b> 张定制座位卡</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">35</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">给每位客人做一张带鲜花和姓名的 288×360 座位卡，再知道怎样把徽标和照片文件夹批处理写得更稳。</p><p>用 ImageDraw.Draw(im) 得到会画图的 draw 对象：画形状、配中文字体、定位文字。再用循环把名单一次变成多张图。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会画花<br>会写字</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：thumbnail 与原地修改</a>
+<a href="#draw">01　ImageDraw 画形状</a>
+<a href="#text">02　写文字与中文字体</a>
+<a href="#projects">03　座位卡与批处理实践</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 362 页<br><a href="https://automatetheboringstuff.com/1e/chapter17" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">先用 1 分钟，想想上一课的缩略图</h2><p class="sec-dek">ImageDraw 会直接改动它画的那张图。先用上一课的 thumbnail() 热热身。</p></div></header>
+<p>上一课用 <code>thumbnail()</code> 让图片变小。它和 <code>ImageDraw</code> 的方法一样，都会<strong>直接改调用它们的对象</strong>。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="thumbnail 原地改变 im，并等比装进 (50, 50) 的上限；不是填满 50×50，也不是新建一张图。" data-success="答对了：thumbnail 保持 100:60 的比例，把 im 原地缩成 (50, 30)。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>上一课的这段程序会显示什么？</h3><pre class="prompt-code">im = Image.new('RGB', (100, 60), 'white')
+im.thumbnail((50, 50))
+print(im.size)</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>(50, 50)</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>(50, 30)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>(100, 60)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>None</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>thumbnail((50, 50))</code> 只规定宽高的上限，会按比例缩小：100×60 的宽减半到 50，高也减半到 30。它直接改 <code>im</code> 并返回 <code>None</code>。</p></div></article>
+<p>如果忘了，回看<a href="0034-pillow-basics.html#edit">第 34 课的 thumbnail 与 resize</a>。</p>
+</section>
+<section class="chapter" id="draw" aria-labelledby="h-draw"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">拿起画笔 · 约 7 分钟</p><h2 id="h-draw">ImageDraw：把形状画到图上</h2><p class="sec-dek">Image 对象管理图本身；ImageDraw 对象才是画笔。要画什么，就对 draw 调用对应方法。</p></div></header>
+<p class="lead">把图像交给 <code>ImageDraw.Draw(im)</code>，得到一个 <code>ImageDraw</code> 对象（下文叫它 <code>draw</code>）。所有形状都从它画到后面的那张 <code>im</code> 上。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>画矩形、椭圆、多边形和折线</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">from PIL import Image, ImageDraw
+
+im = Image.new('RGBA', (200, 200), 'white')
+draw = ImageDraw.Draw(im)
+
+draw.rectangle((20, 30, 80, 80), fill='blue', outline='navy', width=3)
+draw.ellipse((120, 30, 180, 100), fill='red', outline='black', width=2)
+draw.polygon([(100, 110), (130, 140), (110, 180), (80, 150)], fill='brown')
+draw.line([(20, 150), (70, 190), (120, 190)], fill='green', width=4)
+
+im.save('drawing-demo.png')
+print(im.size)</code></pre></figure>
+<p>运行会保存一张 200×200 的 <code>drawing-demo.png</code>，终端显示：</p>
+<pre class="term" role="group" aria-label="运行输出">(200, 200)</pre>
+<p>打开图片，会看到蓝底矩形、红色椭圆、棕色多边形和绿色折线，白色是底。每个方法都要先给坐标，常用五个：</p>
+<div class="table-wrap"><table><caption>表 1 · ImageDraw 的常用形状方法。</caption><thead><tr><th>方法</th><th>画什么</th><th>坐标怎么给</th></tr></thead><tbody><tr><td><code>draw.point(xy, fill=...)</code></td><td>点</td><td>一个坐标，或坐标列表</td></tr>
+<tr><td><code>draw.line(xy, fill=..., width=...)</code></td><td>折线</td><td>按顺序连接每个点；width 省略时为 1</td></tr>
+<tr><td><code>draw.rectangle(xy, fill=..., outline=...)</code></td><td>矩形</td><td>xy 是 (左, 上, 右, 下)</td></tr>
+<tr><td><code>draw.ellipse(xy, fill=..., outline=...)</code></td><td>椭圆</td><td>给外接矩形；宽高相同就是圆</td></tr>
+<tr><td><code>draw.polygon(xy, fill=..., outline=...)</code></td><td>多边形</td><td>顶点列表；自动首尾相接</td></tr></tbody></table></div>
+<p><code>fill</code> 填内部，<code>outline</code> 描边，<code>line</code> 的 <code>width</code> 控制线宽。这些方法都直接改 <code>im</code>，不返回新图；画完后仍然要 <code>im.save('文件名.png')</code> 才会写进文件。</p>
+<div class="callout callout--teal"><span class="callout-title">椭圆的坐标怎么读</span><p><code>draw.ellipse((120, 30, 180, 100), ...)</code> 不是圆心坐标，而是刚好包住椭圆的矩形框：左 120、上 30、右 180、下 100。框的宽和高相等时，画出来才是圆。</p></div>
+<article class="exercise quiz" data-exercise="check-2" data-hint="ImageDraw 用 ellipse() 画椭圆，并把外接矩形给成四个数。circle() 要的是圆心和半径，四个边界不能直接当它的参数。" data-success="答对了：draw.ellipse((l,t,r,b),fill='red') 会在外接框内画红色椭圆。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3><code>draw = ImageDraw.Draw(im)</code> 之后，<code>l, t, r, b</code> 分别是椭圆的左、上、右、下边界。哪一句能画一个填充为红色的椭圆？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>draw.circle((l,t,r,b),fill='red')</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>im.ellipse((l,t,r,b),fill='red')</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>draw.ellipse((l,t,r),fill='red')</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>draw.ellipse((l,t,r,b),fill='red')</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>ImageDraw 的绘图方法属于 draw 对象，不属于 im。椭圆用 <code>ellipse()</code> 画，四个边界 <code>(left, top, right, bottom)</code> 都要给；<code>fill='red'</code> 负责内部颜色，想描边再加 <code>outline</code>。新版 Pillow 里也有 <code>circle()</code>，但它要的是圆心和半径，不是四个边界，所以选项 A 缺少 <code>radius</code> 会报错。</p></div></article>
+</section>
+<section class="chapter" id="text" aria-labelledby="h-text"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">写上名字 · 约 7 分钟</p><h2 id="h-text">draw.text()：把姓名写到图上</h2><p class="sec-dek">文字也是画出来的。用字体对象控制字形和字号，再用 textbbox() 量文字；教材里的 textsize() 已不能照抄。</p></div></header>
+<p class="lead">形状构成装饰，真正让座位卡属于某位客人的，是名字。Pillow 的 <code>draw.text()</code> 可以往图上写文字，但中文要指定支持中文的字体。</p>
+<p>文字方法的基本写法是 <code>draw.text((x, y), '小明', fill='#172522', font=font)</code>。其中 <code>font</code> 是用 <code>ImageFont.truetype(字体文件, 字号)</code> 得到的字体对象。不传 <code>font</code> 时会用 Pillow 的默认字体，字号小，也通常没有中文字形。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>先量再写：textbbox 与 textlength</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">from PIL import Image, ImageDraw, ImageFont
+
+im = Image.new('RGBA', (288, 360), '#fbf3df')
+draw = ImageDraw.Draw(im)
+font = ImageFont.truetype('C:/Windows/Fonts/msyh.ttc', 44)
+
+print(draw.textbbox((0, 0), '小明', font=font))
+print(draw.textlength('小明', font=font))
+draw.text((144, 180), '小明', font=font, fill='#172522', anchor='mm')
+im.save('text-demo.png')</code></pre></figure>
+<p>这段程序用 Windows 自带的微软雅黑（<code>C:/Windows/Fonts/msyh.ttc</code>），终端会显示：</p>
+<pre class="term" role="group" aria-label="运行输出">(0, 11, 88, 53)
+88.0</pre>
+<p><code>textbbox((0, 0), 文本, font=font)</code> 返回包围文字的 <code>(左, 上, 右, 下)</code>：这里的宽是 <code>88 - 0 = 88</code>，高是 <code>53 - 11 = 42</code>；<code>textlength()</code> 只返回宽度 <code>88.0</code>（浮点数）。字号或字体换了，数字会跟着变。最后一行 <code>anchor='mm'</code> 让 <code>(144, 180)</code> 成为文字块的中中点，正好写在卡片中央。其他系统请换成自己系统里支持中文的 .ttf/.ttc 字体路径。</p>
+<div class="callout"><span class="callout-title">教材里的 textsize() 不能照抄</span><p>这本第 1 版教材用 <code>draw.textsize(...)</code> 量文字；Pillow 10.0.0 起该函数已被移除，照抄会得到 <code>AttributeError</code>。现在改用 <code>draw.textbbox((0, 0), 文本, font=font)</code> 得到外框，或 <code>draw.textlength(文本, font=font)</code> 得到宽度。<a href="https://pillow.readthedocs.io/en/stable/releasenotes/10.0.0.html" target="_blank" rel="noopener">Pillow 10.0.0 发布说明</a>列有这项删除。</p></div>
+<article class="exercise answer-check" data-exercise="check-3" data-answers="textbbox" data-hint="它的名字由 text 和 bbox（文字外框）组成；不是已经移除的 textsize。" data-success="正确：draw.textbbox((0, 0), 文本, font=font) 返回文字外框。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>书上的 <code>draw.textsize()</code> 在新版已移除。要量出“小明”在指定字体下的外框，补全方法名：</h3><pre class="question-code">box = draw.__________((0, 0), '小明', font=font)</pre><form class="answer-form" novalidate><input id="input-check-3" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="方法名" aria-label="填写用来测量文字外框的 ImageDraw 方法名" aria-describedby="feedback-check-3"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-3" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">填一个全小写的方法名；它返回 (左, 上, 右, 下) 四个数。</p></article>
+</section>
+<section class="chapter" id="projects" aria-labelledby="h-projects"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">动手做与扩展 · 约 10 分钟</p><h2 id="h-projects">小项目：定制座位卡与两类批处理</h2><p class="sec-dek">把形状、文字和循环合起来生成座位卡；再把上一课的徽标脚本和“照片文件夹”搜索升级。</p></div></header>
+<p class="lead">现在把 <code>ImageDraw.Draw()</code>、字体和 for 循环合在一起：名单里有几个名字，就生成几张一样大小的座位卡。</p>
+<h3>项目 A · 定制座位卡</h3>
+<p>教材的建议是：从来宾名单读取名字，给每位客人生成带鲜花装饰的卡片，并在图像边缘画一圈黑色矩形，打印出来可以沿边剪裁。教材按 72 像素/英寸换算，所以 4×5 英寸对应 <strong>288×360 像素</strong>。</p>
+<p>打开<a href="../practice/0035-image-projects.py">本课的完整示例 0035-image-projects.py</a>。它把名单写在 <code>GUESTS</code> 列表里，运行后在脚本旁创建 <code>ch17-seat-cards/</code>，生成三张带六瓣花、姓名和「欢迎入席」的卡片。把 <code>GUESTS</code> 换成你的名单，人数增加也没问题。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>0035-image-projects.py · 完整脚本</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3"># 第 35 课示例：批量生成带鲜花装饰的定制座位卡
+# 运行：python 0035-image-projects.py
+# 结果保存在脚本旁边的 ch17-seat-cards 文件夹。
+from pathlib import Path
+from PIL import Image, ImageDraw, ImageFont
+
+WIDTH, HEIGHT = 288, 360          # 教材按 72 像素/英寸计算：4×5 英寸
+FONT_PATH = 'C:/Windows/Fonts/msyh.ttc'
+GUESTS = ['小明', '小红', '阿杰']
+OUT = Path(__file__).resolve().parent / 'ch17-seat-cards'
+OUT.mkdir(exist_ok=True)
+
+def draw_flower(draw, cx, cy):
+    # 六片花瓣：中心在 (cx, cy)，再盖一个金色花心
+    for dx, dy in [(0, -24), (21, -12), (21, 12), (0, 24), (-21, 12), (-21, -12)]:
+        draw.ellipse((cx + dx - 18, cy + dy - 18, cx + dx + 18, cy + dy + 18),
+                     fill='#e9b7a5', outline='#b45633', width=1)
+    draw.ellipse((cx - 17, cy - 17, cx + 17, cy + 17),
+                 fill='#e7b36e', outline='#b45633', width=1)
+
+name_font = ImageFont.truetype(FONT_PATH, 44)
+small_font = ImageFont.truetype(FONT_PATH, 18)
+
+for number, name in enumerate(GUESTS, start=1):
+    im = Image.new('RGB', (WIDTH, HEIGHT), '#fbf3df')
+    draw = ImageDraw.Draw(im)
+
+    # 黑色外框：沿它剪裁，每张卡就能一样大
+    draw.rectangle((6, 6, WIDTH - 7, HEIGHT - 7), outline='black', width=2)
+    draw.rectangle((18, 18, WIDTH - 19, HEIGHT - 19), outline='#c9a56b', width=1)
+
+    draw_flower(draw, WIDTH // 2, 92)
+    draw.text((WIDTH // 2, 212), name, font=name_font, fill='#172522', anchor='mm')
+    draw.line((70, 264, 218, 264), fill='#b45633', width=1)
+    draw.text((WIDTH // 2, 291), '欢迎入席', font=small_font, fill='#854022', anchor='mm')
+
+    filename = 'seat-' + str(number).zfill(2) + '.png'
+    im.save(OUT / filename)
+    print('已生成', filename, '→', name)</code></pre></figure>
+<p>在脚本所在的文件夹运行 <code>python 0035-image-projects.py</code>，会看到三行：</p>
+<pre class="term" role="group" aria-label="运行输出">已生成 seat-01.png → 小明
+已生成 seat-02.png → 小红
+已生成 seat-03.png → 阿杰</pre>
+<p>关键在于：<code>draw = ImageDraw.Draw(im)</code> 把画笔连到 <code>im</code>；<code>draw_flower()</code> 里的六个 <code>ellipse()</code> 直接画到这张图上，<code>draw.text(..., anchor='mm')</code> 又以卡片中心定位姓名。最后 <code>im.save(...)</code> 才会把当前画面存成文件。代码里的两个 <code>for</code>：一个画六片花瓣，一个为每位客人生成一张卡。</p>
+<ol class="steps"><li><p>核对默认结果：三张 PNG 都是 288×360；黑色外框贴近边缘，内侧还有一条细金线。</p></li><li><p>改一改：把 <code>GUESTS</code> 换成你的名字，或者换掉 <code>#fbf3df</code>、<code>#e9b7a5</code> 这样的颜色，再运行看变化。</p></li><li><p>把花朵装饰移到另一个坐标（例如 <code>WIDTH // 4, 92</code>），或者把姓名改成 3～4 个字，看看布局是否还合适。</p></li></ol>
+<h3>项目 B · 把上一课的徽标脚本再扩展</h3>
+<p>教材 §17.7.1 让 <code>resizeAndAddLogo.py</code> 再做三件事：① 也处理 GIF 和 BMP；② 后缀检查不分大小写，<code>.PNG</code> 也要算；③ 如果底图的宽或高不到徽标的两倍，就不贴徽标，免得徽标盖满整张小图。</p>
+<p>完整可运行版本在<a href="../practice/0035-logo-extensions.py">0035-logo-extensions.py</a>：它自己生成 <code>wide.png</code>、<code>banner.PNG</code>、<code>photo.jpg</code>、<code>trip.bmp</code>、<code>motion.gif</code>、<code>small.png</code> 和一枚 64×64 的徽标。除了太小的 small.png 被跳过，其余五张都会保存成带徽标的副本，并打印 <code>small.png 太小，跳过</code>。关键判断只有下面这几行：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>扩展徽标脚本的两个关键判断（节选）</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">EXTS = ('.png', '.jpg', '.gif', '.bmp')
+# ...（省略中间循环的开头）
+if path.name == 'logo.png' or path.suffix.lower() not in EXTS:
+    continue
+# ...（省略读出 w, h、必要时缩放）
+if w &lt; 2 * logo_w or h &lt; 2 * logo_h:
+    print(path.name, '太小，跳过')
+    continue</code></pre></figure>
+<p>第一道判断同时识别大小写扩展名，并排除徽标自己。第二道判断里的 <code>or</code> 很重要：<strong>只要宽或高有一个小于两倍，就跳过</strong>；也就是说，必须宽、高都达到徽标的两倍才能贴。完整文件还把 GIF 这样的非 RGB 图像先转成 RGBA，保存 JPEG 时再转回 RGB，避免模式不匹配。</p>
+<article class="exercise quiz" data-exercise="check-4" data-hint="教材要求底图宽、高都至少是徽标的两倍。80 够了，50 够 30 的两倍吗？" data-success="答对了：80 够宽，但 50 小于 60，不是宽高都达到两倍，应该跳过。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>按教材 §17.7.1 的扩展要求，徽标是 40×30 像素，底图是 80×50 像素。应该怎样做？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>跳过：高度不足徽标的两倍</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>照常：宽度正好是徽标的两倍</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>先把徽标压扁再贴</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>先把底图旋转后再贴</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>教材的规则是<strong>宽度和高度都至少是徽标的两倍</strong>：80 ≥ 2×40，但 50 &lt; 2×30 = 60，所以这张底图不该贴徽标，也不该把徽标拉伸或旋转底图来硬贴。完整示例在缩小之后按最终宽高检查：<code>if w &lt; 2 * logo_w or h &lt; 2 * logo_h: continue</code>。</p></div></article>
+<h3>项目 C · 找出硬盘上的“照片文件夹”</h3>
+<p>教材 §17.7.2 的任务是：用 <code>os.walk()</code> 遍历文件夹；如果一个文件夹里<strong>超过一半的文件是照片</strong>，就打印它的绝对路径。这里“照片”不是只看文件名：后缀须是 <code>.png</code> 或 <code>.jpg</code>，并且宽和高都大于 500 像素。小图标、缩略图就不算。</p>
+<p>完整可运行版本在<a href="../practice/0035-photo-folders.py">0035-photo-folders.py</a>。它只在自建的小目录上扫描，不会擅自扫你的磁盘。核心扫描函数是：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>find_photo_folders(root) · 来自完整示例文件</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">import os
+from pathlib import Path
+from PIL import Image
+
+def find_photo_folders(root):
+    for foldername, subfolders, filenames in os.walk(root):
+        photo_count = 0
+        other_count = 0
+        for filename in filenames:
+            path = Path(foldername) / filename
+            if path.suffix.lower() not in ('.png', '.jpg'):
+                other_count += 1
+                continue
+            try:
+                with Image.open(path) as im:
+                    width, height = im.size
+            except OSError:
+                other_count += 1          # 后缀像图片，但文件打不开
+                continue
+            if width &gt; 500 and height &gt; 500:
+                photo_count += 1
+            else:
+                other_count += 1
+        if photo_count &gt; other_count:       # 超过半数文件是照片
+            print(os.path.abspath(foldername))</code></pre></figure>
+<p><code>os.walk(root)</code> 每次交出当前文件夹 <code>foldername</code>、子文件夹名列表 <code>subfolders</code> 和文件名列表 <code>filenames</code>。对每个文件：非图片后缀或打不开的图片记为“其他”；能打开但宽、高没有都大于 500 的，也记为“其他”。最后 <code>photo_count &gt; other_count</code> 就是“照片超过半数”。若后缀像图片却损坏，<code>except OSError</code> 会让它计入非照片并继续扫描。</p>
+<p>示例会创建三组目录：“旅行”有 5 个文件、其中 3 张是 800×600 照片，会打印“旅行”的绝对路径；“小图”里只有 300×300 的小图，不算；“正好一半”是 2 张照片对 2 个文本，只是刚好一半，也不打印。</p>
+<article class="exercise quiz" data-exercise="check-5" data-hint="总文件数是 5，一半是 2.5；照片有 3 张，有没有超过它？" data-success="答对了：3 张照片占 5 个文件的多数，超过一半，所以打印这个文件夹的路径。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>一个文件夹里有 3 张照片、2 个文本文件。按教材的定义（超过半数文件是照片），它算“照片文件夹”吗？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>不算：必须所有文件都是照片</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>不算：照片数量没超过文本的两倍</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>算：3 张照片超过 5 个文件的一半</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>算：只要有任意一张照片就算</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>“超过半数”是 <code>photo_count &gt; other_count</code>，也就是照片多于非照片（3 &gt; 2）。注意“照片”本身还要满足：后缀为 <code>.png</code> 或 <code>.jpg</code>，并且宽、高都大于 500 像素——只看扩展名还不够。</p></div></article>
+<div class="callout callout--plain"><span class="callout-title">真的去扫描时</span><p>教材的示例从 <code>os.walk('C:/')</code> 开始扫整个硬盘，可能很慢，也会遇到没有权限的目录。先弄清 <code>root</code> 要指向哪里，在小型文件夹上验证计数规则，再逐步扩大范围；不要一上来就扫整个 C 盘。</p></div>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，节奏由你定</h2><p class="sec-dek">形状、文字、循环，各会一点就能生成一批图；再加边界条件，脚本才会从练习变成工具。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>先有 draw，才有图形</b><p>draw = ImageDraw.Draw(im)。它直接在 im 上画 rectangle、ellipse、polygon、line、point；最后别忘了 save()。</p></div><div class="recap-card"><b>写中文要指定字体</b><p>用 ImageFont.truetype 打开中文字体，再由 draw.text(..., font=font) 写。教材的 textsize() 已被移除，改用 textbbox() 或 textlength()。</p></div><div class="recap-card"><b>批处理要设好边界</b><p>扩展名先 lower() 再比较；贴徽标前检查宽、高都至少是徽标的两倍；照片必须是宽、高都大于 500 的 .png 或 .jpg，且超过该文件夹文件总数的一半。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>图像章节到这里收束。下一课进入第 18 章：先了解 pyautogui 的自动防故障和暂停设置，再让 Python 控制鼠标与键盘。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>座位卡的配色、文字、花瓣数都可以改。把生成的第一张卡或遇到的报错记到学习笔记里，再对照调整。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0036-pyautogui-basics.html">下一课：GUI 自动化：控制鼠标与键盘 →</a></h3><p>下一课换一种自动化：让 Python 直接控制鼠标和键盘，去操作那些没有模块可用的程序。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>为什么 draw.text(...) 写不出中文？textbbox 的四个数怎么读？怎样让照片文件夹扫描不扫整个 C 盘？把问题和代码记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材 §17.4–17.7 · PDF 第 362–368 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter17" target="_blank" rel="noopener">Chapter 17 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>(50, 30)</li>
+<li>draw.ellipse((l,t,r,b),fill='red')</li>
+<li>textbbox</li>
+<li>跳过：高度不足徽标的两倍</li>
+<li>算：3 张照片超过 5 个文件的一半</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

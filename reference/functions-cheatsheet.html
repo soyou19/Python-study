@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>函数速查：def、参数与 return | Python 自动化课堂</title>
+  <meta name="description" content="《Python 编程快速上手》第 3 章函数速查：def 定义、函数调用、参数、return、print 与 return 的区别。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="book-map.html"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航">
+        <a href="book-map.html">全书地图</a>
+        <a href="functions-cheatsheet.html" aria-current="page">函数速查</a>
+        <a href="../lessons/0006-break-continue.html">第 06 课</a>
+        <a href="../lessons/0007-functions.html">第 07 课</a>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <header class="ref-hero">
+        <p class="eyebrow">Reference 05 · 第 3 章 · §3.1–3.2 · PDF 第 68–71 页</p>
+        <h1>函数<br>一页速查</h1>
+        <p class="ref-dek">给一段代码起个名字，让它接收参数、交回结果。忘了定义格式或 return 的作用时，回来翻这一页。</p>
+        <div class="ref-meta"><span class="pill">def 定义</span><span class="pill">调用</span><span class="pill">参数</span><span class="pill">return</span><span class="pill">print ≠ return</span></div>
+      </header>
+      <div class="ref-body">
+        <div class="cheat-grid">
+          <section class="cheat-card" aria-labelledby="fn-syntax">
+            <span class="cheat-tag">01 · DEFINE &amp; CALL</span>
+            <h2 id="fn-syntax">先定义，再调用</h2>
+            <pre>def 函数名(参数):
+    函数体
+    return 结果
+
+值 = 函数名(参数值)</pre>
+            <ul><li><code>def</code> 这一行以冒号结尾，函数体要缩进。</li><li>定义时函数体<strong>不执行</strong>；写 <code>函数名(值)</code> 才调用。</li><li>函数体执行完遇到 <code>return</code>，回到调用处。</li></ul>
+            <div class="cheat-callout">函数名按本课约定用字母、数字、下划线，通常小写加下划线，例如 <code>total_price</code>；不能以数字开头，也不能用关键字。Python 3 还允许部分 Unicode 字母作名字，初学先不混用。没有括号的 <code>say_hi</code> 不是调用。</div>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="fn-params">
+            <span class="cheat-tag">02 · PARAMETERS</span>
+            <h2 id="fn-params">参数：把数据带进去</h2>
+            <pre>def greet(name):
+    print('你好，' + name + '！')
+
+greet('小明')
+greet('小红')</pre>
+            <p>调用 <code>greet('小明')</code> 时，参数 <code>name</code> 被赋值为 <code>'小明'</code>；换成 <code>'小红'</code> 就打印另一句。</p>
+            <div class="cheat-callout">参数只在那次函数调用期间存在；函数结束后不能在外面继续使用它。数据通过参数进入函数。</div>
+          </section>
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="fn-return">
+            <span class="cheat-tag">03 · RETURN</span>
+            <h2 id="fn-return">return：把值交回调用处</h2>
+            <pre>def add(a, b):
+    return a + b
+
+result = add(3, 4)
+print(result)        # 7
+print(add(3, 4) * 2) # 14</pre>
+            <p>调用 <code>add(3, 4)</code> 的结果就是 7，所以它可以赋给变量，也可以继续参与表达式。函数一旦执行 <code>return</code>，就立刻结束并交回值。</p>
+            <div class="cheat-callout"><strong>没有 return：</strong>函数会返回 <code>None</code>（“没有值”）。想把函数结果拿来算，必须用 <code>return</code> 把值送回来。</div>
+          </section>
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="fn-print">
+            <span class="cheat-tag">04 · PRINT VS RETURN</span>
+            <h2 id="fn-print">print 和 return 不是一回事</h2>
+            <div class="table-wrap" style="margin:.75rem 0 0"><table class="cheat-table"><thead><tr><th>你做的</th><th>发生什么</th><th>调用处能继续用这个值吗</th></tr></thead><tbody>
+              <tr><td><code>print(a + b)</code></td><td>把结果<b>显示</b>在屏幕上</td><td>不能，调用结果通常是 <code>None</code></td></tr>
+              <tr><td><code>return a + b</code></td><td>结束函数，把结果<b>交回</b>调用处</td><td>能：可赋值、可计算、可打印</td></tr>
+            </tbody></table></div>
+            <pre>def show(x):
+    print(x)        # 只显示；没有 return
+
+print(show(5))     # 先显示 5，再显示 None</pre>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="fn-errors">
+            <span class="cheat-tag">05 · COMMON ERRORS</span>
+            <h2 id="fn-errors">常见错误与报错</h2>
+            <ul><li><code>say_hi</code> 不写括号：只是取到函数，没有调用；要写 <code>say_hi()</code>。</li><li>漏了 <code>def</code> 后的冒号或函数体缩进：<code>SyntaxError</code> / <code>IndentationError</code>。</li><li>调用时少传或多传参数：<code>TypeError</code>。</li><li>函数里 <code>print</code> 了但没 <code>return</code>，拿到的返回值是 <code>None</code>。</li><li>在函数外面使用参数名：参数只存在于函数调用期间。</li></ul>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="fn-price">
+            <span class="cheat-tag">06 · ONE SMALL PROGRAM</span>
+            <h2 id="fn-price">总价函数</h2>
+            <pre>def total_price(price, count):
+    return price * count
+
+print(total_price(3.5, 4))  # 14.0
+print(total_price(12, 2))   # 24</pre>
+            <p>同一段乘法只写一次；每次调用传入不同的 <code>price</code> 与 <code>count</code>，<code>return</code> 交回对应总价。</p>
+            <p><a href="../lessons/0007-functions.html">回到第 07 课，做一次自动反馈练习 →</a></p>
+          </section>
+        </div>
+        <div class="route-note"><strong>这张速查的范围：</strong>只覆盖第 3 章的 <code>def</code>、参数与 <code>return</code>。局部/全局作用域、<code>global</code> 和异常处理在后续课程里再补。</div>
+        <div class="source-list">
+          <p><strong>内容依据</strong>　<span class="source-ref">教材第 3 章 §3.1–3.2（PDF 第 68–71 页）</span></p>
+          <p><strong>逐条核对</strong>　<a href="https://automatetheboringstuff.com/1e/chapter3" target="_blank" rel="noopener">Automate the Boring Stuff · 1st ed. Chapter 3</a> · <a href="https://docs.python.org/zh-cn/3/tutorial/controlflow.html#defining-functions" target="_blank" rel="noopener">Python 官方教程：4.8. 定义函数</a></p>
+          <p><strong>课程导航</strong>　<a href="book-map.html">全书学习地图</a> · <a href="loops-cheatsheet.html">循环速查</a> · <a href="../lessons/0006-break-continue.html">第 06 课</a> · <a href="../lessons/0007-functions.html">第 07 课</a></p>
+        </div>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 速查不是替代练习，而是忘记时的一盏灯。</p></div><div><p><a href="book-map.html">全书地图</a></p><p><a href="#main">回到顶部 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

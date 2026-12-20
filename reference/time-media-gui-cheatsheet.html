@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 15–18 章 · 速查 | Python 自动化课堂</title>
+  <meta name="description" content="《Python 编程快速上手》第 15–18 章速查：time、datetime、round、threading、subprocess、SMTP、IMAP、Twilio、Pillow、PyAutoGUI，以及凭据与桌面自动化的安全边界。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <style>
+    /* 只补本页的卡片内部分组；配色、字体、代码块和响应式沿用 course.css。 */
+    .cheat-card .use-when { margin: .6rem 0 .9rem; padding: .58rem .8rem; border-left: 3px solid var(--teal); border-radius: 0 9px 9px 0; background: #e8eee4; color: var(--ink-soft); font-size: .88rem !important; line-height: 1.7; }
+    .cheat-card .use-when strong { margin-right: .4em; color: var(--teal); }
+    .cheat-card .syntax-label { margin: 1rem 0 .15rem; color: var(--accent-dark); font-size: .68rem; font-weight: 800; letter-spacing: .1em; line-height: 1.5; }
+    .cheat-card .syntax-label + pre { margin-top: .45rem; }
+    .cheat-card h3 { margin: .95rem 0 .15rem; font-family: var(--sans); font-size: .96rem; font-weight: 760; line-height: 1.45; }
+    .cheat-card .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; align-items: start; }
+    .cheat-card .split > * { min-width: 0; }
+    .cheat-card .split h3:first-child { margin-top: .3rem; }
+    .cheat-card .edge { margin: 1rem 0 0; padding: .78rem .95rem .8rem; border: 1px solid #d7b8a9; border-left: 4px solid var(--accent); border-radius: 0 11px 11px 0; background: #f1e4d5; font-size: .84rem !important; line-height: 1.7; }
+    .cheat-card .edge > strong:first-child { display: block; margin-bottom: .2rem; color: var(--accent-dark); font-size: .72rem; font-weight: 800; letter-spacing: .06em; }
+    .cheat-card .edge ul { margin: .15rem 0 0; padding-left: 1.05rem; }
+    .cheat-card .edge li, .cheat-card .edge p { margin: .22rem 0; font-size: .84rem; line-height: 1.7; }
+    .cheat-card .edge--danger { border-color: #d9b9ad; border-left-color: var(--danger); background: #f4e3dc; }
+    .cheat-card .edge--danger > strong:first-child { color: #7f3024; }
+    .cheat-card .card-links { margin: .95rem 0 0; padding-top: .6rem; border-top: 1px dashed var(--rule-strong); font-size: .82rem; line-height: 1.65; }
+    .cheat-card .card-links a { font-weight: 650; }
+    .cheat-card p code, .cheat-card li code { white-space: normal; overflow-wrap: anywhere; }
+    .cheat-card .cheat-table code { white-space: nowrap; overflow-wrap: normal; }
+    @media (max-width: 720px) { .cheat-card .split { grid-template-columns: minmax(0, 1fr); } .cheat-card .edge { padding: .75rem .8rem; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="book-map.html"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航">
+        <a href="book-map.html">全书地图</a>
+        <a href="time-media-gui-cheatsheet.html" aria-current="page">第 15–18 章速查</a>
+        <a href="../lessons/0030-time-scheduling.html">第 30 课</a>
+        <a href="../lessons/0037-gui-automation-projects.html">第 37 课</a>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <header class="ref-hero">
+        <p class="eyebrow">Reference 09 · 第 15–18 章 · PDF 第 299–392 页</p>
+        <h1>第 15–18 章 · 速查</h1>
+        <p class="ref-dek">从时间、并行和邮件，到图像与键鼠。每张卡都按“什么时候用 → 最小代码 → 易错点 / 边界”排列；第 1 版教材里已经变旧的第三方工具用法，也特别标了出来。</p>
+        <div class="ref-meta"><span class="pill">时间与调度</span><span class="pill">线程与进程</span><span class="pill">邮件与短信</span><span class="pill">Pillow 图像</span><span class="pill">PyAutoGUI</span></div>
+      </header>
+      <div class="ref-body">
+        <div class="cheat-grid">
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="tm-time">
+            <span class="cheat-tag">01 · 时间与日期</span>
+            <h2 id="tm-time">时间：时间戳、时刻、时长别混用</h2>
+            <p class="use-when"><strong>什么时候用</strong>要计时或暂停、算“多少天后”、把日期在对象和字符串之间转换时。</p>
+            <div class="table-wrap" style="margin:.55rem 0 .9rem">
+              <table class="cheat-table">
+                <thead><tr><th>想表示什么</th><th>最小写法</th><th>得到的值与要点</th></tr></thead>
+                <tbody>
+                  <tr><td>瞬间的时间戳</td><td><code>time.time()</code></td><td><code>float</code>；自 1970-01-01 00:00 UTC 起的秒数，即 Unix 纪元时间戳。</td></tr>
+                  <tr><td>一个日期时刻</td><td><code>datetime.datetime.now()</code><br><code>datetime.datetime(2026, 10, 21, 16, 29)</code></td><td><code>datetime</code> 对象；未给的时、分、秒默认为 <code>0</code>。<code>datetime.datetime.fromtimestamp(时间戳)</code> 可把时间戳转成本地时间的 <code>datetime</code>。</td></tr>
+                  <tr><td>一段时长</td><td><code>datetime.timedelta(days=11, hours=10, minutes=9, seconds=8)</code></td><td><code>timedelta</code> 对象；<code>.total_seconds()</code> 得总秒数。可以给 weeks、days、hours、minutes、seconds、milliseconds、microseconds，<strong>没有 months 或 years</strong>。</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="syntax-label">最小代码 / 语法</p>
+            <pre>import time
+import datetime
+
+t0 = time.time()                       # 浮点秒数
+time.sleep(1.5)                        # 阻塞当前线程，至少约 1.5 秒
+elapsed = round(time.time() - t0, 2)   # round(数[, 小数位])
+
+dt = datetime.datetime(2026, 10, 21, 16, 29, 0)
+later = dt + datetime.timedelta(days=1000)    # 日期 + 时长 = 新 datetime
+gap = datetime.timedelta(days=1, hours=2)
+print(gap.total_seconds())             # 93600.0
+
+fmt = '%Y/%m/%d %H:%M:%S'
+text = dt.strftime(fmt)                        # datetime → str
+same = datetime.datetime.strptime(text, fmt)  # str → datetime</pre>
+            <div class="edge">
+              <strong>易错点 / 边界</strong>
+              <ul>
+                <li><strong>round() 不是格式化：</strong><code>round(数)</code> 取整到最近整数，<code>round(数, n)</code> 保留 n 位；它采用“最近偶数”舍入且受浮点表示影响，别用来做金额精确舍入。显示位数交给格式串，金额交给 <code>decimal.Decimal</code>。</li>
+                <li><strong>strftime / strptime 别写反：</strong><code>strftime()</code> 是 datetime 对象的方法（对象 → 字符串）；<code>datetime.datetime.strptime(文本, 格式)</code> 是类方法（字符串 → 对象）。<code>%m</code> 是月、<code>%M</code> 是分，<code>%H</code> 是 24 小时制、<code>%I</code> 是 12 小时制。文本与格式必须完全匹配，否则 <code>ValueError</code>。</li>
+                <li><strong>timedelta 没有月和年：</strong>月、年的长度会变，跨月/年、闰年的日期运算要另写规则。这里的 <code>now()</code> 是不带时区的本机时间；跨时区、夏令时要用带时区的 datetime（标准库 <code>zoneinfo</code>）；不带时区的 naive 与带时区的 aware <strong>不能直接比较</strong>（会 <code>TypeError</code>）。</li>
+                <li><strong>计时边界：</strong><code>sleep()</code> 只暂停当前线程，实际可以更久；测代码耗时，墙钟 <code>time.time()</code> 可能被校时影响，更稳的是单调时钟 <code>time.perf_counter()</code>。要等到某时刻可用 <code>while datetime.datetime.now() &lt; 目标:</code> 配合 <code>time.sleep(1)</code>，但长期、无人值守的定时任务应交给系统调度器。</li>
+              </ul>
+            </div>
+            <p class="card-links"><a href="../lessons/0030-time-scheduling.html">进入第 30 课：时间与定时 →</a></p>
+          </section>
+
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="tm-parallel">
+            <span class="cheat-tag">02 · 并发与启动进程</span>
+            <h2 id="tm-parallel">threading 与 subprocess：等的同时做事，或让别的程序上场</h2>
+            <p class="use-when"><strong>什么时候用</strong>要一边等网络、磁盘或计时、一边继续执行（<code>threading</code>）；或从 Python 启动计算器、其他脚本、默认应用（<code>subprocess</code>）时。</p>
+            <p class="syntax-label">最小代码 / 语法</p>
+            <div class="split">
+              <div>
+                <h3>threading：同一程序内多一条执行线</h3>
+                <pre>import threading, time
+
+def nap(label, seconds=2):
+    time.sleep(seconds)
+    print(label, 'done')
+
+t = threading.Thread(target=nap, args=('A', 1))
+t.start()              # 启动新线程；主线程继续往下
+print('main continues')
+t.join()               # 阻塞，等 t 结束</pre>
+                <p class="small muted">函数对象用 <code>target=nap</code>（不带括号）；位置参数放 <code>args=(值,)</code>，只有一个也要逗号；关键字参数放 <code>kwargs={'seconds': 1}</code>。</p>
+              </div>
+              <div>
+                <h3>subprocess.Popen：启动另一个程序</h3>
+                <pre>import subprocess, sys
+
+p = subprocess.Popen([r'C:\Windows\System32\calc.exe'])
+print(p.poll())        # None＝仍在运行；否则是整数退出码
+code = p.wait()        # 阻塞到程序退出；0 通常＝成功
+
+p2 = subprocess.Popen([sys.executable, 'other.py', 'arg1'])</pre>
+                <p class="small muted">列表第一项是可执行程序，其余是命令行参数。用 <code>sys.executable</code> 启动当前同一个 Python 解释器，比硬编码旧教材的 Python 3.4 路径可靠。</p>
+              </div>
+            </div>
+            <div class="edge">
+              <strong>易错点 / 边界</strong>
+              <ul>
+                <li><strong>线程要先 start()：</strong>创建 <code>Thread</code> 不代表开始运行；<code>join()</code> 只是等待，不是终止。主线程执行完后，只要还有默认的非守护线程没结束，程序就还会等；打印顺序不保证。子线程里的异常也不会自动传回主线程，要在线程内捕获并记录。</li>
+                <li><strong>别让线程共享可变变量：</strong>线程在同一进程内共用内存，同时读/写同一变量会产生很难复现的竞争条件。入门阶段让目标函数只用局部变量；要共享结果用队列、锁等同步工具。线程适合等待 I/O，但受 GIL 影响，CPU 密集型计算不要指望多开线程就提速。</li>
+                <li><strong>Popen 启动的是独立进程：</strong>它不能直接读写另一个进程里的 Python 变量；<code>Popen()</code> 立即返回，不自动等你。命令用列表传，别把整条命令拼成一个字符串。只想“跑完再继续”时，现代常用 <code>subprocess.run([...], check=True)</code>。</li>
+                <li><strong>shell 与调度：</strong>教材的 <code>Popen(['start', 'alarm.wav'], shell=True)</code> 是 Windows 用默认应用打开文件的写法，其他系统不同；<code>shell=True</code> 加上不可信输入会有命令注入风险，能直接传列表就不用 shell。长期定时用 Windows 任务计划、macOS 的 <code>launchd</code> 或 Linux 的 <code>cron</code>，别靠 <code>sleep</code> 循环守夜。</li>
+              </ul>
+            </div>
+            <p class="card-links"><a href="../lessons/0031-threads-processes.html">进入第 31 课：线程与进程 →</a></p>
+          </section>
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="tm-comms">
+            <span class="cheat-tag">03 · 邮件与短信 · 凭据安全</span>
+            <h2 id="tm-comms">SMTP / IMAP / Twilio：先保护钥匙，再让程序开口</h2>
+            <p class="use-when"><strong>什么时候用</strong>要让远处的自己收到任务完成、定时提醒或异常通知时。先在自己的<strong>测试账号</strong>上验证，只发给自己的测试收件人；不要把真实联系人和真实邮箱当练习场。</p>
+            <p class="syntax-label">最小代码 / 语法</p>
+            <div class="split">
+              <div>
+                <h3>SMTP：发邮件（smtplib）</h3>
+                <pre>import smtplib
+from getpass import getpass
+
+smtp = smtplib.SMTP('smtp.example.com', 587)
+smtp.ehlo()
+smtp.starttls()  # 465 用 SMTP_SSL(主机, 465)，不再 starttls
+smtp.login('me@example.com', getpass('邮箱授权码：'))
+failed = smtp.sendmail(
+    'me@example.com', ['you@example.com'],
+    'Subject: Reminder\n\nTask finished.')
+print(failed)       # {} 表示没有失败的收件人
+smtp.quit()</pre>
+                <p class="small muted"><code>sendmail(发件人, 收件人, 正文)</code>：第三个参数是带主题头的原始邮件文本。返回非空字典说明有收件人被拒；空字典也只说明服务器已接收，不等于进入对方收件箱。</p>
+              </div>
+              <div>
+                <h3>IMAP：收信、搜索、取回（imapclient）</h3>
+                <pre>from getpass import getpass
+from imapclient import IMAPClient
+
+imap = IMAPClient('imap.example.com', ssl=True)
+imap.login('me@example.com', getpass('邮箱授权码：'))
+imap.select_folder('INBOX', readonly=True)
+uids = imap.search(['UNSEEN', 'SINCE 01-Jan-2025'])
+raw = imap.fetch(uids, ['BODY[]'])  # raw[uid]['BODY[]']
+# 教材用 pyzmail 解析：
+# pyzmail.PyzMessage.factory(raw[uid]['BODY[]'])
+imap.logout()</pre>
+                <p class="small muted"><code>search()</code> 返回 UID 列表，不是正文；多个搜索键是 AND，<code>UNSEEN</code> 是未读，日期写成 <code>01-Jan-2025</code> 这种格式。搜索条件尽量窄，取回后用 <code>pyzmail</code> 读主题、地址和正文。</p>
+              </div>
+            </div>
+            <h3>Twilio：发短信（教材第 1 版的旧入口已过时）</h3>
+            <pre>import os
+from twilio.rest import Client          # 当前助手库：不是 TwilioRestClient
+client = Client(os.environ['TWILIO_ACCOUNT_SID'],
+                os.environ['TWILIO_AUTH_TOKEN'])
+msg = client.messages.create(
+    body='任务完成', from_='+1...', to='+1...')
+print(msg.sid)                           # SID 只代表已受理，不等于已送达</pre>
+            <p class="small muted">第 1 版的 <code>from twilio.rest import TwilioRestClient</code> 来自旧版助手库，新版已移除；现在从 <code>twilio.rest</code> 导入 <code>Client</code>。发件和收件号码换成你自己的 Twilio 号码和已验证手机号；<code>from_</code> 末尾必须带下划线，因为 <code>from</code> 是 Python 关键字。</p>
+            <div class="edge edge--danger">
+              <strong>易错点 / 边界 · 凭据安全</strong>
+              <ul>
+                <li><strong>凭据绝不进源码：</strong>不要把邮箱密码或授权码写进 <code>.py</code>，不要用 <code>sys.argv[1]</code> 传（会留在命令历史和进程列表），也不要把含凭据的 <code>.env</code>、截图或聊天记录提交或转发。邮箱密码用 <code>getpass()</code> 临时输入；Twilio 的 <code>TWILIO_ACCOUNT_SID</code>、<code>TWILIO_AUTH_TOKEN</code> 从当前环境或密钥管理注入。泄露后立刻吊销并轮换；验证码、二次验证码不要交给脚本。</li>
+                <li><strong>只走加密连接：</strong>SMTP 用 587 时先 <code>ehlo()</code> 再 <code>starttls()</code>，或用 <code>SMTP_SSL(主机, 465)</code>；IMAP 保留 <code>ssl=True</code> 和证书校验，不要为了“通了”关闭校验。Gmail 等服务常要求应用专用密码或 OAuth，普通账号密码可能登录失败。教材选用的 <code>imapclient</code>、<code>pyzmail</code> 是第 1 版时期的第三方库，先核对当前维护情况和对 Python 版本的支持。</li>
+                <li><strong>收信默认只读：</strong><code>select_folder(..., readonly=True)</code> 可防误改，也不会让取回的邮件变成已读。真要删除必须显式 <code>readonly=False</code>，再 <code>delete_messages(uids)</code> 加删除标记、<code>expunge()</code> 永久清除；不可逆，别拿真实邮箱试。<code>logout()</code> 记得执行。</li>
+                <li><strong>只发短信给你有权联系的人：</strong>先用 Twilio 试用账号、只发给你本人已验证的号码；核对国家/地区、限额、费用，以及试用短信可能带前缀。不得群发垃圾短信或骚扰他人；短信正文也可能留在服务商控制台日志里，不要放密码等敏感内容。</li>
+              </ul>
+            </div>
+            <p class="card-links"><a href="../lessons/0032-email-smtp-imap.html">第 32 课：邮件 SMTP / IMAP →</a>　·　<a href="../lessons/0033-sms-twilio.html">第 33 课：Twilio 短信 →</a></p>
+          </section>
+
+
+          <section class="cheat-card" aria-labelledby="tm-pillow">
+            <span class="cheat-tag">04 · Pillow 基础</span>
+            <h2 id="tm-pillow">RGBA、crop 与 paste：图像有颜色，也有坐标</h2>
+            <p class="use-when"><strong>什么时候用</strong>要批量裁剪、复制局部、给很多张图贴同一枚徽标或水印，不想在图像软件里一张张弄时。</p>
+            <p class="syntax-label">最小代码 / 语法</p>
+            <pre>from PIL import Image, ImageColor
+
+red = ImageColor.getcolor('red', 'RGBA')  # (255, 0, 0, 255)
+im = Image.open('photo.png')      # 宽, 高 = im.size
+box = (100, 50, 300, 250)         # 左、上、右、下
+face = im.crop(box)               # 新图；im 不变
+canvas = im.copy()                # paste 会改原对象，先复制
+canvas.paste(face, (20, 20))      # face 左上角贴到 (20,20)
+logo = Image.open('logo.png').convert('RGBA')
+canvas.paste(logo, (400, 300), logo)  # 第 3 参数是蒙版
+canvas.save('out.png')</pre>
+            <p class="small muted">新建 RGBA 画布：<code>Image.new('RGBA', (宽, 高), 'white')</code>；省略背景色得到透明的 <code>(0, 0, 0, 0)</code>。导入路径是 <code>PIL</code>，不是 <code>Pillow</code>。</p>
+            <div class="edge">
+              <strong>易错点 / 边界</strong>
+              <ul>
+                <li><strong>RGBA 是四个 0–255 的整数：</strong>依次是红、绿、蓝、alpha（透明度）。alpha 为 <code>0</code> 完全透明，<code>255</code> 完全不透明；例如红色 <code>(255, 0, 0, 255)</code>。用 <code>ImageColor.getcolor('red', 'RGBA')</code> 查标准色名。JPEG 不支持 alpha，透明图保存为 PNG（或先转 RGB）。先备份或只操作副本，别直接覆盖原图。</li>
+                <li><strong>坐标轴和 crop 边界：</strong>左上角是 <code>(0, 0)</code>，x 向右增大，y 向下增大；<code>im.size</code> 是 <code>(宽, 高)</code>。矩形元组是 <code>(left, top, right, bottom)</code>，<code>crop()</code> <strong>包括左、上，不包括右、下</strong>，所以宽是 right − left、高是 bottom − top。</li>
+                <li><strong>谁改原图：</strong><code>crop()</code>、<code>copy()</code>、<code>resize()</code> 返回新图；<code>paste()</code> 原地修改调用它的图并返回 <code>None</code>。想保留原图先 <code>im.copy()</code>；贴完记住存的是 <code>canvas</code>，不是源图。这里的 <code>copy()</code> / <code>paste()</code> 不是操作系统剪贴板。</li>
+                <li><strong>透明粘贴要蒙版：</strong>只写 <code>canvas.paste(logo, 位置)</code> 不会自动保留理想的透明效果（教材的徽标会变白块）。把源图同时作为第三个参数 <code>mask</code>：<code>paste(logo, pos, logo)</code>，它的 alpha 通道决定哪些像素覆盖底图。需要按半透明正确合成时，可用 <code>Image.alpha_composite()</code>；教材的 <code>crop</code> 边界约定和 <code>ImageDraw</code> 形状的端点约定不要混用。</li>
+              </ul>
+            </div>
+            <p class="card-links"><a href="../lessons/0034-pillow-basics.html">进入第 34 课：Pillow 图像基础 →</a></p>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="tm-draw">
+            <span class="cheat-tag">05 · ImageDraw 绘制</span>
+            <h2 id="tm-draw">ImageDraw：在图像上画线、框、圆和文字</h2>
+            <p class="use-when"><strong>什么时候用</strong>要给截图加标注框、给批量图片加边框或编号，或者用代码生成简单图形、座位卡时。</p>
+            <p class="syntax-label">最小代码 / 语法</p>
+            <pre>from PIL import Image, ImageDraw, ImageFont
+
+im = Image.new('RGBA', (320, 180), 'white')
+draw = ImageDraw.Draw(im)      # 以后的绘制都改 im
+draw.line([(20, 20), (300, 20)], fill='blue', width=3)
+draw.rectangle((20, 40, 140, 120), outline='red', width=3)
+draw.ellipse((160, 40, 300, 120), fill='yellow', outline='black')
+draw.polygon([(40, 160), (80, 130), (120, 160)], fill='green')
+
+font = ImageFont.truetype('C:/Windows/Fonts/msyh.ttc', 24)
+draw.text((160, 135), '你好', fill='black', font=font)
+im.save('annotated.png')       # 存的是 im，不是 draw</pre>
+            <p class="small muted"><code>fill</code> 是内部填充，<code>outline</code> 是轮廓，<code>width</code> 是线宽；<code>ellipse</code> 的参数是外接矩形，<code>polygon</code> 会自动把最后一点连回第一点。</p>
+            <div class="edge">
+              <strong>易错点 / 边界</strong>
+              <ul>
+                <li><strong>Image 本身没有绘制方法：</strong>先 <code>draw = ImageDraw.Draw(im)</code> 得到绘图对象，再调用 <code>draw.line()</code> 等；笔触直接写进 <code>im</code>，最后要 <code>im.save()</code>。不要写 <code>draw.save()</code>。</li>
+                <li><strong>形状参数：</strong><code>line()</code> 和 <code>polygon()</code> 要坐标点列表；<code>rectangle()</code> 与 <code>ellipse()</code> 要外接框 <code>(left, top, right, bottom)</code>。现行 Pillow 的 <code>rectangle()</code> 等绘制端点包含右下，而 <code>crop()</code> 的右下不含——两者别套同一个公式。现成图不是 <code>RGBA</code> 模式却用 RGBA 填色时，先看模式说明或转换模式。</li>
+                <li><strong>文字与字体：</strong>默认字体通常只适合 ASCII，写中文常出现方框；用 <code>ImageFont.truetype(字体文件, 字号)</code> 指定能显示中文的字体（上例为 Windows 微软雅黑，路径按系统改）。字体或路径不对会 <code>OSError</code>。Pillow 10 已移除 <code>textsize()</code>，量文字改查 <code>textbbox()</code> 或 <code>textlength()</code>，别照抄老教程。</li>
+                <li><strong>省事但有限：</strong><code>ImageDraw</code> 适合简单形状和文字，不会自动排版；多个点、线和文本框的坐标要自己算。文字超出画布不会自动换行，坐标先留足边距。</li>
+              </ul>
+            </div>
+            <p class="card-links"><a href="../lessons/0035-image-projects.html">进入第 35 课：图像项目 →</a></p>
+          </section>
+
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="tm-gui">
+            <span class="cheat-tag">06 · PyAutoGUI：防故障与键鼠</span>
+            <h2 id="tm-gui">PyAutoGUI：先有急停，再移动、点击和输入</h2>
+            <p class="use-when"><strong>什么时候用</strong>目标应用没有可用 API，只能像人一样点鼠标、敲键盘时才用。先读“安全边界”，在虚拟机或可恢复的<strong>测试窗口</strong>里练；不要让脚本在你的日常桌面上第一次试跑。</p>
+            <p class="syntax-label">最小代码 / 语法 · 先设保命项</p>
+            <pre>import pyautogui, time
+
+pyautogui.PAUSE = 0.5       # 每次 PyAutoGUI 调用后暂停 0.5 秒
+pyautogui.FAILSAFE = True   # 保持开启（默认 True），不要设成 False
+time.sleep(3)               # 留时间切到测试窗口；急停见下</pre>
+            <div class="split">
+              <div>
+                <h3>鼠标：位置、移动、点、拖、滚</h3>
+                <div class="table-wrap" style="margin:.4rem 0 0">
+                  <table class="cheat-table">
+                    <thead><tr><th>要做什么</th><th>最小写法</th></tr></thead>
+                    <tbody>
+                      <tr><td>量屏幕 / 指针</td><td><code>pyautogui.size()</code> → <code>(宽, 高)</code><br><code>pyautogui.position()</code> → <code>(x, y)</code>；左上角是 <code>(0, 0)</code>。</td></tr>
+                      <tr><td>移动</td><td><code>pyautogui.moveTo(x, y, duration=0.25)</code>：到绝对坐标。<br><code>pyautogui.moveRel(dx, dy, duration=0.25)</code>：相对当前位移；负数分别向左/向上。</td></tr>
+                      <tr><td>点击</td><td><code>pyautogui.click(x, y, button='left')</code>；不传坐标就点当前指针。<code>doubleClick()</code>、<code>rightClick()</code>、<code>middleClick()</code> 是快捷方式。</td></tr>
+                      <tr><td>拖动</td><td><code>pyautogui.dragTo(x, y, duration=0.5)</code><br><code>pyautogui.dragRel(dx, dy, duration=0.5)</code>；按住左键移动。</td></tr>
+                      <tr><td>滚轮</td><td><code>pyautogui.scroll(300)</code> 上滚、<code>scroll(-300)</code> 下滚；发生在当前指针处，单位随系统/应用变。</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div>
+                <h3>键盘：文字、特殊键、快捷键</h3>
+                <div class="table-wrap" style="margin:.4rem 0 0">
+                  <table class="cheat-table">
+                    <thead><tr><th>要做什么</th><th>最小写法</th></tr></thead>
+                    <tbody>
+                      <tr><td>输入字符串</td><td><code>pyautogui.typewrite('Hello!', 0.05)</code>；第二个参数是每个字符间的停顿。教材用旧名 <code>typewrite()</code>，现行文档主要写 <code>write()</code>，当前仍可用。输入前先让目标输入框获得焦点。</td></tr>
+                      <tr><td>特殊键 / 键序列</td><td><code>pyautogui.press('enter')</code>、<code>press('tab')</code>、<code>press('left')</code>；<code>typewrite(['down', 'down', 'tab'])</code>。更多键名看 <code>pyautogui.KEYBOARD_KEYS</code>。</td></tr>
+                      <tr><td>组合快捷键</td><td><code>pyautogui.hotkey('ctrl', 'c')</code>、<code>hotkey('ctrl', 'shift', 's')</code>；按顺序按下，再反序松开。</td></tr>
+                      <tr><td>手动按住 / 松开</td><td><code>pyautogui.keyDown('shift')</code> … <code>pyautogui.keyUp('shift')</code>；要在 <code>finally</code> 里保证松键，否则修饰键可能一直按着。</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div class="edge">
+              <strong>易错点 / 边界</strong>
+              <ul>
+                <li><strong>防故障要一直开着：</strong>把鼠标快速移到屏幕左上角，下一次 PyAutoGUI 调用会抛 <code>FailSafeException</code> 终止程序（教材机制）；不要用宽泛的 <code>except</code> 把它吞掉继续跑，更不要设 <code>FAILSAFE = False</code>。也可在终端按 <code>Ctrl-C</code>；Windows 最坏情况下 <code>Ctrl-Alt-Del</code> 注销会关闭程序，但未保存的工作会丢。</li>
+                <li><strong><code>PAUSE</code> 不是保险：</strong>它只在两次 PyAutoGUI 调用之间停，普通 Python 代码和 <code>time.sleep()</code> 不受它管。它给你反应时间，不能保证点对位置；开场用 <code>time.sleep()</code> 留时间切到目标窗口，运行中不要抢鼠标键盘。</li>
+                <li><strong>先确认坐标和焦点：</strong><code>moveTo</code>/<code>dragTo</code> 用绝对坐标，<code>moveRel</code>/<code>dragRel</code> 用相对位移；键盘事件发给当前焦点窗口，弹窗或切窗就可能把字打进别处。先用 <code>position()</code>、截图或图像定位实测坐标，别照抄书上的示例坐标。</li>
+                <li><strong>输入能力的边界：</strong><code>typewrite()</code> 只能逐字符发送基本按键，不能直接输入中文；常见替代是 <code>pyperclip.copy('文本')</code> 后 <code>hotkey('ctrl', 'v')</code>，但这会覆盖用户剪贴板，用完要告知或恢复原内容；不要在其他程序正用剪贴板时运行。<code>scroll()</code> 的单位也因系统和应用而异，必须试。</li>
+              </ul>
+            </div>
+            <p class="card-links"><a href="../lessons/0036-pyautogui-basics.html">进入第 36 课：PyAutoGUI 基础 →</a></p>
+          </section>
+
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="tm-vision">
+            <span class="cheat-tag">07 · PyAutoGUI：截图、识图与安全边界</span>
+            <h2 id="tm-vision">截图与识图：确认“现在真的是那里”，才允许下一步</h2>
+            <p class="use-when"><strong>什么时候用</strong>点击或输入前要确认页面已加载、按钮位置没变，或屏幕颜色/小图标能代表当前状态时。识图只适合外观、缩放和位置稳定的界面；它不是理解界面的万能方法。</p>
+            <p class="syntax-label">最小代码 / 语法</p>
+            <pre>shot = pyautogui.screenshot()                 # Pillow Image，通常为 RGB
+print(shot.size, shot.getpixel((50, 200)))    # (宽, 高) 与该点 RGB
+ready = pyautogui.pixelMatchesColor(50, 200, (130, 135, 144))
+# ↑ 颜色要填事先测好的期望值；默认要求精确相等，不要拿刚截的值自证
+
+try:
+    box = pyautogui.locateOnScreen('submit.png')  # (left, top, width, height)
+except pyautogui.ImageNotFoundException:          # 新版找不到：抛异常
+    box = None                                     # 旧版找不到：返回 None
+if not (ready and box):
+    raise RuntimeError('界面不符合预期：停止，不点击')
+x, y = pyautogui.center(box)
+pyautogui.click(x, y)</pre>
+            <p class="small muted">多处匹配用 <code>list(pyautogui.locateAllOnScreen('submit.png'))</code>；<code>locateCenterOnScreen()</code> 直接返回中心点。<code>confidence=0.9</code> 可放宽相似度，但要另装 OpenCV；默认的模板匹配仍要求画面与模板几乎完全一致。</p>
+            <div class="edge edge--danger">
+              <strong>易错点 / 边界 · 不可越过的安全线</strong>
+              <ul>
+                <li><strong>找不到要当成失败：</strong>第 1 版说 <code>locateOnScreen()</code> 找不到返回 <code>None</code>；现行版本会抛 <code>pyautogui.ImageNotFoundException</code>。两种都按失败处理：打印原因并退出或等待有限时间后退出，绝不能“异常了也继续点”。</li>
+                <li><strong>它只是模板匹配：</strong>不是 OCR，也不懂按钮文字。窗口移动、遮挡、DPI/显示缩放、主题、抗锯齿、字体或一个像素的差异都可能失配；<code>pixelMatchesColor()</code> 默认也只比一个点。<code>confidence</code>/灰度、颜色容差只能缓解，不能证明“点下去安全”。</li>
+                <li><strong>把边界画小：</strong>只在你有权操作的本机、测试账号和假数据上练习；最好用虚拟机，先备份。不要对真实支付、删除文件、发送消息、密码框或生产系统使用；不要绕过验证码、访问控制或操作别人的设备。运行前关闭含敏感信息的窗口，结束后清理脚本生成的截图。</li>
+                <li><strong>失败要快、可解释：</strong>开始前先看颜色/截图/窗口状态；条件不满足就停止并说明，不用无限重试或长时间固定 <code>time.sleep()</code> 猜页面。一次只验证小步骤，保留日志，但别把密码、验证码和隐私截进日志。</li>
+              </ul>
+            </div>
+            <p class="card-links"><a href="../lessons/0037-gui-automation-projects.html">进入第 37 课：GUI 自动化项目 →</a></p>
+          </section>
+
+        </div>
+        <div class="route-note"><strong>使用顺序：</strong>先看“什么时候用”决定要不要动这个工具，再照“最小代码 / 语法”改占位符，运行前把“易错点 / 边界”读完。速查不是替代第 30–37 课的练习；涉及真实账号、手机号、文件或键鼠时，先在隔离的测试环境走通，任何不可逆动作之前先备份并保留中断办法。</div>
+        <div class="source-list">
+          <p><strong>教材依据（PDF 第 299–392 页）</strong>　<span class="source-ref">第 15 章 保持时间、计划任务和启动程序</span> · <span class="source-ref">第 16 章 发送电子邮件和短信</span> · <span class="source-ref">第 17 章 操作图像</span> · <span class="source-ref">第 18 章 用 GUI 自动化控制键盘和鼠标</span></p>
+          <p><strong>官方第 1 版核对</strong>　<a href="https://automatetheboringstuff.com/1e/chapter15/" target="_blank" rel="noopener">Ch. 15 · Keeping Time, Scheduling Tasks, and Launching Programs</a> · <a href="https://automatetheboringstuff.com/1e/chapter16/" target="_blank" rel="noopener">Ch. 16 · Sending Email and Text Messages</a> · <a href="https://automatetheboringstuff.com/1e/chapter17/" target="_blank" rel="noopener">Ch. 17 · Manipulating Images</a> · <a href="https://automatetheboringstuff.com/1e/chapter18/" target="_blank" rel="noopener">Ch. 18 · Controlling the Keyboard and Mouse with GUI Automation</a></p>
+          <p><strong>现行用法核对</strong>　<a href="https://docs.python.org/zh-cn/3/library/time.html" target="_blank" rel="noopener">Python：time</a> · <a href="https://docs.python.org/zh-cn/3/library/datetime.html" target="_blank" rel="noopener">datetime</a> · <a href="https://pillow.readthedocs.io/en/stable/reference/ImageDraw.html" target="_blank" rel="noopener">Pillow：ImageDraw</a> · <a href="https://pyautogui.readthedocs.io/en/latest/" target="_blank" rel="noopener">PyAutoGUI 文档</a> · <a href="https://github.com/twilio/twilio-python" target="_blank" rel="noopener">Twilio Python 助手库</a></p>
+          <p><strong>课程导航</strong>　<a href="book-map.html">全书学习地图</a> · <a href="python-basics-cheatsheet.html">Python 基础速查</a> · <a href="control-flow-cheatsheet.html">条件与 if 速查</a> · <a href="loops-cheatsheet.html">循环速查</a> · <a href="functions-cheatsheet.html">函数速查</a></p>
+        </div>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 速查不是替代练习，而是忘记时的一盏灯。</p></div><div><p><a href="book-map.html">全书地图</a></p><p><a href="#main">回到顶部 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

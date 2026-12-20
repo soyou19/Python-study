@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 2 章速查：条件与 if | Python 自动化课堂</title>
+  <meta name="description" content="《Python 编程快速上手》第 2 章前半速查：布尔值、比较操作符、布尔操作符、if/elif/else、缩进与边界。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="book-map.html"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航">
+        <a href="book-map.html">全书地图</a>
+        <a href="control-flow-cheatsheet.html" aria-current="page">第 2 章速查</a>
+        <a href="loops-cheatsheet.html">循环速查</a>
+        <a href="../lessons/0003-conditions-and-if.html">第 03 课</a>
+        <a href="../lessons/0004-while-loops.html">第 04 课</a>
+        <a href="../lessons/0005-for-range.html">第 05 课</a>
+        <a href="../lessons/0006-break-continue.html">第 06 课</a>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <header class="ref-hero">
+        <p class="eyebrow">Reference 03 · 第 2 章前半 · PDF 第 42–55 页</p>
+        <h1>条件与分支<br>一页速查</h1>
+        <p class="ref-dek">给第 03 课配的速查：一个条件怎样变成 True 或 False，又怎样让程序选一条路。忘了语法时回来翻一眼。</p>
+        <div class="ref-meta"><span class="pill">布尔值</span><span class="pill">比较操作符</span><span class="pill">and / or / not</span><span class="pill">if / elif / else</span></div>
+      </header>
+      <div class="ref-body">
+        <div class="cheat-grid">
+          <section class="cheat-card" aria-labelledby="cf-bool">
+            <span class="cheat-tag">01 · BOOLEAN</span>
+            <h2 id="cf-bool">布尔值：只有真和假</h2>
+            <p><code>True</code> 和 <code>False</code> 是两个值。不用引号，<strong>首字母大写</strong>；<code>true</code> 或 <code>'True'</code> 都不是它们。</p>
+            <pre>&gt;&gt;&gt; 5 &gt; 3
+True
+&gt;&gt;&gt; 5 &lt; 3
+False</pre>
+            <div class="cheat-callout">条件就是最终会得到 <code>True</code> 或 <code>False</code> 的表达式。控制流语句根据这个结果决定执行哪一块代码。</div>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="cf-compare">
+            <span class="cheat-tag">02 · COMPARISON</span>
+            <h2 id="cf-compare">六个比较操作符</h2>
+            <div class="table-wrap" style="margin:.75rem 0 0"><table class="cheat-table"><thead><tr><th>写成</th><th>读作</th><th>例子</th></tr></thead><tbody>
+              <tr><td><code>==</code></td><td>等于</td><td><code>42 == 42</code> → <code>True</code></td></tr>
+              <tr><td><code>!=</code></td><td>不等于</td><td><code>2 != 3</code> → <code>True</code></td></tr>
+              <tr><td><code>&lt;</code></td><td>小于</td><td><code>42 &lt; 42</code> → <code>False</code></td></tr>
+              <tr><td><code>&gt;</code></td><td>大于</td><td><code>42 &gt; 100</code> → <code>False</code></td></tr>
+              <tr><td><code>&lt;=</code></td><td>小于或等于</td><td><code>42 &lt;= 42</code> → <code>True</code></td></tr>
+              <tr><td><code>&gt;=</code></td><td>大于或等于</td><td><code>43 &gt;= 42</code> → <code>True</code></td></tr>
+            </tbody></table></div>
+            <div class="cheat-callout"><strong>别把 = 和 == 混了：</strong><code>age = 18</code> 是赋值（把 18 存进去）；<code>age == 18</code> 是比较（问是否相等）。数字 <code>42</code> 与字符串 <code>'42'</code> 不相等。</div>
+          </section>
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="cf-boolop">
+            <span class="cheat-tag">03 · BOOLEAN OPERATORS</span>
+            <h2 id="cf-boolop">把条件组合起来：and / or / not</h2>
+            <div class="table-wrap" style="margin:.75rem 0 0"><table class="cheat-table"><thead><tr><th>写法</th><th>什么时候为 True</th><th>例子</th></tr></thead><tbody>
+              <tr><td><code>a and b</code></td><td>两边都为 True</td><td><code>7 &gt; 5 and 3 &lt; 4</code> → <code>True</code></td></tr>
+              <tr><td><code>a or b</code></td><td>至少一边为 True</td><td><code>7 &gt; 5 or 3 &gt; 4</code> → <code>True</code></td></tr>
+              <tr><td><code>not a</code></td><td>a 为 False 时（把真假反过来）</td><td><code>not (3 &lt; 4)</code> → <code>False</code></td></tr>
+            </tbody></table></div>
+            <p class="small muted">优先级：先算比较操作符，再算 <code>not</code>，再算 <code>and</code>，最后是 <code>or</code>。不确定时加括号最清楚。</p>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="cf-branch">
+            <span class="cheat-tag">04 · IF TEMPLATE</span>
+            <h2 id="cf-branch">if / elif / else 模板</h2>
+            <pre>if 条件一:
+    条件一为 True 时执行
+elif 条件二:
+    否则，如果条件二为 True 时执行
+else:
+    都不成立时执行</pre>
+            <ul><li><code>if</code> 必须有条件、冒号、缩进代码块。</li><li><code>elif</code> 只在前面的条件为 False 时才会检查。</li><li><code>else</code> 没有条件，只有冒号和缩进块。</li></ul>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="cf-rule">
+            <span class="cheat-tag">05 · EXECUTION ORDER</span>
+            <h2 id="cf-rule">从上往下，只走第一条</h2>
+            <p>Python 按顺序检查每个条件。第一条为 True 的分支执行后，<strong>整条链剩下的分支都跳过</strong>。</p>
+            <pre>age = 12
+if age &lt; 12:
+    print('儿童')     # False，继续
+elif age &lt; 18:
+    print('青少年')   # True，执行并停止
+else:
+    print('成年人')   # 不会执行</pre>
+            <div class="cheat-callout"><strong>顺序会改变结果：</strong>如果先写 <code>if age &lt; 18</code>，10 岁会先满足这条，显示“青少年”，后面的 <code>elif age &lt; 12</code> 永远轮不到。</div>
+          </section>
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="cf-layout">
+            <span class="cheat-tag">06 · INDENTATION &amp; BOUNDARIES</span>
+            <h2 id="cf-layout">缩进与边界：写条件时最容易掉的两个坑</h2>
+            <div class="table-wrap" style="margin:.75rem 0 0"><table class="cheat-table"><thead><tr><th>规则</th><th>怎么写</th><th>为什么</th></tr></thead><tbody>
+              <tr><td>冒号</td><td><code>if age &lt; 12:</code></td><td>冒号后的下一行开始代码块。</td></tr>
+              <tr><td>缩进</td><td>下一行起用 4 个空格；同块各行对齐。</td><td>Python 靠缩进划分“属于哪一个分支”，不是装饰。</td></tr>
+              <tr><td>&lt; 与 &lt;=</td><td><code>age &lt; 12</code> 不含 12；<code>age &lt;= 12</code> 含 12。</td><td>边界差一个等号，12 岁就会换一条分支。</td></tr>
+            </tbody></table></div>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="cf-errors">
+            <span class="cheat-tag">07 · COMMON ERRORS</span>
+            <h2 id="cf-errors">报错先读最后一行</h2>
+            <ul><li><code>SyntaxError</code>：可能漏了 <code>if</code> 后面的冒号，或把 <code>==</code> 写成 <code>=</code>。</li><li><code>IndentationError</code>：缩进不一致，或冒号后没有缩进。</li><li><code>NameError</code>：条件里用了还没赋值或拼错的变量。</li><li><code>TypeError</code>：拿文字和数字比大小；先用 <code>int()</code> 把输入变成数字。</li></ul>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="cf-one">
+            <span class="cheat-tag">08 · ONE SMALL PROGRAM</span>
+            <h2 id="cf-one">年龄判断器</h2>
+            <pre>print('请输入年龄：')
+ageText = input()
+age = int(ageText)
+
+if age &lt; 12:
+    print('儿童')
+elif age &lt; 18:
+    print('青少年')
+else:
+    print('成年人')</pre>
+            <p>输入 8 → <code>儿童</code>；输入 12 → <code>青少年</code>；输入 18 → <code>成年人</code>。</p>
+            <p><a href="../lessons/0003-conditions-and-if.html">回到第 03 课，做一次自动反馈练习 →</a></p>
+          </section>
+        </div>
+        <div class="route-note"><strong>这份速查的范围：</strong>覆盖第 2 章的布尔值、比较/布尔操作符和 if / elif / else。循环另见<a href="loops-cheatsheet.html">循环速查</a>。</div>
+        <div class="source-list">
+          <p><strong>内容依据</strong>　<span class="source-ref">教材第 2 章 §2.1–2.2、§2.5–2.7.3（PDF 第 43–55 页）</span></p>
+          <p><strong>逐条核对</strong>　<a href="https://automatetheboringstuff.com/1e/chapter2" target="_blank" rel="noopener">Automate the Boring Stuff · 1st ed. Chapter 2</a> · <a href="https://docs.python.org/zh-cn/3/tutorial/controlflow.html" target="_blank" rel="noopener">Python 官方教程：4. 更多控制流工具</a></p>
+          <p><strong>课程导航</strong>　<a href="book-map.html">全书学习地图</a> · <a href="../lessons/0002-input-len-conversion.html">第 02 课</a> · <a href="../lessons/0003-conditions-and-if.html">第 03 课</a> · <a href="../lessons/0004-while-loops.html">第 04 课</a> · <a href="loops-cheatsheet.html">循环速查</a></p>
+        </div>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 速查不是替代练习，而是忘记时的一盏灯。</p></div><div><p><a href="book-map.html">全书地图</a></p><p><a href="#main">回到顶部 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

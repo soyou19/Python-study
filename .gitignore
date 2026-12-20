@@ -1,0 +1,8 @@
+_work/
+__pycache__/
+*.py[co]
+.venv/
+.DS_Store
+Thumbs.db
+*.log
+.qa-report.json

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 13 课 · 嵌套数据与库存清单 | Python 自动化课堂</title>
+  <meta name="description" content="零基础 Python 第 13 课：用嵌套字典和列表给井字棋盘建模，写野餐统计函数，并完成游戏物品清单的 displayInventory() 与 addToInventory()。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0013-nested-data-inventory">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0012-dictionary-basics.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 13 · 教材第 5 章 · §5.3–5.6</p>
+            <h1 id="lesson-title">嵌套数据<br><span class="accent">与库存清单</span></h1>
+            <p class="hero-deck">真实世界的数据常常一层套一层：棋盘有 9 个格子，每位客人的野餐清单又是一个字典，战利品是一串列表。用嵌套的字典和列表把它们装进程序。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>5</b> 个即时检查</span><span><b>1</b> 份会汇总的库存清单</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">13</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">给井字棋盘建模，并写出统计物品总数的 displayInventory() 和把战利品加入清单的 addToInventory()。</p><p>你会把字典装进字典、用列表保存一串战利品，再用 <code>for</code> 循环和 <code>get()</code> 遍历嵌套数据，最终得到一个会汇总数量的库存清单。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会建模<br>会汇总</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：get 与 setdefault</a>
+<a href="#board">01　井字棋盘建模</a>
+<a href="#nested">02　嵌套字典与野餐统计</a>
+<a href="#inventory">03　项目：游戏物品清单</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 110 页<br><a href="https://automatetheboringstuff.com/1e/chapter5" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">get() 与 setdefault()，谁改了字典？</h2><p class="sec-dek">上一课的两个取值方法，一个只读、一个会写入。先用一题确认它们的分工。</p></div></header>
+<p class="lead">上一课学了 <code>get()</code> 和 <code>setdefault()</code>：一个只读的备用值，一个会写入的默认值。先做一题。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="get() 不会把默认值写进字典；setdefault() 会把缺失的 color 补成 'black'。" data-success="答对了：第一次 get 只返回备用值 unknown，没改字典；setdefault 补上 color: black 后，第二次 get 取到 black。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>这段程序会依次显示什么？</h3><pre class="prompt-code">pet = {'name': 'Pooka', 'age': 5}
+print(pet.get('color', 'unknown'))
+pet.setdefault('color', 'black')
+print(pet.get('color', 'unknown'))</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>unknown / unknown</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>black / black</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>unknown / black</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>black / unknown</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>第一次 <code>pet.get('color', 'unknown')</code> 发现没有 <code>'color'</code> 键，只返回备用值 <code>'unknown'</code>，不会把它加进 <code>pet</code>。接着 <code>pet.setdefault('color', 'black')</code> 发现键不存在，就把 <code>'color': 'black'</code> 写进字典。所以第二次 <code>get</code> 取到的是 <code>'black'</code>。这就是上一课两个方法的关键区别。</p></div></article>
+<p>如果这两个方法还有点混，回看<a href="0012-dictionary-basics.html">第 12 课</a>里的对比表。</p>
+</section>
+<section class="chapter" id="board" aria-labelledby="h-board"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">给真实事物建模 · 约 7 分钟</p><h2 id="h-board">井字棋盘：用字典记录 9 个格子</h2><p class="sec-dek">给每个格子一个位置名当键，格子里是 X、O 还是空格当值。</p></div></header>
+<p class="lead">从这一节开始，把字典用起来。先给一个井字棋盘建模，再用代码把它打印出来。</p>
+<p>井字棋盘有 9 个格子，每格是 <code>'X'</code>、<code>'O'</code> 或一个空格 <code>' '</code>。用字典表示时，给每格起一个位置名当键：<code>'top-L'</code> 是左上，<code>'mid-M'</code> 是正中，<code>'low-R'</code> 是右下。值就是格子里现在的内容。<span class="source-ref">教材 §5.3.1 · PDF 第 111–114 页</span></p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>ticTacToe.py · 给井字棋盘建模并打印</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">theBoard = {'top-L': ' ', 'top-M': ' ', 'top-R': ' ',
+            'mid-L': ' ', 'mid-M': 'X', 'mid-R': ' ',
+            'low-L': ' ', 'low-M': ' ', 'low-R': ' '}
+
+def printBoard(board):
+    print(board['top-L'] + '|' + board['top-M'] + '|' + board['top-R'])
+    print('-+-+-')
+    print(board['mid-L'] + '|' + board['mid-M'] + '|' + board['mid-R'])
+    print('-+-+-')
+    print(board['low-L'] + '|' + board['low-M'] + '|' + board['low-R'])
+
+printBoard(theBoard)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出"> | | 
+-+-+-
+ |X| 
+-+-+-
+ | | </pre>
+<p>输出里看不见的行末空格，也是棋盘的一部分：那里是还没落子的空格。<code>printBoard(board)</code> 的参数 <code>board</code> 接收这个字典；函数每行用三个键拼出一条横线，例如 <code>board['top-L'] + '|' + board['top-M'] + '|' + board['top-R']</code>。换一份棋盘字典，同一个函数就能打印另一个局面。</p>
+<p>落子就是给某个键重新赋值：<code>theBoard['mid-M'] = 'X'</code>。教材接着用 <code>for i in range(9)</code> 循环和 <code>input()</code> 读取格子名，再执行 <code>theBoard[move] = turn</code>，并轮流把 <code>turn</code> 从 <code>'X'</code> 换成 <code>'O'</code>。这个教学版本没有判断输赢，重点是：改字典里的格子，再调用同一个 <code>printBoard()</code>。</p>
+<div class="callout"><span class="callout-title">键名要一致，9 个键都要在</span><p><code>printBoard()</code> 固定读取 <code>top-L</code>、<code>mid-M</code> 等 9 个键。键名拼错或漏写，读到它时就会抛 <code>KeyError</code>。你可以换一套命名方案，只要建模和读取的代码用同一套名字。</p></div>
+<article class="exercise quiz" data-exercise="check-2" data-hint="检查 board 里有没有 'mid-R' 这个键；程序先取 mid-M，再取 mid-R。" data-success="答对了：board['mid-M'] 取到 'X'；接着 board['mid-R'] 找不到键，抛出 KeyError: 'mid-R'。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>运行这段程序，会发生什么？</h3><pre class="prompt-code">board = {'top-L': 'O', 'top-M': 'O', 'top-R': 'O',
+         'mid-L': 'X', 'mid-M': 'X', 'low-L': ' ',
+         'low-M': ' ', 'low-R': 'X'}
+print(board['mid-M'] + board['mid-R'])</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>KeyError: 'mid-R'</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>KeyError: 'mid-M'</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>X</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>X（后跟一个空格）</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>board['mid-M']</code> 能取到 <code>'X'</code>，但字典里没有 <code>'mid-R'</code>（这里漏写了），所以求值到 <code>board['mid-R']</code> 时抛出 <code>KeyError: 'mid-R'</code>，程序中断，什么也没打印。用字典建模时，所有会被读取的键都要在，键名也要拼写一致。</p></div></article>
+</section>
+<section class="chapter" id="nested" aria-labelledby="h-nested"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">嵌套 · 约 7 分钟</p><h2 id="h-nested">字典里放字典：统计野餐带了多少</h2><p class="sec-dek">外层是客人名，内层是食物和数量；用两层方括号或 items() 里的 v 走进去。</p></div></header>
+<p class="lead">一个字典的值，也可以又是一个字典或列表。真实世界的数据常常就是这样一层套一层。</p>
+<p>教材的野餐例子把“谁带了什么”放进一个嵌套字典：外层键是客人名字，对应的值是一个内层字典，记录这位客人带的食物和数量。要取 Alice 带来的苹果数，就连写两层方括号：先到 Alice 的字典，再取 apples。<span class="source-ref">教材 §5.3.2 · PDF 第 114–115 页</span></p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>嵌套字典：名字 → 食物 → 数量</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">allGuests = {'Alice': {'apples': 5, 'pretzels': 12},
+             'Bob': {'ham sandwiches': 3, 'apples': 2},
+             'Carol': {'cups': 3, 'apple pies': 1}}
+
+print(allGuests['Alice']['apples'])
+print(allGuests['Carol']['cups'])</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">5
+3</pre>
+<p>如果直接写 <code>allGuests['cups']</code>，Python 会去外层找名为 <code>'cups'</code> 的键。外层只有三个人名，于是抛出 <code>KeyError</code>。想从内层取值，要先走到那位客人的字典。</p>
+<p>现在写一个函数，统计所有客人一共带来多少件同一种食物。用 <code>for k, v in guests.items()</code> 可以逐位客人访问：<code>k</code> 是名字，<code>v</code> 是他的食物字典。要让没带这种食物的客人按 0 计算、不报错，累加的表达式该怎么写？</p>
+<article class="exercise answer-check" data-exercise="check-3" data-answers="v.get(item, 0)||guests[k].get(item, 0)" data-hint="本轮的客人字典是 v，要找的键是 item。用 v.get(键, 备用值)，缺键时返回 0。" data-success="正确：v 是这位客人的食物字典，v.get(item, 0) 在没带这种食物时返回 0；有了它，'cakes' 会贡献 0 而不是报错。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>把 <code>totalBrought()</code> 的累加行补完整：客人没带 <code>item</code> 这种食物时，要按 0 计算，而不能报错。</h3><pre class="question-code">def totalBrought(guests, item):
+    numBrought = 0
+    for k, v in guests.items():
+        numBrought = numBrought + ____________________
+    return numBrought</pre><form class="answer-form" novalidate><input id="input-check-3" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：x.get(key, 0)" aria-label="填写 totalBrought 中从客人字典取值并带默认值的表达式" aria-describedby="feedback-check-3"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-3" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">本轮的客人字典是 <code>v</code>，要找的键是 <code>item</code>；键不存在时用 <code>get()</code> 返回 <code>0</code>。</p></article>
+<p>对照完整的程序，把 <code>allGuests</code> 和函数放在一起运行：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>picnicTable.py · 用嵌套字典和 get() 汇总</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">allGuests = {'Alice': {'apples': 5, 'pretzels': 12},
+             'Bob': {'ham sandwiches': 3, 'apples': 2},
+             'Carol': {'cups': 3, 'apple pies': 1}}
+
+def totalBrought(guests, item):
+    numBrought = 0
+    for k, v in guests.items():
+        numBrought = numBrought + v.get(item, 0)
+    return numBrought
+
+print('Number of things being brought:')
+print(' - Apples ' + str(totalBrought(allGuests, 'apples')))
+print(' - Cups ' + str(totalBrought(allGuests, 'cups')))
+print(' - Cakes ' + str(totalBrought(allGuests, 'cakes')))
+print(' - Ham Sandwiches ' + str(totalBrought(allGuests, 'ham sandwiches')))
+print(' - Apple Pies ' + str(totalBrought(allGuests, 'apple pies')))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">Number of things being brought:
+ - Apples 7
+ - Cups 3
+ - Cakes 0
+ - Ham Sandwiches 3
+ - Apple Pies 1</pre>
+<p>每一轮，<code>guests.items()</code> 给出 <code>k</code>（客人名）和 <code>v</code>（这位客人的食物字典）。<code>v.get(item, 0)</code> 在 <code>v</code> 里找 <code>item</code>：有，就取到数量；没有，就返回 0。循环把每位客人的数量累加进 <code>numBrought</code>，最后 <code>return</code> 回去。所以 <code>'cakes'</code> 的结果是 0，而 <code>'apples'</code> 是 5 + 2 = 7。</p>
+<p>嵌套不一定是字典套字典：也可以是字典套列表、列表套字典。选择的标准很简单：<strong>要按名字查找，用字典；要保留一串顺序，用列表。</strong>下一节的战利品就是列表。</p>
+</section>
+<section class="chapter" id="inventory" aria-labelledby="h-inventory"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">项目 · 约 10 分钟</p><h2 id="h-inventory">游戏物品清单：统计与更新库存</h2><p class="sec-dek">写两个函数：一个逐项显示并统计总数，一个把列表里的战利品加进字典库存。</p></div></header>
+<p class="lead">最后一个项目把这一章的本事都用上：字典记录库存，列表装战利品，函数负责统计和更新。</p>
+<p>教材 §5.6 的「好玩游戏的物品清单」用字典记录玩家有什么：键是物品名，值是数量。例如 <code>{'rope': 1, 'torch': 6, 'gold coin': 42, 'dagger': 1, 'arrow': 12}</code> 表示 1 条绳索、6 个火把、42 枚金币……先写一个 <code>displayInventory(inventory)</code>，逐行显示清单并统计物品总数。<span class="source-ref">教材 §5.6.1 · PDF 第 116–117 页</span></p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>displayInventory.py · 逐项显示并统计总数</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">def displayInventory(inventory):
+    print('Inventory:')
+    item_total = 0
+    for k, v in inventory.items():
+        print(str(v) + ' ' + k)
+        item_total += v
+    print('Total number of items: ' + str(item_total))
+
+stuff = {'rope': 1, 'torch': 6, 'gold coin': 42, 'dagger': 1, 'arrow': 12}
+displayInventory(stuff)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">Inventory:
+1 rope
+6 torch
+42 gold coin
+1 dagger
+12 arrow
+Total number of items: 62</pre>
+<p><code>for k, v in inventory.items()</code> 依次拿出物品名和数量。<code>str(v)</code> 把数字转成字符串，才能和物品名用 <code>+</code> 拼在一起。打印完一项，就把 <code>v</code> 加到 <code>item_total</code>；循环结束，<code>item_total</code> 正好是 62。</p>
+<p>你运行时的顺序会和教材印出的不同：教材用的旧版 Python 字典不保证顺序，把 arrow 排在了前面；今天的 Python 按插入顺序打印，先打印 rope。内容一样，只是行序不同。</p>
+<article class="exercise quiz" data-exercise="check-4" data-hint="总数是每个键对应的值相加：12 + 6 + 1 + 1。不是数有几件不同的物品。" data-success="答对了：12 + 6 + 1 + 1 = 20，最后一行显示 Total number of items: 20。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>把 <code>stuff</code> 换成下面的 <code>inv</code>，<code>displayInventory(inv)</code> 最后一行会显示什么？</h3><pre class="prompt-code">inv = {'arrow': 12, 'torch': 6, 'rope': 1, 'dagger': 1}</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>Total number of items: 18</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>Total number of items: 20</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>Total number of items: 19</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>Total number of items: 4</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>item_total += v</code> 把每个键对应的<strong>数量</strong>加起来：<code>12 + 6 + 1 + 1 = 20</code>。如果只数键的个数会得到 4，那就只统计了物品种类，而不是物品总数。</p></div></article>
+<p>第二个函数 <code>addToInventory(inventory, addedItems)</code> 接住一个库存字典和一个列表，比如打龙得到的战利品：<code>dragonLoot = ['gold coin', 'dagger', 'gold coin', 'gold coin', 'ruby']</code>。列表里同一件物品可能出现多次。遍历列表，每遇到一个物品名，就把清单里对应的数量加 1；清单里还没有的物品，从 0 开始。最后返回更新后的字典。<span class="source-ref">教材 §5.6.2 · PDF 第 117 页</span></p>
+<article class="exercise answer-check" data-exercise="check-5" data-answers="inventory[item] = inventory[item] + 1||inventory[item] += 1||inventory[item] = 1 + inventory[item]||inventory[item] = inventory.get(item, 0) + 1" data-hint="上一行 setdefault 已经保证 inventory[item] 存在；把这一项的计数加 1，再存回 inventory[item]。" data-success="正确：每遇到一个 item，就把 inventory[item] 的计数加 1。三个 'gold coin' 会让 42 变成 45。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>补全 <code>addToInventory()</code> 的循环：每遇到一个战利品 <code>item</code>，就把清单里它的数量加 1。</h3><pre class="question-code">def addToInventory(inventory, addedItems):
+    for item in addedItems:
+        inventory.setdefault(item, 0)
+        ________________________________
+    return inventory</pre><form class="answer-form" novalidate><input id="input-check-5" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：inventory[item] += 1" aria-label="填写 addToInventory 循环体中把当前物品数量加 1 的语句" aria-describedby="feedback-check-5"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-5" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">写成 <code>inventory[item] += 1</code>，或写出完整的 <code>inventory[item] = inventory[item] + 1</code>。上一行的 setdefault 已经确保这个键存在。</p></article>
+<p>把两个函数合起来，就是本课的完整程序，也是<a href="../practice/0013-nested-data-inventory.py">本课示例文件</a>：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>inventory.py · 游戏物品清单完整程序</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">def displayInventory(inventory):
+    print('Inventory:')
+    item_total = 0
+    for k, v in inventory.items():
+        print(str(v) + ' ' + k)
+        item_total += v
+    print('Total number of items: ' + str(item_total))
+
+
+def addToInventory(inventory, addedItems):
+    for item in addedItems:
+        inventory.setdefault(item, 0)
+        inventory[item] = inventory[item] + 1
+    return inventory
+
+
+inv = {'gold coin': 42, 'rope': 1}
+dragonLoot = ['gold coin', 'dagger', 'gold coin', 'gold coin', 'ruby']
+inv = addToInventory(inv, dragonLoot)
+displayInventory(inv)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">Inventory:
+45 gold coin
+1 rope
+1 dagger
+1 ruby
+Total number of items: 48</pre>
+<ol class="steps"><li><p>打开<a href="../practice/0013-nested-data-inventory.py">本课示例文件</a>，或在 IDLE 新建文件，把上面的程序保存为 <code>inventory.py</code>。</p></li><li><p>运行：在终端输入 <code>python practice/0013-nested-data-inventory.py</code>，或在 IDLE 中按 F5。</p></li><li><p>核对：屏幕依次显示 <code>Inventory:</code>、<code>45 gold coin</code>、<code>1 rope</code>、<code>1 dagger</code>、<code>1 ruby</code>，最后是 <code>Total number of items: 48</code>。</p></li><li><p>加一点战利品：在 <code>dragonLoot</code> 末尾添上 <code>'gold coin'</code> 和 <code>'ruby'</code>，先预测再运行。gold coin 会变成 46、ruby 变成 2，总数变成 50。</p></li><li><p>换一种写法：把 <code>addToInventory</code> 里的 <code>inventory.setdefault(item, 0)</code> 和 <code>inventory[item] = inventory[item] + 1</code> 两行，换成一行 <code>inventory[item] = inventory.get(item, 0) + 1</code>，再运行。清单应该完全一样。</p></li></ol>
+<div class="callout callout--teal"><span class="callout-title">函数改了字典，也把字典交回来</span><p><code>addToInventory()</code> 既直接修改了传入的 <code>inventory</code> 字典，又用 <code>return inventory</code> 把它交回来。教材写成 <code>inv = addToInventory(inv, dragonLoot)</code>，让“用返回值更新 inv”的意图更清楚；其实原字典已经被它改过了。第 11 课学过：函数拿到列表的引用，修改会落到原列表；字典也是可变值，同样如此。</p></div>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，节奏由你定</h2><p class="sec-dek">列表装一组有序的值，字典装一组键值对；把它们叠起来，就能给棋盘、野餐和库存建模。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>字典建模</b><p>给每个格子、每件物品起个键，值记录内容或数量；读取时键名要一致，漏键会抛 <code>KeyError</code>。</p></div><div class="recap-card"><b>嵌套访问</b><p>用 <code>d['外键']['内键']</code> 一层层取；<code>for k, v in guests.items()</code> 里的 <code>v</code> 是内层字典，可以 <code>v.get(item, 0)</code>。</p></div><div class="recap-card"><b>库存清单</b><p><code>displayInventory()</code> 用 <code>items()</code> 逐项打印并累加总数；<code>addToInventory()</code> 遍历战利品列表，用 <code>setdefault()</code> 把数量加 1。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课进入第 6 章「字符串操作」：用下标、切片和常用方法处理文本。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>本课不设打卡。卡在嵌套层级、KeyError 或缩进上，随时把代码和报错最后一行记到学习笔记里。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0014-string-basics.html">下一课：字符串：下标、切片与常用方法 →</a></h3><p>下一课开始第 6 章：把文本当作字符序列，学会下标、切片、in 和一串处理字符串的方法。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>为什么 <code>allGuests['Alice']['apples']</code> 有两对方括号？<code>v.get(item, 0)</code> 的 <code>v</code> 是谁？为什么列表里的战利品要一项一项地数？把代码或报错记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材 §5.3–5.6 · PDF 第 110–117 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter5" target="_blank" rel="noopener">Chapter 5 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>C · unknown / black</li>
+<li>A · <code>KeyError: 'mid-R'</code>（程序中断）</li>
+<li><code>v.get(item, 0)</code>（或 <code>guests[k].get(item, 0)</code>）</li>
+<li>B · <code>Total number of items: 20</code></li>
+<li><code>inventory[item] += 1</code>（或 <code>inventory[item] = inventory[item] + 1</code>）</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

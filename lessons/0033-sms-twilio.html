@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 33 课 · 短信与通知：Twilio 入门 | Python 自动化课堂</title>
+  <meta name="description" content="零基础 Python 第 33 课：用 Twilio 发送短信，把发送封装成 textMyself 模块，并通过离线演练完成随机家务与带伞提醒。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0033-sms-twilio">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0032-email-smtp-imap.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 33 · 教材第 16 章 · §16.6–16.10</p>
+            <h1 id="lesson-title">让手机<br><span class="accent">收到你的通知</span></h1>
+            <p class="hero-deck">短信比邮件更贴近手机。用 Twilio 把一句消息发给自己，再包成 textmyself() 小模块：以后程序跑完，只需一行就能报信。</p>
+            <div class="hero-meta"><span><b>25–30</b> 分钟</span><span><b>2</b> 个离线实践</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">33</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">把“给我发短信”做成一个函数：以后任何程序只要调用 textmyself("完成了")，就能发出通知。</p><p>你会用 Twilio 的 Client 发一条短信、用环境变量保护凭证，并把发送细节封装成 textMyself.py；没有账号也能用离线发件箱，把随机家务和带伞提醒的触发逻辑练会。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会调用<br>会封装</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：UID 之后做什么</a>
+<a href="#twilio">01　Twilio：发第一条短信</a>
+<a href="#textmyself">02　封装：textmyself() 模块</a>
+<a href="#practice">03　实践：随机家务与带伞提醒</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 338 页<br><a href="https://automatetheboringstuff.com/1e/chapter16" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">上一课：搜索到 UID 之后呢？</h2><p class="sec-dek">先检查上一课的邮件流程，再看怎样把通知从邮箱送到手机。</p></div></header>
+<p class="lead">上一课用 SMTP 发提醒、用 IMAP 搜索邮件。先检查一下：search() 找到邮件之后，下一步要把 UID 交给谁？</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="search() 返回的是 UID 列表，不是邮件正文；下一步要“取回”它们，而不是断线、删除或重选文件夹。" data-success="答对了。把 UID 列表交给 fetch(uids, ['BODY[]']) 才能拿到原始邮件内容。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>上一课：调用 <code>uids = imap_obj.search(["UNSEEN"])</code> 后，下一步要读信。应该把 <code>uids</code> 交给哪个调用？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>imap_obj.logout()</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>imap_obj.fetch(uids, ['BODY[]'])</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>imap_obj.delete_messages(uids)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>imap_obj.select_folder('INBOX', readonly=True)</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>search()</code> 只找出匹配邮件的 UID；<code>fetch()</code> 才按这些 UID 取回原始邮件，再交给 <code>pyzmail</code> 解析。<code>logout()</code> 是断开，<code>delete_messages()</code> 是删除，<code>select_folder()</code> 是选择文件夹。</p></div></article>
+<p class="code-note">不确定就回看<a href="0032-email-smtp-imap.html">上一课：电子邮件自动化：SMTP 与 IMAP</a>。</p>
+</section>
+<section class="chapter" id="twilio" aria-labelledby="h-twilio"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">发出去 · Twilio · 约 8 分钟</p><h2 id="h-twilio">Twilio：给手机发一条短信</h2><p class="sec-dek">装好 SDK、备好 Twilio 号码与凭证，然后用一个 Client 和一次 messages.create() 把消息送出去。</p></div></header>
+<p class="lead">电子邮件适合长内容；想马上知道程序跑完了，短信更贴近手机。Twilio 是一个 SMS 网关服务：你的程序把短信交给它，它替你投递到手机。</p>
+<p>教材第 1 版用的是旧版 <code>TwilioRestClient</code>；现在 <code>pip install twilio</code> 装上的是新版 SDK，写法是 <code>from twilio.rest import Client</code>。本课用新版写法，概念没变：创建客户端 → 调用 <code>messages.create()</code>。</p>
+<ol class="steps"><li><p>安装 SDK：在联网的终端运行 <code>pip install twilio</code>。本课环境还没装它，也没有 Twilio 账号，所以这段真实发送代码只做了语法检查，不实际发送。</p></li><li><p>准备账号：在 Twilio 控制台取得 <strong>Account SID</strong>、<strong>Auth Token</strong> 和一个 <strong>Twilio 电话号码</strong>。用试用账户时，先验证要收短信的手机号；教材写作时试用短信会加 Sent from a Twilio trial account 前缀并有数量限制，现在的规则以控制台为准。</p></li><li><p>设置四个环境变量：<code>TWILIO_ACCOUNT_SID</code>、<code>TWILIO_AUTH_TOKEN</code>、<code>TWILIO_FROM_NUMBER</code>、<code>MY_PHONE_NUMBER</code>。它们是账号密码级别的秘密，别写进代码或发给别人。</p></li></ol>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>发一条短信给自己 · 新版 twilio SDK（需安装并设置环境变量；本课未实际发送）</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">import os
+from twilio.rest import Client
+
+account_sid = os.environ[&quot;TWILIO_ACCOUNT_SID&quot;]
+auth_token = os.environ[&quot;TWILIO_AUTH_TOKEN&quot;]
+twilio_number = os.environ[&quot;TWILIO_FROM_NUMBER&quot;]
+my_number = os.environ[&quot;MY_PHONE_NUMBER&quot;]
+
+client = Client(account_sid, auth_token)
+message = client.messages.create(
+    body=&quot;备份任务已经完成。&quot;,
+    from_=twilio_number,
+    to=my_number,
+)
+print(&quot;短信 ID：&quot;, message.sid)
+print(&quot;当前状态：&quot;, message.status)</code></pre></figure>
+<p>三个关键字参数的分工：<code>body</code> 是正文；<code>from_</code> 是 Twilio 给你的发件号码；<code>to</code> 是收件手机号（这里填你自己）。号码用带 + 和国家码的字符串，例如 <code>+15551234567</code> 这样的格式。教材以美国号码为例，其他地区的可用号码和费用以 Twilio 控制台为准。</p>
+<article class="exercise answer-check" data-exercise="check-2" data-answers="from_=twilio_number||from_ = twilio_number||from_=twilio_number,||from_ = twilio_number," data-hint="发件号码的关键字是 from_，不是 from：from 是 Python 关键字。整段填 from_=twilio_number。" data-success="正确。from_ 指定发件的 Twilio 号码，to 是你的手机号，body 是短信正文。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>下面想把短信发给自己：<code>twilio_number</code> 是你的 Twilio 号码，<code>my_number</code> 是你的手机号。空白处应填哪个关键字参数，让 Twilio 知道用哪个号码发出？</h3><pre class="question-code">client = Client(account_sid, auth_token)
+message = client.messages.create(
+    body=&quot;任务完成啦！&quot;,
+    ______________,
+    to=my_number,
+)</pre><form class="answer-form" novalidate><input id="input-check-2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：from_=twilio_number" aria-label="填写 messages.create 中指定 Twilio 发件号码的关键字参数" aria-describedby="feedback-check-2"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-2" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">参数名要避开 Python 关键字 from：加一个下划线变成 <code>from_</code>，值用变量 <code>twilio_number</code>。</p></article>
+<div class="callout callout--plain"><span class="callout-title">queued 不等于已送达</span><p><code>create()</code> 返回的 Message 对象带有 <code>sid</code>、<code>status</code> 等属性。刚创建时 <code>status</code> 可能还是 <code>queued</code>，所以先别急着说“对方已经收到”；稍后状态才会变成 <code>sent</code>、<code>delivered</code>，出错时可能是 <code>undelivered</code> 或 <code>failed</code>。用 <code>message.sid</code> 可以在 Twilio 控制台核对。</p></div>
+<p>对照：<span class="source-ref">教材 §16.6 · PDF 第 338–340 页</span> · <a class="source-ref" href="https://www.twilio.com/docs/messaging/quickstart/python" target="_blank" rel="noopener">Twilio 官方 Python 快速入门</a></p>
+</section>
+<section class="chapter" id="textmyself" aria-labelledby="h-textmyself"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">包成函数 · 约 6 分钟</p><h2 id="h-textmyself">只给我发短信：把发送包进 textmyself()</h2><p class="sec-dek">每次通知都重写连接代码太麻烦。把发送细节收进一个函数，别的程序只需 import 后调用一行。</p></div></header>
+<p class="lead">教材把这些细节收进一个函数 <code>textmyself(message)</code>：你只交出消息文本，它负责读取凭证、创建 Client、发送。</p>
+<p>新建 <code>textMyself.py</code>（注意大小写），把下面内容保存进去。它只定义函数，导入时不会发短信；有人调用时才创建 Client。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>textMyself.py · 把发送细节包进一个函数（新版 SDK，需 twilio 与环境变量；本课未实测）</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2"># textMyself.py
+import os
+from twilio.rest import Client
+
+def textmyself(message):
+    client = Client(
+        os.environ[&quot;TWILIO_ACCOUNT_SID&quot;],
+        os.environ[&quot;TWILIO_AUTH_TOKEN&quot;],
+    )
+    sent = client.messages.create(
+        body=message,
+        from_=os.environ[&quot;TWILIO_FROM_NUMBER&quot;],
+        to=os.environ[&quot;MY_PHONE_NUMBER&quot;],
+    )
+    return sent.sid</code></pre></figure>
+<p>把 <code>textMyself.py</code> 和调用它的程序放在同一个文件夹，另一个程序这样用：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>别的程序只要两行：导入模块，调用函数</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">import textMyself
+
+textMyself.textmyself(&quot;备份任务已经完成。&quot;)</code></pre></figure>
+<p>模块名 <code>textMyself</code> 要和文件名一致；<code>textMyself.py</code> 要放在你的程序能找到的同一文件夹里。以后要换通知方式，只改这个模块里的函数，调用它的程序不用动——这正是<a href="0007-functions.html">第 07 课</a>函数思想的延伸。</p>
+<p>教材第 1 版把 accountSID、authToken 直接写在 <code>textMyself.py</code> 顶部，还使用旧类 <code>TwilioRestClient</code>。<strong>不要照抄</strong>：新版 SDK 没有这个类名，也不该把凭证放进源代码。我们的函数在调用时从环境变量读取；如果变量没设置，<code>os.environ[...]</code> 会抛 <code>KeyError</code>，先回到终端检查设置。</p>
+<article class="exercise quiz" data-exercise="check-3" data-hint="Auth Token 像密码一样敏感；教材的占位符写法只是示例。想想哪种做法不用把密钥写进 .py 文件。" data-success="答对了。凭证放在环境变量里，或运行时再输入；源代码里不要出现真实 SID 和 Auth Token。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>教材把发送代码包成 <code>textmyself(message)</code>，让别的程序可以 <code>import textMyself</code> 后一行调用。那账号 SID 和 Auth Token 放在哪里最合适？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>直接写在 textMyself.py 顶部的变量里，随文件一起分享</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>和短信正文一起放在 body 里，让 Twilio 自动识别</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>从环境变量读取，或运行时手动输入，不写进源代码</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>存进公开的代码仓库，方便以后每台电脑直接复制使用</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>Account SID 和 Auth Token 相当于 Twilio 账号的用户名与密码，尤其 Auth Token 不能泄露。把它们放进环境变量（如 <code>TWILIO_ACCOUNT_SID</code>、<code>TWILIO_AUTH_TOKEN</code>），代码只通过 <code>os.environ[...]</code> 读取；或运行时用 <code>getpass()</code> 手动输入。教材的占位符写法只用于展示，不要照抄。</p></div></article>
+</section>
+<section class="chapter" id="practice" aria-labelledby="h-practice"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">动手实践 · 约 9 分钟</p><h2 id="h-practice">实践：随机家务与带伞提醒</h2><p class="sec-dek">通知有用，是因为它在对的时机出现。用离线发件箱，把两个项目的触发逻辑跑通。</p></div></header>
+<p class="lead">真正让通知有用的，不是发送那一行，而是“什么时候提醒谁”。教材给了两个把通知用起来的项目，我们都用离线方式做。</p>
+<h3>实践 1 · 随机分配家务</h3>
+<p>教材的程序接收一组电子邮件地址和一份家务清单，把家务随机分给每个人，再分别发邮件通知。本课不收集别人的邮箱，也不真的发短信：每位同学的通知都交给离线 <code>textmyself()</code>，它只会把消息打印并记进 <code>outbox</code>。</p>
+<p>关键在两步：先用 <code>job = rng.choice(remaining)</code> 随机选一项，随后立刻用 <code>remaining.remove(job)</code> 把它删掉。不删掉已经选中的家务，它下一轮还会被抽到。示例里的 <code>rng = random.Random(33)</code> 只是固定随机种子，好让每次运行的输出一样；<code>rng.choice(remaining)</code> 和教材里的 <code>random.choice(chores)</code> 用法相同。若人数多于家务数，<code>choice()</code> 最终会从空列表里抽，报 <code>IndexError</code>。</p>
+<article class="exercise quiz" data-exercise="check-4" data-hint="random.choice() 每次都从原列表独立抽一项，不会自动把抽中的项拿走。" data-success="答对了。选中后要立刻 chores.remove(job)，下一轮才不会再抽到同一件家务。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>下面这段分配家务的代码漏了一步：<code>job = random.choice(chores)</code> 之后没有把抽中的家务从 <code>chores</code> 里删掉。可能会出现什么情况？</h3><pre class="prompt-code">chores = [&quot;洗碗&quot;, &quot;拖地&quot;, &quot;倒垃圾&quot;, &quot;遛狗&quot;]
+for person in [&quot;小明&quot;, &quot;小红&quot;]:
+    job = random.choice(chores)
+    print(person, &quot;→&quot;, job)</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>choice() 每次都会返回不同的项，所以没问题</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>程序会报错，因为 choice 不能接受列表</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>每人拿到的是整份列表，而不是一项</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>同一件家务可能被重复分给两个人</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>random.choice(chores)</code> 不会修改 <code>chores</code>。若小明抽到“拖地”，不删掉它，小红仍可能抽到“拖地”。教材的提示就是：抽完马上 <code>chores.remove(job)</code>。注意先保存抽中的结果，不能写成 <code>chores.remove(random.choice(chores))</code>，那会重新抽一次，可能删掉和刚才分发的不一致的那一件。</p></div></article>
+<h3>实践 2 · 带伞提醒</h3>
+<p>教材的版本：清晨运行程序，用第 11 章的 <code>requests</code> 去 weather.gov 查当天会不会下雨；如果会下雨，就用 <code>textmyself('出门记得带伞')</code> 提醒自己。本课不联网，把天气预报简化为 <code>rain_forecast = True</code>，只练条件逻辑。真实版把这个变量换成查询结果即可；没有账号时，就用打印、写日志等替代方式，先别把真实短信发出去。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>0033-sms-twilio.py · 完整可运行（离线通知演练）</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">&quot;&quot;&quot;第 33 课 · 短信通知离线演练
+
+不用 Twilio 账号、不联网，也不会真的发送短信。
+&quot;&quot;&quot;
+
+import random
+
+outbox = []
+
+def textmyself(message):
+    &quot;&quot;&quot;模拟 textMyself.textmyself()：把消息记进 outbox，并打印出来。&quot;&quot;&quot;
+    outbox.append(message)
+    print(&quot;【模拟短信】&quot; + message)
+
+# 一、随机分配家务：抽一件，马上删掉，避免一件家务分给两个人。
+chores = [&quot;洗碗&quot;, &quot;拖地&quot;, &quot;倒垃圾&quot;, &quot;遛狗&quot;]
+people = [&quot;小明&quot;, &quot;小红&quot;, &quot;小刚&quot;]
+
+rng = random.Random(33)     # 固定随机种子，方便核对输出；平时可以去掉 33
+remaining = chores.copy()
+for person in people:
+    job = rng.choice(remaining)
+    remaining.remove(job)
+    textmyself(person + &quot;，本周你负责：&quot; + job)
+
+# 二、带伞提醒：只有会下雨时才通知。
+rain_forecast = True
+if rain_forecast:
+    textmyself(&quot;今天会下雨，出门记得带伞。&quot;)
+
+print(&quot;模拟发件箱共有 &quot; + str(len(outbox)) + &quot; 条消息。&quot;)</code></pre></figure>
+<article class="exercise quiz" data-exercise="check-5" data-hint="数一数：3 位同学各分到一件家务，各发一条；会下雨时还会多发一条什么？" data-success="答对了：3 条家务通知 + 1 条带伞提醒 = 4 条模拟短信。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>运行本课的离线演练（3 位同学、4 件家务，<code>rain_forecast</code> 为 <code>True</code>），模拟发件箱里共有几条消息？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>4 条</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>3 条</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>2 条</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>0 条</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>for</code> 循环为 3 位同学各调用一次 <code>textmyself()</code>；<code>rain_forecast</code> 为 <code>True</code>，又多出 1 条带伞提醒，共 4 条。离线版的 <code>textmyself()</code> 只是把它们放进 <code>outbox</code> 并打印，没有连接 Twilio，也没有真的发送。</p></div></article>
+<pre class="term" role="group" aria-label="运行输出">【模拟短信】小明，本周你负责：拖地
+【模拟短信】小红，本周你负责：遛狗
+【模拟短信】小刚，本周你负责：洗碗
+【模拟短信】今天会下雨，出门记得带伞。
+模拟发件箱共有 4 条消息。</pre>
+<ol class="steps"><li><p>打开<a href="../practice/0033-sms-twilio.py">本课练习文件 0033-sms-twilio.py</a>，先读一遍注释。</p></li><li><p>在终端进入 <code>practice</code> 文件夹，运行 <code>python 0033-sms-twilio.py</code>。</p></li><li><p>核对输出：小明→拖地、小红→遛狗、小刚→洗碗，再加一条带伞提醒和“共 4 条”。</p></li><li><p>改一改：把 <code>rain_forecast</code> 改成 <code>False</code> 再运行，模拟发件箱应剩 3 条；再试着改一句家务通知的文字。</p></li><li><p>进阶：把固定随机种子那一行去掉，多运行几次，看看家务分配怎样变化。</p></li></ol>
+<h3>教材里的另外两个实践（了解）</h3>
+<ul><li><strong>自动退订</strong>：用 IMAP 下载邮件，用 BeautifulSoup 在 HTML 里找出所有含 unsubscribe（退订）的链接，再用 webbrowser.open() 在浏览器里打开。最后仍需要你手工确认退订；同样不要把邮箱密码硬编码在代码里。</li><li><strong>用电子邮件控制电脑</strong>：每 15 分钟检查一次邮箱，取出邮件里的指令并执行，例如用 subprocess.Popen() 启动下载程序。教材特别提醒：发件人地址可以伪造，必须确认邮件真的来自自己（例如邮件里要有密码）；执行后删除已处理的邮件，避免重复执行；并写日志，完成后可回发邮件或短信确认。</li></ul>
+<p>这两项分别对应教材 §16.10.3 和 §16.10.4，会用到网页解析（第 11 章）和启动其他程序（第 15 章）。现在知道思路即可，不必动手实现。<span class="source-ref">教材 §16.6–16.10 · PDF 第 338–344 页</span></p>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，节奏由你定</h2><p class="sec-dek">短信只是渠道：把触发条件写对、把发送包成函数、把凭据留在源代码之外，才是这一课真正带走的本事。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>Twilio 发送</b><p>新版 SDK：<code>from twilio.rest import Client</code> → <code>client.messages.create(body=…, from_=…, to=…)</code>。教材第 1 版的 <code>TwilioRestClient</code> 已过时；<code>from_</code> 末尾有下划线。</p></div><div class="recap-card"><b>textmyself() 模块</b><p>把创建 Client、读取凭证、发送的细节收进 <code>textMyself.py</code> 的函数；别的程序 <code>import textMyself</code> 后一行调用。SID 与 Auth Token 只从环境变量或手动输入来。</p></div><div class="recap-card"><b>通知的触发</b><p>随机家务：<code>choice()</code> 抽中后立刻 <code>remove()</code>，避免重复；带伞提醒：会下雨才发。没账号时用 <code>outbox</code> / 打印做离线演练。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课进入第 17 章：用 Pillow 处理图像。今天的通知能力先收好，之后任何耗时程序都能在结尾调用 textmyself() 报信。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>本课不设打卡，按自己的节奏学就好。若卡住、看到报错，或想把你离线演练的输出记下来，随时整理学习笔记。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0034-pillow-basics.html">下一课：图像处理：Pillow 基础 →</a></h3><p>短信和提醒告一段落，下一课换一种自动化：用 Pillow 打开图片、改颜色、裁剪和缩放，为批量处理图像打基础。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>为什么 from_ 要有下划线？为什么抽中家务后要立刻 remove()？不想用 Twilio 时还能怎么通知自己？把你改过的练习或报错最后一行记到学习笔记里，再对照检查。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材 §16.6–16.10 · PDF 第 338–344 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter16" target="_blank" rel="noopener">Chapter 16 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>B：<code>imap_obj.fetch(uids, ['BODY[]'])</code>。</li>
+<li><code>from_=twilio_number</code>（末尾要有下划线）。</li>
+<li>C：从环境变量读取，不写进源代码。</li>
+<li>D：同一件家务可能被重复分配。选完要用 chores.remove(job) 删掉它。</li>
+<li>A：4 条（3 条家务 + 1 条带伞提醒）。</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

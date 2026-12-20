@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 31 课 · 多线程、外部程序与计划任务 | Python 自动化课堂</title>
+  <meta name="description" content="上一课让程序等，这一课让它边等边做别的事：用 threading 开一条新执行线，用 subprocess 启动现成程序，再把定时交给操作系统的计划任务。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0031-threads-processes">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0030-time-scheduling.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 31 · 教材第 15 章 · §15.6–15.12</p>
+            <h1 id="lesson-title">让等待<br><span class="accent">不再干等</span></h1>
+            <p class="hero-deck">上一课让程序等，这一课让它边等边做别的事：用 threading 开一条新执行线，用 subprocess 启动现成程序，再把定时交给操作系统的计划任务。</p>
+            <div class="hero-meta"><span><b>25–30</b> 分钟</span><span><b>5</b> 个即时检查</span><span><b>1</b> 个倒计时项目</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">31</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">写一个倒计时程序：一秒一秒倒数，结束时由 <code>subprocess</code> 启动另一个进程；并知道该把“每天七点运行”交给谁。</p><p>你会创建并启动 Thread、用 <code>join()</code> 等线程收工、给线程传 <code>args</code> 和 <code>kwargs</code>；也会读 <code>poll()</code>、用 <code>wait()</code> 等子进程，并说清线程、进程与系统调度器的分工。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会开线程<br>会叫程序</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：日期格式化</a>
+<a href="#threads">01　多线程：让等待不挡路</a>
+<a href="#subprocess">02　subprocess：启动外部程序</a>
+<a href="#countdown">03　倒计时、计划任务与美化</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 309 页<br><a href="https://automatetheboringstuff.com/1e/chapter15" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">上一课的 strftime，还顺手吗</h2><p class="sec-dek">先用一道小题回忆第 30 课的日期格式化，再进入“同时做几件事”的世界。</p></div></header>
+<p>上一课学过 <code>datetime.datetime(...)</code> 和 <code>strftime()</code>。格式指令区分大小写，也决定要不要显示“秒”。先看一个小例子。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="格式里没有 %S 就不显示秒；%m、%d、%H、%M 都补成两位。" data-success="答对了：输出 2026/05/01 09:05。%Y/%m/%d 给出年月日，%H:%M 给出时和分。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>这段程序会打印什么？</h3><pre class="prompt-code">import datetime
+
+dt = datetime.datetime(2026, 5, 1, 9, 5, 0)
+print(dt.strftime('%Y/%m/%d %H:%M'))</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>2026/05/01 09:05</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>2026/5/1 9:5</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>2026/05/01 09:05:00</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>2026-05-01 09:05</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>输出是 <code>2026/05/01 09:05</code>：<code>%Y</code> 是四位年，<code>%m</code>、<code>%d</code>、<code>%H</code>、<code>%M</code> 都是两位；格式里没有 <code>%S</code>，所以不显示秒，年月日之间用的是斜杠。</p></div></article>
+<p>不确定的话，回看 <a href="0030-time-scheduling.html#format">第 30 课：格式化、解析与等待</a>。</p>
+</section>
+<section class="chapter" id="threads" aria-labelledby="h-threads"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">threading · 约 8 分钟</p><h2 id="h-threads">一个程序，几根手指同时走</h2><p class="sec-dek">默认只有一个执行线程：等待时，下一条语句只能干等。Thread 可以另开一条执行线，让等待和别的工作同时进行。</p></div></header>
+<p class="lead">上一课的 <code>time.sleep(1)</code> 会挡住当前线程。若想让程序在等待时还能做别的事，就把等待交给一个新的线程：主线程继续往下走，新线程自己慢慢等。</p>
+<p>Python 程序默认只有一个<strong>执行线程</strong>。可以把线程想成一根指着当前代码行的手指：单线程只有一根手指，只能顺着控制流一行行走；多线程有多根手指，可以在不同位置同时推进。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>threadDemo：主线程继续，新线程先打个盹</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">import threading, time
+
+print('程序开始。')
+
+def take_a_nap():
+    time.sleep(1)
+    print('Wake up!')
+
+t = threading.Thread(target=take_a_nap)
+t.start()
+print('程序结束。')</code></pre></figure>
+<p>本机实测，前两行几乎立刻出现，约 1 秒后才出现最后一行：</p>
+<pre class="term" role="group" aria-label="运行输出">程序开始。
+程序结束。
+Wake up!</pre>
+<p>而在这 1 秒里，主线程没有傻等。它的下一行立刻执行，直到程序结束；新线程自己慢慢等。Python 会等所有默认创建的线程（非守护线程）都结束才真正退出，所以最后仍会看到 <code>Wake up!</code>。<span class="source-ref">教材 §15.6 · PDF 第 309–311 页</span></p>
+<div class="callout"><span class="callout-title">target 后面不要加括号</span><p><code>target=take_a_nap</code> 传的是<strong>函数本身</strong>，告诉新线程“等会儿运行它”。如果写成 <code>target=take_a_nap()</code>，这个函数会立刻在主线程里被调用，闹钟还没开就先睡了一秒；传给 target 的会是返回值 <code>None</code>。要传参数，用下面的 <code>args</code> 和 <code>kwargs</code>。</p></div>
+<p>新线程的目标函数需要参数时，把位置参数放进一个列表或元组交给 <code>args=</code>，把关键字参数放进字典交给 <code>kwargs=</code>。例如想在新线程里调用 <code>print('猫', '狗', sep=' 和 ')</code>：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>args 传位置参数，kwargs 传关键字参数</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">import threading
+
+t = threading.Thread(
+    target=print,
+    args=['猫', '狗'],
+    kwargs={'sep': ' 和 '},
+)
+t.start()
+t.join()</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">猫 和 狗</pre>
+<p><code>args</code> 里的每个元素依次对应目标函数的位置参数；<code>kwargs</code> 的键是参数名。<code>t.join()</code> 会等这个线程结束再继续。把创建的线程都放进一个列表，先逐个 <code>start()</code>，再逐个 <code>join()</code>，就能在所有线程完成后打印一句“全部完成”。对已经结束的线程调用 <code>join()</code>，它会立刻返回。</p>
+<article class="exercise quiz" data-exercise="check-2" data-hint="target 要的是函数本身，不加括号；参数交给 args，并且列表或元组里每个值是一个参数。" data-success="正确。target=greet 把函数对象交给线程，args=['小明'] 让新线程调用 greet('小明')。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>要在新线程里运行 <code>greet('小明')</code>，横线处怎么写？</h3><pre class="prompt-code">def greet(name):
+    print('你好，' + name)
+
+t = threading.Thread(________________)
+t.start()</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>target=greet('小明')</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>target=greet, args=['小明']</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>target=greet(), args=['小明']</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>target=greet, args='小明'</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>写成 <code>target=greet('小明')</code> 会在创建 Thread 之前立刻调用 greet，target 变成 None；写成 <code>greet()</code> 会因缺少参数报错；<code>args</code> 要传列表或元组，<code>args='小明'</code> 会把字符串拆成两个字分别传进去。正确写法是 <code>threading.Thread(target=greet, args=['小明'])</code>。</p></div></article>
+<p>多个线程能加快等待型任务，却也会带来<strong>并发问题</strong>：如果两个线程同时读写同一个变量，它们的操作可能交错，结果取决于谁先谁后，因而难以稳定重现和调试。课本给初学者的护栏是：让每个线程的目标函数只使用自己的局部变量，不要让多个线程读写同一个共享变量。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>危险示例：共享变量 shared（只用来观察问题）</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">shared = 0
+
+def bump():
+    global shared
+    shared = shared + 1</code></pre></figure>
+<p><code>shared = shared + 1</code> 看似一步，其实包含“读出 shared、加 1、写回 shared”。若两个线程都执行 <code>bump()</code>，它们可能都先读到 0，再各自写回 1，于是结果只有 1 而不是 2。</p>
+<article class="exercise quiz" data-exercise="check-3" data-hint="shared = shared + 1 不是一步完成的：读、加、写回之间，另一个线程可能插进来。" data-success="答对了：两个线程可能都读到 0，再各自写回 1，最后只有 1。这就是并发问题，结果不稳定。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>两个线程几乎同时各执行一次 <code>bump()</code>。下面哪种结果可能发生？</h3><pre class="prompt-code">shared = 0
+
+def bump():
+    global shared
+    shared = shared + 1</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>shared 一定是 2</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>shared 一定还是 0</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>shared 可能是 1</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>shared 一定是 1</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>shared = shared + 1</code> 分成读取、加一、写回几个动作；线程切换可能发生在中间。如果两个线程都读到 0，再分别写回 1，最后就是 1；也可能顺序执行得到 2。避免让多个线程共享同一个变量，是课本给初学者的安全做法。</p></div></article>
+<h3 id="xkcd-threads">项目思路：多线程 XKCD 下载（§15.7）</h3>
+<p>第 23 课沿着 <code>Prev</code> 链接逐张下载过 XKCD 漫画，那是单线程：一张接一张地等网络。§15.7 把它改成多线程：<code>download_xkcd(start_comic, end_comic)</code> 负责下载一段编号，主线程给每一段各开一个 Thread，最后用 <code>join()</code> 等全部线程收工。每条线程只处理自己的编号范围，不会去改别的线程的局部变量。<span class="source-ref">教材 §15.7 · PDF 第 311–314 页</span></p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>§15.7 项目思路：一个下载函数 + 多个线程 + join（先小范围试）</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">import os
+import threading
+from urllib.parse import urljoin
+
+import bs4
+import requests
+
+os.makedirs('xkcd', exist_ok=True)
+
+
+def download_xkcd(start_comic, end_comic):
+    for number in range(start_comic, end_comic):
+        page_url = 'https://xkcd.com/' + str(number) + '/'
+        page = requests.get(page_url, timeout=15)
+        page.raise_for_status()
+        soup = bs4.BeautifulSoup(page.text, 'html.parser')
+        images = soup.select('#comic img')
+        if not images or not images[0].get('src'):
+            print(number, '号没有找到图片，跳过')
+            continue
+        image_url = urljoin(page_url, images[0].get('src'))
+        image = requests.get(image_url, timeout=15)
+        image.raise_for_status()
+        filename = os.path.join('xkcd', os.path.basename(image_url))
+        with open(filename, 'wb') as f:
+            f.write(image.content)
+        print('已保存', filename)
+
+
+# 先小范围试：两段编号、两个线程，只下载 1–4 号
+ranges = [(1, 3), (3, 5)]  # 以后扩大时，别一次就下整站
+download_threads = []
+for start, end in ranges:
+    t = threading.Thread(target=download_xkcd, args=(start, end))
+    download_threads.append(t)
+    t.start()
+
+for t in download_threads:
+    t.join()
+print('Done.')</code></pre></figure>
+<div class="callout"><span class="callout-title">先小范围试，再扩大</span><p>示例先用两段小编号：1–2 和 3–4 号，只开两条线程。运行前先安装第三方库：<code>pip install requests beautifulsoup4</code>，并确保能联网；本课不展示固定输出或替你下载整站。看到 <code>xkcd</code> 文件夹里出现图片且最后打印 <code>Done.</code>，再考虑扩大范围；想更稳，可以先把 <code>ranges</code> 只留 <code>(1, 2)</code> 跑通一张，再加线程。不要一开始就下上千张：既慢，又容易遇到网络错误或本来就不存在的编号（比如 404 号）；页面结构若改变，<code>#comic img</code> 选择器也要跟着调整。</p></div>
+</section>
+<section class="chapter" id="subprocess" aria-labelledby="h-subprocess"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">subprocess.Popen · 约 7 分钟</p><h2 id="h-subprocess">从 Python 里启动另一个程序</h2><p class="sec-dek">线程让同一个程序同时做几件事；Popen 则是请另一个程序来干活。它立刻返回一个 Popen 对象，让你之后查状态或等结果。</p></div></header>
+<p class="lead">有时最快的办法不是重写，而是调用电脑里已经有的程序。Python 的 <code>subprocess.Popen()</code> 可以启动外部命令，并立刻继续执行自己的下一行。</p>
+<p>线程和进程不一样：线程在同一个程序里共享内存；<code>Popen()</code> 启动的程序在另一个<strong>进程</strong>里运行，有自己独立的内存，不能直接读写你的 Python 变量。课本的比喻是：多线程像多了几根手指读同一份源代码，多进程像朋友拿着另一份独立副本在跑。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>课本的例子：在 Windows 打开计算器</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">import subprocess
+
+calc = subprocess.Popen('C:\\Windows\\System32\\calc.exe')
+print('已请计算器启动，Python 继续往下走。')</code></pre></figure>
+<p>这会真的弹出 Windows 计算器（路径里的反斜杠要写成双反斜杠）。<code>Popen()</code> 立刻返回一个 Popen 对象，不会等计算器关闭；读完这段可以手动关掉计算器。下面换一个不会弹窗的例子，看看怎样查状态。</p>
+<p>Popen 对象最常用的两个方法：<code>poll()</code> 问“现在结束了吗？”——还在运行返回 <code>None</code>，已结束返回整数<strong>退出代码</strong>（通常是 0 表示成功，非 0 表示出错）；<code>wait()</code> 说“我等你结束”——会阻塞到子进程终止，然后返回退出代码。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>用 Python 子进程演示：poll() 与 wait()</span><button class="copy-btn" type="button" data-copy="#code-6">复制代码</button></figcaption><pre><code id="code-6">import subprocess, sys
+
+proc = subprocess.Popen(
+    [sys.executable, '-c', &quot;import time; time.sleep(0.3); print('子进程完成了')&quot;]
+)
+first = proc.poll()
+code = proc.wait()
+
+print('刚启动时的 poll():', first)
+print('退出代码:', code)
+print('结束后的 poll():', proc.poll())</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">子进程完成了
+刚启动时的 poll(): None
+退出代码: 0
+结束后的 poll(): 0</pre>
+<p>代码在子进程还在睡的时候先把 <code>poll()</code> 的结果存进 <code>first</code>，等 <code>wait()</code> 返回后才一起打印，所以先看到子进程的那句话，再看到三个结果。你也可以在终端运行配套的 <a href="../practice/0031-threads-processes.py">0031-threads-processes.py</a>：前半段演示两个带参数的线程和 <code>join()</code>，后半段就是这里的 <code>poll()</code> 与 <code>wait()</code>。</p>
+<p><code>Popen([程序, 参数1, 参数2, ...])</code> 传入列表：第一项是要启动的程序，后面每一项依次是命令行参数。<code>sys.executable</code> 是当前正在运行的 Python 解释器路径，所以这个例子在 Windows、macOS、Linux 都能跑；<code>-c</code> 告诉 Python 把后面的字符串当成一小段程序来执行。</p>
+<p>你也可以用 <code>subprocess.Popen([python.exe 的路径, '脚本.py'])</code> 启动另一个 Python 脚本；两者是独立进程，不共享变量。打开网站则用第 11 章见过的 <code>webbrowser.open('网址')</code> 更方便。</p>
+<p>课本还演示了用默认应用打开文件：在 Windows 上写 <code>subprocess.Popen(['start', 'alarm.wav'], shell=True)</code>，系统会根据 <code>.wav</code> 的文件关联找播放器。<code>start</code> 是 Windows 命令行的内置命令，所以这里要加 <code>shell=True</code>；macOS 对应的是 <code>open</code>（不需要 <code>shell=True</code>）。这里只要了解 <code>shell=True</code> 是为了让 Windows 的 <code>start</code> 生效即可。<span class="source-ref">教材 §15.8 · PDF 第 314–318 页</span></p>
+<article class="exercise quiz" data-exercise="check-4" data-hint="子进程刚启动还在 sleep，poll() 返回 None；wait() 等它结束后，退出代码 0 就能从 poll() 读到。" data-success="答对了：运行中 poll() 是 None；wait() 等到子进程结束，退出代码 0，poll() 也返回 0。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>这段程序两次 <code>print(proc.poll())</code> 依次会显示什么？</h3><pre class="prompt-code">import subprocess, sys
+
+proc = subprocess.Popen(
+    [sys.executable, '-c', 'import time; time.sleep(0.3)']
+)
+print(proc.poll())
+proc.wait()
+print(proc.poll())</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>0 和 None</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>None 和 None</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>0 和 0</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>None 和 0</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>poll()</code> 是“现在结束了吗”：还在运行返回 <code>None</code>，已结束返回退出代码。<code>wait()</code> 则是“等它结束”：阻塞到子进程终止，并返回退出代码 0（成功）。所以两次打印是 <code>None</code> 和 <code>0</code>。</p></div></article>
+</section>
+<section class="chapter" id="countdown" aria-labelledby="h-countdown"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">小项目 + 系统调度 · 约 9 分钟</p><h2 id="h-countdown">倒计时结束，叫另一个程序来</h2><p class="sec-dek">把 time.sleep 和 subprocess.Popen 接起来：一秒一秒倒数，时间到就启动新进程。再走一步：让操作系统的计划任务在固定时间叫醒你的脚本。</p></div></header>
+<p class="lead">现在把上一节的 <code>Popen()</code> 和上一课的 <code>time.sleep()</code> 接在一起：屏幕上倒数，结束时启动另一个程序。</p>
+<h3>小项目：倒计时结束就启动新任务</h3>
+<p>课本的做法是从 60 倒数，每显示一个数睡 1 秒，结束时调用 <code>subprocess.Popen(['start', 'alarm.wav'], shell=True)</code>，让默认播放器播放声音。本课的可运行示例把它稍微改安全：倒数 3 秒，结束时启动一个只打印一句话的 Python 子进程——不弹窗、不需要自备音频文件，也能验证“启动新进程”这一步。<span class="source-ref">教材 §15.9 · PDF 第 318–319 页</span></p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>0031-countdown.py · 倒计时后启动 Python 子进程</span><button class="copy-btn" type="button" data-copy="#code-7">复制代码</button></figcaption><pre><code id="code-7"># 倒计时结束后，启动一个只负责打印消息的 Python 子进程。
+# 想播放声音（Windows，且同目录有 alarm.wav）时，可换成课本里的：
+#   subprocess.Popen(['start', 'alarm.wav'], shell=True)
+import subprocess
+import sys
+import time
+
+seconds = 3  # 把 3 改成 60，就是课本里的 60 秒倒计时
+
+while seconds &gt; 0:
+    print(seconds, end=' ', flush=True)
+    time.sleep(1)
+    seconds = seconds - 1
+
+print()
+print('时间到！', flush=True)
+proc = subprocess.Popen([sys.executable, '-c', &quot;print('倒计时结束，启动新任务。')&quot;])
+proc.wait()</code></pre></figure>
+<p><code>print(seconds, end=' ', flush=True)</code> 里的 <code>flush=True</code> 让数字立刻显示：这里不换行，不刷新的话，三个数字可能要等到最后才一起出现。每轮结束 <code>seconds = seconds - 1</code>，从 3 减到 0 时退出循环；之后才执行 <code>Popen(...)</code>。</p>
+<p>用终端运行它，本机实测输出：</p>
+<pre class="term" role="group" aria-label="运行输出">3 2 1 
+时间到！
+倒计时结束，启动新任务。</pre>
+<ol class="steps"><li><p>打开 <a href="../practice/0031-countdown.py">0031-countdown.py</a>，或把上面代码另存为 <code>countdown.py</code>。</p></li><li><p>在终端进入 practice 文件夹，输入 <code>python 0031-countdown.py</code>，回车。等约 3 秒。</p></li><li><p>核对：先在同一行看到 3、2、1，再看到“时间到！”和子进程打印的“倒计时结束，启动新任务。”。</p></li><li><p>把 <code>seconds = 3</code> 改成 5 或 60 再运行。想试课本的报警版，可把最后的 <code>Popen</code> 换成注释里那行：需要自备 <code>alarm.wav</code>，并让系统有关联的播放器。</p></li></ol>
+<h3>计划任务：把“每天七点”交给操作系统</h3>
+<p><code>while + time.sleep(1)</code> 只在 Python 进程还开着的时候有效。如果要让脚本每天早上 7 点自动运行——那时终端还没打开、Python 也还没启动——应该用操作系统自带的<strong>调度器</strong>：Windows 的任务计划程序（Task Scheduler）、macOS 的 launchd、Linux 的 cron。你在里面登记“什么时候运行什么命令”，到点由系统启动程序。</p>
+<div class="table-wrap"><table><caption>表 1 · 三个系统的调度器（教材 §15.8.2）</caption><thead><tr><th>系统</th><th>自带调度器</th><th>你交给它的东西</th></tr></thead><tbody><tr><td>Windows</td><td>任务计划程序（Task Scheduler）</td><td>触发器（例如每天 07:00）与要运行的程序，例如 <code>python.exe</code> 和脚本路径</td></tr>
+<tr><td>macOS</td><td>launchd</td><td>一个描述何时运行、运行什么的配置文件（.plist）</td></tr>
+<tr><td>Linux</td><td>cron</td><td>crontab 里的一行：时间表加上要执行的命令</td></tr></tbody></table></div>
+<p>分工可以这样记：只想让程序停几秒，用 <code>time.sleep()</code>；想等到某个时刻再继续，用 <code>while</code> 循环比较 <code>datetime</code>（需要程序一直开着）；要固定时间、周期性自动运行，用系统调度器。具体怎么设置因系统而异，本课先知道该找谁。<span class="source-ref">教材 §15.8.2 · PDF 第 316 页</span></p>
+<article class="exercise quiz" data-exercise="check-5" data-hint="题目说当时 Python 还没启动；先有进程才能跑 sleep 或线程。" data-success="答对了：交给操作系统的调度器——Windows 任务计划程序、macOS 的 launchd、Linux 的 cron。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>要让脚本每天早上 7:00 自动运行（当时 Python 还没启动），应交给谁来启动它？</h3><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>任务计划程序 / cron / launchd</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>time.sleep(8 * 3600)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>threading.Thread(target=wait)</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>while True: time.sleep(1)</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>Windows 任务计划程序、macOS 的 launchd、Linux 的 cron 都是操作系统调度器，可以在指定时间启动程序；<code>time.sleep</code>、线程和 <code>while</code> 循环都需要 Python 进程已经在运行。</p></div></article>
+<h3>书本的课后延伸：美化上一课的秒表</h3>
+<p>第 30 课的秒表输出长短不齐。教材 §15.12.1 建议用字符串的 <code>rjust(宽度)</code> 和 <code>ljust(宽度)</code> 把数字排整齐。它们会在左侧或右侧补空格，把每一列对到同一宽度；数字要先 <code>str()</code> 成字符串才能调用这些方法。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>每个数字占 5 个字符宽：右对齐</span><button class="copy-btn" type="button" data-copy="#code-8">复制代码</button></figcaption><pre><code id="code-8">for lap, total, lap_time in [(1, 3.56, 3.56), (2, 8.63, 5.07), (3, 17.68, 9.05), (4, 19.11, 1.43)]:
+    print('Lap #' + str(lap).rjust(2) + ': ' + str(total).rjust(5) + ' (' + str(lap_time).rjust(5) + ')')</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">Lap # 1:  3.56 ( 3.56)
+Lap # 2:  8.63 ( 5.07)
+Lap # 3: 17.68 ( 9.05)
+Lap # 4: 19.11 ( 1.43)</pre>
+<p><code>rjust(2)</code> 让 <code>1</code> 变成 <code>' 1'</code>，<code>rjust(5)</code> 让 <code>3.56</code> 变成 <code>' 3.56'</code>；<code>ljust()</code> 则在右边补空格。书里还说可以把整段输出交给 <code>pyperclip.copy()</code> 放进剪贴板。<code>pyperclip</code> 不是标准库，需要先 <code>pip install pyperclip</code>；本课不安装它，也不影响上面的对齐练习。</p>
+<p>课本还有一个进阶实践 §15.12.2「计划的 Web 漫画下载」：让系统调度器每天运行脚本，检查并下载新漫画，把这一章的时间、线程与系统调度串在一起，学有余力可以把它当作下一步。</p>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，节奏由你定</h2><p class="sec-dek">从「程序自己等」到「另开线程等」，再到「请外部程序来」，最后把定时交给操作系统——自动化的三种分工，现在你都有名字了。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>Thread 与 join</b><p><code>threading.Thread(target=函数, args=...)</code> 创建线程，<code>.start()</code> 启动，<code>.join()</code> 等它结束；target 传函数本身，不加括号。</p></div><div class="recap-card"><b>进程与 Popen</b><p><code>subprocess.Popen([程序, 参数...])</code> 启动另一个进程并立即返回；<code>poll()</code> 看是否结束，<code>wait()</code> 等结束并取退出代码。线程共享内存，进程各有独立内存。</p></div><div class="recap-card"><b>调度与护栏</b><p>多个线程别读写同一个共享变量，避免并发问题。想按固定时间长期自动运行，交给任务计划程序 / launchd / cron；只在本次运行中等几秒用 sleep。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课「电子邮件自动化：SMTP 与 IMAP」会把 Python 连到网络服务。现在先运行倒计时，确认你看到了子进程打印的那句话。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>本课不设打卡，按自己的节奏学就好。如果线程没有按你想象的顺序打印、poll() 的 None 让你困惑，或倒计时不显示数字，把代码和输出记到学习笔记里。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0032-email-smtp-imap.html">下一课：电子邮件自动化：SMTP 与 IMAP →</a></h3><p>这一课启动的是本机上的程序。下一课把目光移到网络：用 Python 写邮件、通过 SMTP 发送，再用 IMAP 读取收件箱。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>为什么打印顺序有时会变？<code>target=greet</code> 与 <code>target=greet()</code> 差在哪？<code>poll()</code> 和 <code>wait()</code> 什么时候用哪一个？把程序或报错最后一行记到学习笔记里，再对照现象排查。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材 §15.6–15.12 · PDF 第 309–321 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter15" target="_blank" rel="noopener">Chapter 15 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>A · <code>2026/05/01 09:05</code></li>
+<li>B · <code>target=greet, args=['小明']</code></li>
+<li>C · <code>shared 可能是 1</code>：共享变量被两个线程交错读写时，结果不稳定。</li>
+<li>D · <code>None 和 0</code>：运行中 poll() 返回 None，结束后返回退出代码 0。</li>
+<li>A · <code>任务计划程序 / cron / launchd</code>：系统调度器在指定时间启动脚本，不要求 Python 一直开着。</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 10 课 · 列表：把一组数据装进变量 | Python 自动化课堂</title>
+  <meta name="description" content="零基础 Python 第 10 课：认识列表、下标、负下标、切片、len、改值、del、in、for、增强赋值，以及 index、append、insert、remove、sort 五个列表方法。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0010-list-basics">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0009-guess-number.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 10 · 教材第 4 章 · §4.1–4.4</p>
+            <h1 id="lesson-title">把一组数据<br><span class="accent">装进一个变量</span></h1>
+            <p class="hero-deck">当要保存的名字、价格或待办不止一个时，不必再造出许多重复变量。列表让一个变量管理一串值，还能按位置取出、修改和整理。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>1</b> 个采购清单程序</span><span><b>5</b> 个即时检查</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">10</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">整理一份可修改的采购清单：按位置取值，增删条目，再把价格排好序。</p><p>你会用下标和切片从列表里取数据，用 <code>del</code> 和列表方法改清单，还会用 <code>for</code> 逐个处理表项。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会取值<br>会整理</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：猜数字回顾</a>
+<a href="#list-index">01　列表与下标</a>
+<a href="#slice-mutate">02　切片与修改</a>
+<a href="#loops-methods">03　循环、方法与项目</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 83 页<br><a href="https://automatetheboringstuff.com/1e/chapter4" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">上一课的猜数字：还能认出循环的路吗？</h2><p class="sec-dek">先用一题回看第 09 课：随机数的边界在哪里，猜中时又靠哪一句退出循环。</p></div></header>
+<p class="lead">新知之前先回看一眼。<code>random.randint()</code> 和带 <code>break</code> 的 <code>while True</code>，是第 09 课猜数字游戏的两个关键零件。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="回忆第 09 课：random.randint 的上下界都包含；只有执行到 break，while True 才会提前结束。" data-success="答对了：random.randint(1, 20) 可能得到 20；猜中后执行 break，才会跳出 while True。"><div class="exercise-top"><span class="exercise-label">前置热身 · 1</span><span class="exercise-state">待尝试</span></div><h3>上一课的猜数字程序留在了下面。关于它，哪一句说法正确？</h3><pre class="prompt-code">import random
+
+secret = random.randint(1, 20)
+while True:
+    guess = int(input('猜一个数：'))
+    if guess == secret:
+        print('猜对了')
+        break</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>secret 最大只能是 19</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>secret 可以是 20，猜中时 break 才退出</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>while True 只让用户猜一次</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>只要猜错一次，循环就会自动结束</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>random.randint(1, 20)</code> 包含两端的 1 和 20。程序停在 <code>while True</code> 里反复询问，只有猜中时执行 <code>break</code>，循环才结束；猜错不会自动停。</p></div></article>
+<p>如果这题拿不准，回看<a href="0009-guess-number.html">第 09 课：猜数字游戏</a>。</p>
+</section>
+<section class="chapter" id="list-index" aria-labelledby="h-list-index"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">一个变量装多个值 · 约 7 分钟</p><h2 id="h-list-index">列表和下标：从第 0 个位置取值</h2><p class="sec-dek">把有关的值用逗号放进方括号，就是一个列表。想取某一项，就在方括号里写下标。</p></div></header>
+<p class="lead">列表值用左方括号 <code>[</code> 开始、右方括号 <code>]</code> 结束，里面的值叫<strong>表项</strong>，用逗号分隔。整个列表是<strong>一个值</strong>，可以装进一个变量；<code>[]</code> 则是空列表。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>animals.py · 按下标取单个值</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">animals = ['cat', 'bat', 'rat', 'elephant']
+print(animals[0])
+print(animals[2])
+print(animals[-1])
+print(len(animals))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">cat
+rat
+elephant
+4</pre>
+<div class="table-wrap"><table><caption>表 1 · 方括号里的整数叫“下标”，它指出要取哪一项。</caption><thead><tr><th>写法</th><th>得到什么</th><th>怎么读</th></tr></thead><tbody><tr><td><code>animals[0]</code></td><td><code>'cat'</code></td><td>第一个表项；下标从 0 开始</td></tr>
+<tr><td><code>animals[2]</code></td><td><code>'rat'</code></td><td>第三个表项；下标比位置序号少 1</td></tr>
+<tr><td><code>animals[-1]</code></td><td><code>'elephant'</code></td><td>最后一个；<code>-2</code> 是倒数第二个</td></tr>
+<tr><td><code>len(animals)</code></td><td><code>4</code></td><td>表项总数，不是最后一个下标</td></tr></tbody></table></div>
+<div class="callout"><span class="callout-title">下标越界会报错</span><p><code>animals</code> 有 4 项，合法下标是 <code>0</code> 到 <code>3</code>，也可以是 <code>-1</code> 到 <code>-4</code>。<code>animals[4]</code> 会得到 <code>IndexError: list index out of range</code>；下标还要是整数，<code>animals[1.0]</code> 会得到 <code>TypeError</code>。列表也可以装不同类型，例如 <code>['hello', 3.14, True, None]</code>。</p></div>
+<p>列表里还可以再放列表。连续写两组方括号：第一个下标先选出内层列表，第二个下标再选出里面的表项。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>嵌套列表：先选组，再选人</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">seats = [['小明', '小红'], ['小刚', '小美']]
+print(seats[1][0])</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">小刚</pre>
+<article class="exercise quiz" data-exercise="check-2" data-hint="列表下标从 0 开始：animals[1] 是第二项；-1 是最后一项；len 数总项数。" data-success="答对了：下标 1 取到“狗”，-1 取到“鱼”，len 得到 4。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>运行后，屏幕上会显示什么？</h3><pre class="prompt-code">animals = ['猫', '狗', '鸟', '鱼']
+print(animals[1], animals[-1], len(animals))</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>猫 鱼 4</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>狗 鸟 3</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>狗 鱼 3</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>狗 鱼 4</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>animals[1]</code> 取第二个表项 <code>'狗'</code>，<code>animals[-1]</code> 取最后一个 <code>'鱼'</code>，<code>len(animals)</code> 是 <code>4</code>。<code>print</code> 收到三个值，用空格隔开显示。</p></div></article>
+</section>
+<section class="chapter" id="slice-mutate" aria-labelledby="h-slice-mutate"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">切片、改值、删除与查找 · 约 8 分钟</p><h2 id="h-slice-mutate">切一段、改一个、删一项</h2><p class="sec-dek">切片一次取出一段；下标赋值和 del 则直接修改列表。记住切片的终点不包含在内。</p></div></header>
+<p class="lead">下标取出一项，<strong>切片</strong>取出一段。切片写在方括号里，中间用冒号隔开。<code>animals[1:3]</code> 从下标 1 开始，到下标 3 <strong>之前</strong>停。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>切片：含头不含尾</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">animals = ['cat', 'bat', 'rat', 'elephant']
+print(animals[1:3])
+print(animals[:2])
+print(animals[2:])</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">['bat', 'rat']
+['cat', 'bat']
+['rat', 'elephant']</pre>
+<p>冒号左边是起点（包含），右边是终点（不包含）。省略起点表示从开头取，省略终点表示取到末尾。切片会得到<strong>一个新的列表</strong>，原来的 <code>animals</code> 不变；<code>animals[:]</code> 则会得到包含全部表项的新列表。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>改值与删除：列表会当场更新</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">animals = ['cat', 'bat', 'rat', 'elephant']
+animals[1] = 'fox'
+animals[-1] = 'tiger'
+del animals[2]
+print(animals)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">['cat', 'fox', 'tiger']</pre>
+<p><code>animals[1] = 'fox'</code> 把下标 1 的表项换成新值；<code>animals[-1] = 'tiger'</code> 改最后一项。<code>del animals[2]</code> 删除下标 2 的表项，后面的表项会向前移动，所以列表变短了。不能给不存在的下标赋值，例如长度为 3 时写 <code>animals[3] = 'bird'</code> 仍会得到 <code>IndexError</code>。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>in、not in、列表拼接与重复</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">animals = ['cat', 'bat', 'rat']
+print('bat' in animals)
+print('dog' not in animals)
+print([1, 2] + [3, 4])
+print(['ok'] * 2)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">True
+True
+[1, 2, 3, 4]
+['ok', 'ok']</pre>
+<p><code>in</code> 和 <code>not in</code> 用来问“这个值在列表里吗”，结果一定是布尔值 <code>True</code> 或 <code>False</code>。两个列表还能用 <code>+</code> 拼成一个新列表，用整数 <code>*</code> 把列表重复若干次。</p>
+<div class="callout"><span class="callout-title">顺带一招：多重赋值</span><p>变量个数刚好等于表项个数时，可以一行拆开：<code>size, color, mood = ['fat', 'black', 'loud']</code>，于是 <code>color</code> 是 <code>'black'</code>。个数对不上会得到 <code>ValueError</code>。</p></div>
+<article class="exercise answer-check" data-exercise="check-3" data-answers="letters[1:4]||letters[1:-1]||letters[1:len(letters)-1]" data-hint="从下标 1 开始取，到下标 4 之前停；也可以把终点写成 -1。" data-success="正确。letters[1:4] 取出下标 1、2、3 的表项，得到 ['b', 'c', 'd']，原列表保持不变。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>只想取出 <code>'b'、'c'、'd'</code>，而且不改变原来的 <code>letters</code>。横线上应填什么表达式？</h3><pre class="question-code">letters = ['a', 'b', 'c', 'd', 'e']
+print(____________)</pre><form class="answer-form" novalidate><input id="input-check-3" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：letters[...]" aria-label="填写从 letters 中取出 b、c、d 三个表项的切片表达式" aria-describedby="feedback-check-3"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-3" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">只填横线处的表达式，不要写 <code>print</code>。提示：起点包含，终点不包含。</p></article>
+<article class="exercise quiz" data-exercise="check-4" data-hint="prices[1] 改的是第二项；del prices[-1] 删除最后一项；in 检查 25 是否还在列表中。" data-success="答对了：第二项从 20 改成 25，末项 40 被删除，25 仍在列表中，所以显示 [10, 25, 30] True。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>运行后，屏幕上会显示什么？</h3><pre class="prompt-code">prices = [10, 20, 30, 40]
+prices[1] = 25
+del prices[-1]
+print(prices, 25 in prices)</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>[10, 25, 30] True</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>[10, 25, 30, 40] True</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>[10, 25, 30] False</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>[10, 20, 30] True</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>prices[1] = 25</code> 把第二项改成 25，得到 <code>[10, 25, 30, 40]</code>；<code>del prices[-1]</code> 删除最后一项 40，得到 <code>[10, 25, 30]</code>。<code>25 in prices</code> 为 <code>True</code>，<code>print</code> 用空格分隔两个值。</p></div></article>
+</section>
+<section class="chapter" id="loops-methods" aria-labelledby="h-loops-methods"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">遍历、增强赋值与列表方法 · 约 9 分钟</p><h2 id="h-loops-methods">交给 for 遍历，再用方法整理</h2><p class="sec-dek">for 把表项依次交给你；列表方法按值查找、添加、删除和排序，而且通常会当场修改列表。</p></div></header>
+<p class="lead"><code>for</code> 可以逐个访问列表表项，不用手动写下标。如果同时需要位置和值，就用 <code>range(len(supplies))</code> 生成所有下标，再用 <code>supplies[i]</code> 取值。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>两种 for：直接取值，或同时拿下标</span><button class="copy-btn" type="button" data-copy="#code-6">复制代码</button></figcaption><pre><code id="code-6">supplies = ['钢笔', '订书机', '文件夹']
+for item in supplies:
+    print(item)
+print('---')
+for i in range(len(supplies)):
+    print(i, supplies[i])</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">钢笔
+订书机
+文件夹
+---
+0 钢笔
+1 订书机
+2 文件夹</pre>
+<p>累加时，<code>total += price</code> 是 <code>total = total + price</code> 的简写。类似地，<code>-=</code>、<code>*=</code>、<code>/=</code>、<code>%=</code> 都是<strong>增强赋值</strong>：先运算，再把结果赋回左边的变量。<code>+=</code> 也能连接字符串或列表，<code>*=</code> 能重复列表。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>增强赋值：把每项价格累加起来</span><button class="copy-btn" type="button" data-copy="#code-7">复制代码</button></figcaption><pre><code id="code-7">total = 0
+for price in [12, 8, 20]:
+    total += price
+print(total)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">40</pre>
+<p>方法是属于某种值的函数，写作 <code>列表.方法名()</code>。下面用 <code>fruits</code> 把五个常用列表方法走一遍，注意哪些会改变原列表。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>五个列表方法上手</span><button class="copy-btn" type="button" data-copy="#code-8">复制代码</button></figcaption><pre><code id="code-8">fruits = ['banana', 'apple', 'orange']
+print(fruits.index('apple'))
+fruits.append('pear')
+fruits.insert(1, 'kiwi')
+fruits.remove('banana')
+print(fruits)
+fruits.sort()
+print(fruits)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">1
+['kiwi', 'apple', 'orange', 'pear']
+['apple', 'kiwi', 'orange', 'pear']</pre>
+<div class="table-wrap"><table><caption>表 2 · append、insert、remove、sort 都当场修改列表，不要写成 fruits = fruits.append(...)。</caption><thead><tr><th>写法</th><th>做什么</th><th>要记住</th></tr></thead><tbody><tr><td><code>fruits.index('apple')</code></td><td>按值找下标</td><td>只返回第一次出现的位置；找不到会报 <code>ValueError</code></td></tr>
+<tr><td><code>fruits.append('pear')</code></td><td>在末尾添加一项</td><td>当场修改列表，返回值是 <code>None</code></td></tr>
+<tr><td><code>fruits.insert(1, 'kiwi')</code></td><td>在下标 1 处插入新值</td><td>原来的下标 1 及后面的项右移；返回值是 <code>None</code></td></tr>
+<tr><td><code>fruits.remove('banana')</code></td><td>按值删除一项</td><td>只删第一次出现的那一项；找不到报 <code>ValueError</code></td></tr>
+<tr><td><code>fruits.sort()</code></td><td>把列表原地升序排列</td><td>返回值是 <code>None</code>；表项必须是能互相比较的值</td></tr></tbody></table></div>
+<div class="callout callout--teal"><span class="callout-title">sort 的两个常用开关与两个坑</span><p><code>fruits.sort(reverse=True)</code> 从大到小排；<code>fruits.sort(key=str.lower)</code> 按忽略大小写的方式排。默认字符串按字符编码顺序排，大写会排在小写前面。数字和字符串混在一起时不能直接 <code>sort()</code>，会得到 <code>TypeError</code>。所有这些 <code>sort()</code> 都不返回排好序的新列表，而是当场排序并返回 <code>None</code>。</p></div>
+<article class="exercise quiz" data-exercise="check-5" data-hint="一步步写出每次调用后的列表：先 append，再 insert，再 remove，最后 sort。" data-success="答对了：append 得 [30, 10, 20, 40]，insert 得 [30, 5, 10, 20, 40]，remove 得 [30, 5, 20, 40]，sort 后是 [5, 20, 30, 40]。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>运行后，屏幕上会显示什么？</h3><pre class="prompt-code">nums = [30, 10, 20]
+nums.append(40)
+nums.insert(1, 5)
+nums.remove(10)
+nums.sort()
+print(nums)</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>[5, 10, 20, 30, 40]</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>[30, 5, 20, 40]</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>[5, 20, 30, 40]</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>[5, 10, 20, 40]</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>append(40)</code> 把 40 加到末尾；<code>insert(1, 5)</code> 在下标 1 插入 5；<code>remove(10)</code> 删掉值 10；最后 <code>sort()</code> 原地升序排成 <code>[5, 20, 30, 40]</code>。每一步都要在上一步的结果上继续。</p></div></article>
+<h3>动手项目：运行并改一改采购清单</h3>
+<p>现在把本课的工具合在一起：先按位置查看采购清单，再改值、删除、添加和排序，最后用 <code>for</code> 与 <code>+=</code> 算合计。下面的程序已经在 Python 中实测；也可以打开<a href="../practice/0010-list-basics.py">本课示例文件 0010-list-basics.py</a> 直接运行。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>0010-list-basics.py · 完整程序</span><button class="copy-btn" type="button" data-copy="#code-9">复制代码</button></figcaption><pre><code id="code-9">items = ['牛奶', '面包', '苹果', '鸡蛋']
+print('第一项：' + items[0])
+print('最后一项：' + items[-1])
+print('一共有 ' + str(len(items)) + ' 项')
+print('前两项：' + str(items[:2]))
+print('有苹果吗？' + str('苹果' in items))
+
+items[1] = '全麦面包'
+del items[-1]
+items.append('酸奶')
+items.insert(1, '香蕉')
+items.remove('苹果')
+print('整理后：' + str(items))
+print('香蕉的位置：' + str(items.index('香蕉')))
+
+for item in items:
+    print('要买：' + item)
+
+prices = [18.5, 9, 27, 6.5]
+prices.sort()
+print('从便宜到贵：' + str(prices))
+print('最贵：' + str(prices[-1]))
+total = 0
+for price in prices:
+    total += price
+print('合计：' + str(total))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">第一项：牛奶
+最后一项：鸡蛋
+一共有 4 项
+前两项：['牛奶', '面包']
+有苹果吗？True
+整理后：['牛奶', '香蕉', '全麦面包', '酸奶']
+香蕉的位置：1
+要买：牛奶
+要买：香蕉
+要买：全麦面包
+要买：酸奶
+从便宜到贵：[6.5, 9, 18.5, 27]
+最贵：27
+合计：61.0</pre>
+<ol class="steps"><li><p>打开<a href="../practice/0010-list-basics.py">示例文件</a>，或在 IDLE 中新建文件，照着上面的代码输入并保存为 <code>0010-list-basics.py</code>。</p></li><li><p>运行：IDLE 中按 <strong>F5</strong>；或在终端进入保存文件的文件夹，输入 <code>python 0010-list-basics.py</code> 后回车。</p></li><li><p>先核对：屏幕应显示上面的 14 行实测输出。特别注意：<code>remove('苹果')</code> 后 <code>items</code> 里不再有苹果，所以最后只剩 4 项。</p></li><li><p>再改一次：在 <code>items.remove('苹果')</code> 后面加一行 <code>print('苹果还在吗？' + str('苹果' in items))</code>，先预测再运行；然后把 <code>prices.sort()</code> 临时改成 <code>prices.sort(reverse=True)</code>，观察“最贵”和“合计”会怎样变化，最后改回来。</p></li></ol>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事：取值、修改、整理</h2><p class="sec-dek">列表把许多值收进一个变量：用下标定位，用切片取段，用方法整理，最后让 for 逐项处理。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>下标从 0 起</b><p><code>spam[0]</code> 是第一个，<code>spam[-1]</code> 是最后一个，<code>len(spam)</code> 数总数；越界会得到 <code>IndexError</code>。</p></div><div class="recap-card"><b>切片与修改</b><p><code>spam[1:4]</code> 含头不含尾，返回新列表；<code>spam[1] = 值</code> 改一项，<code>del spam[1]</code> 删一项并让后面向前移。</p></div><div class="recap-card"><b>循环与方法</b><p><code>for item in spam</code> 逐个访问；<code>index、append、insert、remove、sort</code> 是列表方法，其中会改列表的四个都返回 <code>None</code>。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课会追问：把一个列表赋给另一个变量，到底有没有复制出一份新列表？还会认识不可变的“表亲”元组。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">清单跑通后，按你的节奏继续</h3><p>本课不设打卡，按自己的节奏学就好。哪一行没读懂，或运行结果和实测输出不一样，随时把代码或报错最后一行记到学习笔记里。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0011-list-references-tuples.html">下一课：列表引用、复制与元组 →</a></h3><p>两个变量真的装着两份列表吗？下一课把“名字指向同一份列表”的情况看清楚，再认识不可变的元组。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>为什么 <code>sort()</code> 后得到的是 <code>None</code>？<code>append</code> 和 <code>insert</code> 该选谁？<code>index()</code> 和 <code>in</code> 又有什么不同？把代码或问题记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材 §4.1–4.4 · PDF 第 83–94 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter4" target="_blank" rel="noopener">Chapter 4 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>B。random.randint(1, 20) 可能得到 20；猜中时 break 才会退出 while True。</li>
+<li>狗 鱼 4。下标 1 取到“狗”，-1 取到“鱼”，len 是 4。</li>
+<li>letters[1:4]（写成 letters[1:-1] 也可以）。结果是 ['b', 'c', 'd']。</li>
+<li>[10, 25, 30] True。改第二项、删末项后 25 仍在列表里。</li>
+<li>[5, 20, 30, 40]。append → insert → remove → sort，一步步更新同一个列表。</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

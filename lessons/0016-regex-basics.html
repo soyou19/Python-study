@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 16 课 · 正则表达式：用模式找文本 | Python 自动化课堂</title>
+  <meta name="description" content="如果要找的不只是一个词，而是一类「长这样」的文本，正则表达式就是最趁手的描述工具。跟着 re 走一遍：找第一处、拆开看、找全、批量改。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0016-regex-basics">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0015-string-projects.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 16 · 教材第 7 章 · §7.1–7.14</p>
+            <h1 id="lesson-title">一条模式，<br><span class="accent">找出一类文本</span></h1>
+            <p class="hero-deck">如果要找的不只是一个词，而是一类「长这样」的文本，正则表达式就是最趁手的描述工具。跟着 re 走一遍：找第一处、拆开看、找全、批量改。</p>
+            <div class="hero-meta"><span><b>25–30</b> 分钟</span><span><b>5</b> 个即时检查</span><span><b>1</b> 个可运行小程序</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">16</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">写一条正则：找出文本里的电话号码和订单号，还能把号码后七位打码。</p><p>从 re.compile() 和 search() 开始，认识分组、量词、字符分类与三个常用标志，最后把模式装进一个能反复用的小程序。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会找<br>会替换</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：字符串回顾</a>
+<a href="#match">01　re 的四个步骤</a>
+<a href="#pattern">02　量词、分类与锚点</a>
+<a href="#tools">03　findall、sub 与标志</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 137 页<br><a href="https://automatetheboringstuff.com/1e/chapter7" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">先回看一眼：字符串上的工具</h2><p class="sec-dek">上一课的 Wiki 列表用 split() 和 join() 整理了多行文字。先回顾这两个方法，再接上今天的正则。</p></div></header>
+<p>上一课的 Wiki 列表项目用 <code>split()</code> 把整段文字拆成一行一行，再用 <code>join()</code> 拼回去。先在脑子里跑一遍：<code>split()</code> 把字符串切成列表，<code>join()</code> 把列表里的字符串连回去。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="split() 不带参数时按空白切成三个词；join() 会把短横放在相邻的词之间。" data-success="答对了：red-green-blue。split() 给出三个词，join() 用短横把它们连起来。"><div class="exercise-top"><span class="exercise-label">热身回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>这段程序会显示什么？</h3><pre class="prompt-code">words = 'red green blue'.split()
+print('-'.join(words))</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>['red', 'green', 'blue']</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>red green blue</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>red-green-blue</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>redgreenblue</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>'red green blue'.split()</code> 得到 <code>['red', 'green', 'blue']</code>；<code>'-'.join(words)</code> 用 <code>-</code> 连接列表里的字符串，得到 <code>'red-green-blue'</code>。</p></div></article>
+<p>不确定就回看 <a href="0015-string-projects.html">上一课：字符串项目：口令箱与表格打印</a>。</p>
+</section>
+<section class="chapter" id="match" aria-labelledby="h-match"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">先读模式 · 约 8 分钟</p><h2 id="h-match">让 re 替你找：compile → search → group</h2><p class="sec-dek">把「长什么样」写进一个原始字符串，再交给 re.compile()；search() 会带回第一处匹配的证据。</p></div></header>
+<p class="lead">教材先用 17 行循环写了一个 <code>isPhoneNumber()</code>：数长度、逐位检查是不是数字。正则表达式（regular expression，简称 regex）把「长什么样」写成一条模式：<code>\d{3}-\d{3}-\d{4}</code>。<code>\d</code> 读作「一位数字」，<code>{3}</code> 表示重复 3 次。</p>
+<ol class="steps"><li><p><strong>导入模块。</strong>程序开头写 <code>import re</code>。忘了它，会看到 <code>NameError: name 're' is not defined</code>。</p></li><li><p><strong>编译模式。</strong><code>re.compile(r'\d{3}-\d{3}-\d{4}')</code> 返回一个 Regex 对象。引号前的 <code>r</code> 表示原始字符串，反斜杠不用成双写。</p></li><li><p><strong>搜索文本。</strong><code>phone_regex.search('我的号码是 415-555-4242')</code> 找到就返回一个 Match 对象，找不到返回 <code>None</code>。它只找第一处。</p></li><li><p><strong>取出结果。</strong><code>mo.group()</code> 返回实际匹配到的那段文本。</p></li></ol>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>search() 找到第一处号码</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">import re
+
+phone_regex = re.compile(r'\d{3}-\d{3}-\d{4}')
+mo = phone_regex.search('我的号码是 415-555-4242，明天联系。')
+print(mo.group())</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">415-555-4242</pre>
+<p>想确认有没有找到，直接看返回值：<code>phone_regex.search('这里没有号码')</code> 给的是 <code>None</code>。所以写 <code>mo.group()</code> 之前最好先判断 <code>if mo:</code>；对 <code>None</code> 调用 <code>group()</code> 会得到 <code>AttributeError: 'NoneType' object has no attribute 'group'</code>。</p>
+<div class="callout"><span class="callout-title">为什么加 r</span><p>正则里到处是反斜杠。写 <code>r'\d'</code>，反斜杠会原样交给正则引擎；不写 <code>r</code>，就得把每个反斜杠写成两个：<code>'\\d'</code>。教材因此建议给 <code>re.compile()</code> 总传原始字符串。</p></div>
+<h3>用括号分组：把匹配拆开看</h3>
+<p>在模式里加圆括号，就是给这一段办一张「分组身份证」。<code>group(0)</code>（或不传参数）仍是整个匹配；<code>group(1)</code>、<code>group(2)</code> 按左括号出现的顺序取各组；<code>groups()</code> 一次返回所有组的元组。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>分组：group(1)、group(2) 与 groups()</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">import re
+
+phone_regex = re.compile(r'(\d{3})-(\d{3}-\d{4})')
+mo = phone_regex.search('我的号码是 415-555-4242。')
+
+print(mo.group())     # 整个匹配
+print(mo.group(1))    # 第 1 组
+print(mo.group(2))    # 第 2 组
+print(mo.groups())    # 所有分组：元组</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">415-555-4242
+415
+555-4242
+('415', '555-4242')</pre>
+<p>想把文本里真正的括号当作普通字符匹配，要加反斜杠：<code>r'\(\d{3}\)'</code> 才匹配带括号的区号。同理，<code>\.</code> 匹配句点本身。</p>
+<article class="exercise quiz" data-exercise="check-2" data-hint="search() 只取第一处匹配；group(0) 是整段，group(2) 是第 2 个括号组。" data-success="答对了：A-12 12。第一处匹配是 A-12，group(0) 是整段，group(2) 是第二组 12。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>这段程序会显示什么？</h3><pre class="prompt-code">import re
+m = re.compile(r'([A-Za-z]+)-(\d+)').search('订单 A-12 和 B-345')
+print(m.group(0), m.group(2))</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>A-12 A</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>A-12 12</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>A-12 345</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>A-345 345</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>search()</code> 从左往右找到第一条匹配 <code>A-12</code> 就停下。第一个括号组是 <code>A</code>，第二个是 <code>12</code>；<code>group(0)</code> 是整段 <code>A-12</code>，所以打印 <code>A-12 12</code>。</p></div></article>
+</section>
+<section class="chapter" id="pattern" aria-labelledby="h-pattern"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">模式变强 · 约 10 分钟</p><h2 id="h-pattern">量词、字符分类与边界</h2><p class="sec-dek">给模式加上「重复几次」「任选一个」「必须在开头」这些条件，它才真正会挑文本。</p></div></header>
+<p class="lead">一条正则由若干「积木」接起来。下面按四组认领：量词、分支与字符分类、锚点与通配符。读到能预测匹配结果就够了。</p>
+<h3>① 量词：前一项重复几次</h3>
+<p><code>?</code>、<code>*</code>、<code>+</code> 和花括号都作用在它<strong>紧挨着的前一项</strong>上——可以是一个字符，也可以是一个用括号包起来的分组。</p>
+<div class="table-wrap"><table><caption>表 1 · 量词跟在要重复的那一项后面。</caption><thead><tr><th>写法</th><th>读法</th><th>例子与效果</th></tr></thead><tbody><tr><td><code>?</code></td><td>0 次或 1 次</td><td><code>(wo)?</code> 匹配 Batman、Batwoman</td></tr>
+<tr><td><code>*</code></td><td>0 次或多次</td><td><code>(wo)*</code> 还匹配 Batwowowoman</td></tr>
+<tr><td><code>+</code></td><td>1 次或多次</td><td><code>(wo)+</code> 不匹配 Batman</td></tr>
+<tr><td><code>{3}</code></td><td>恰好 3 次</td><td><code>(Ha){3}</code> → HaHaHa</td></tr>
+<tr><td><code>{3,}</code></td><td>至少 3 次</td><td><code>(Ha){3,}</code> → 3 个或更多 Ha</td></tr>
+<tr><td><code>{,5}</code></td><td>至多 5 次</td><td><code>(Ha){,5}</code> → 0 到 5 个 Ha</td></tr>
+<tr><td><code>{3,5}</code></td><td>3 到 5 次</td><td><code>(Ha){3,5}</code> → 3、4 或 5 个 Ha</td></tr></tbody></table></div>
+<p>比如 <code>r'(\d{3}-)?\d{3}-\d{4}'</code> 里，<code>(\d{3}-)?</code> 让「区号加短横」变成可选：<code>415-555-4242</code> 和 <code>555-4242</code> 都能匹配。</p>
+<h3>② 贪婪与非贪婪：默认取最长</h3>
+<p>Python 的正则默认是<strong>贪婪</strong>的：能匹配更长，就不选更短。<code>(Ha){3,5}</code> 在 <code>HaHaHaHaHa</code> 里会取走 5 个 Ha；在量词后面再加一个 <code>?</code> 变成 <code>(Ha){3,5}?</code>，它就只取最短的 3 个。同理，<code>.*</code> 尽量往长里吃，<code>.*?</code> 尽量早收手。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>默认贪婪，量词后加 ? 变非贪婪</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3">import re
+
+greedy = re.compile(r'&lt;.*&gt;')
+lazy = re.compile(r'&lt;.*?&gt;')
+text = '&lt;To serve man&gt; for dinner.&gt;'
+
+print(greedy.search(text).group())
+print(lazy.search(text).group())</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">&lt;To serve man&gt; for dinner.&gt;
+&lt;To serve man&gt;</pre>
+<div class="callout"><span class="callout-title">问号的两个身份</span><p><code>(wo)?</code> 里的 <code>?</code> 跟在分组后面，意思是「这一组可有可无」；<code>.*?</code> 和 <code>(Ha){3,5}?</code> 里的 <code>?</code> 跟在量词后面，意思是「尽量少」。同一个符号，位置不同，含义完全不同。</p></div>
+<article class="exercise quiz" data-exercise="check-3" data-hint="花括号后面的 ? 表示非贪婪：能完成匹配时，尽量取少的那一个。" data-success="答对了：HaHaHa。非贪婪的 (Ha){3,5}? 在 3 到 5 次里选了最少的 3 次。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>这段程序会显示什么？</h3><pre class="prompt-code">import re
+p = re.compile(r'(Ha){3,5}?')
+print(p.search('HaHaHaHaHa').group())</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>HaHaHaHaHa</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>HaHaHaHa</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>Ha</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>HaHaHa</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>(Ha){3,5}</code> 默认贪婪，会取 5 个 Ha；写成 <code>(Ha){3,5}?</code> 后是非贪婪，它只取满足下限的 3 个，于是得到 <code>HaHaHa</code>。</p></div></article>
+<h3>③ 分支与字符分类：一个位置上的多种可能</h3>
+<p><code>|</code> 读作「或」：<code>Batman|Tina Fey</code> 匹配两者之一；有多个时，<code>search()</code> 先返回最先出现的那个。加上括号可以把「或」限制在局部：<code>Bat(man|mobile|copter)</code> 匹配 Batman、Batmobile、Batcopter，而 <code>group(1)</code> 会给出括号里实际命中的那一段。</p>
+<p>字符串里常见的「一类字符」有缩写；把字母改成大写，意思就变成「不是这一类」：</p>
+<div class="table-wrap"><table><caption>表 2 · 常用字符分类。在 Python 3 里，\w 也能匹配中文等 Unicode 字母，\d 也匹配其他语言的 Unicode 数字。</caption><thead><tr><th>写法</th><th>匹配什么</th><th>反义</th><th>匹配什么</th></tr></thead><tbody><tr><td><code>\d</code></td><td>数字（含 Unicode 数字）</td><td><code>\D</code></td><td>不是数字的字符</td></tr>
+<tr><td><code>\w</code></td><td>字母、数字、下划线</td><td><code>\W</code></td><td>不是字母、数字、下划线的字符</td></tr>
+<tr><td><code>\s</code></td><td>空格、制表符、换行</td><td><code>\S</code></td><td>不是空白字符的字符</td></tr></tbody></table></div>
+<p>需要更精确时，用方括号自己列：<code>[aeiouAEIOU]</code> 匹配任意一个元音；<code>[a-z0-9]</code> 用短横表示范围。在左方括号后紧接一个 <code>^</code> 就是<strong>反义</strong>：<code>[^aeiouAEIOU]</code> 匹配任何不是元音的字符（空格和句点也算）。在方括号内部，<code>.</code>、<code>*</code>、<code>?</code> 这类符号一般只当普通字符，不必加反斜杠。</p>
+<p>例如 <code>[aeiouAEIOU]</code> 在 <code>'RoboCop eats baby food.'</code> 上用 <code>findall()</code> 会依次找到 <code>['o', 'o', 'o', 'e', 'a', 'a', 'o', 'o']</code>。</p>
+<h3>④ 锚点与通配符：卡住开头、结尾和换行</h3>
+<p><code>^</code> 放在模式开头，要求匹配从字符串开头开始；<code>$</code> 放在末尾，要求匹配到字符串末尾（默认还可匹配末尾换行符之前的位置）。两个一起用，<code>^\d+$</code> 通常表示「从头到尾都是数字」；<code>\d</code> 默认也会匹配其他语言的 Unicode 数字。记法：开头是插入符号 <code>^</code>，结尾是美元符号 <code>$</code>。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>^ 和 $ 卡住整串</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">import re
+
+whole = re.compile(r'^\d+$')
+print(bool(whole.search('12345')))
+print(bool(whole.search('123 45')))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">True
+False</pre>
+<p><code>.</code> 是通配符，能代替除换行以外的任意一个字符。所以 <code>.at</code> 能在 <code>cat</code>、<code>hat</code> 里各找到一处；<code>.*</code> 表示「任意长的一串（默认不跨行）」。要匹配真正的句点，写 <code>\.</code>。想让 <code>.</code> 连换行也匹配，给 <code>re.compile()</code> 传第二个参数 <code>re.DOTALL</code>。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>re.DOTALL：让点也能匹配换行</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">import re
+
+text = '第一行\n第二行'
+print(repr(re.compile(r'.*').search(text).group()))
+print(repr(re.compile(r'.*', re.DOTALL).search(text).group()))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">'第一行'
+'第一行\n第二行'</pre>
+<p>不传 <code>re.DOTALL</code> 时，<code>.*</code> 在第一行末尾就停；传了之后，它把两行一起匹配，<code>repr()</code> 会把其中的换行显示成 <code>\n</code>。</p>
+<p>边界说明：对末尾带一个换行的 <code>'12345\n'</code>，<code>^\d{5}$</code> 也会返回匹配；<code>\d</code> 还会匹配 <code>'١٢٣٤٥'</code> 这类 Unicode 数字。本课先用它来写「看起来正好是 5 位数字」的常见模式；若要严格限定「只有一行且只有 5 个 0–9」，可写 <code>\A[0-9]{5}\Z</code>（<code>\A</code>、<code>\Z</code> 是更严格的首尾锚点，先了解即可；或者把 <code>\d</code> 配合 <code>re.ASCII</code>，并把锚点换成 <code>\A…\Z</code>）。</p>
+<article class="exercise answer-check" data-exercise="check-4" data-answers="^\d{5}$||^[0-9]{5}$||^\d\d\d\d\d$||^[0-9][0-9][0-9][0-9][0-9]$||\A[0-9]{5}\Z||\A\d{5}\Z" data-hint="开头用 ^，结尾用 $，中间用 \d 或 [0-9] 表示数字，{5} 表示重复 5 次。" data-success="答对了：^ 卡住开头，$ 卡住结尾，\d{5} 要求 5 位数字。只写 \d{5} 会连 x12345 里的一段也匹配。边界：$ 默认也接受末尾换行前的位置，\d 还含 Unicode 数字。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>补全模式：让下面循环中的 <code>12345</code> 匹配，<code>123456</code> 和 <code>x12345</code> 不匹配。按本课常见写法，用 <code>^</code>、<code>$</code> 和 5 位数字写一条「从头到尾正好 5 位数字」的模式。</h3><pre class="question-code">import re
+
+code = re.compile(r'________________')
+for text in ['12345', '123456', 'x12345']:
+    print(text, bool(code.search(text)))</pre><form class="answer-form" novalidate><input id="input-check-4" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：^\d{2}$" aria-label="填写用于匹配五位数字的正则表达式" aria-describedby="feedback-check-4"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-4" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">只填模式本身，不要带 r 和两端的引号；开头锚点和结尾锚点都要有。</p></article>
+</section>
+<section class="chapter" id="tools" aria-labelledby="h-tools"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">收进工具箱 · 约 10 分钟</p><h2 id="h-tools">找全、替换、写得可读</h2><p class="sec-dek">search() 只给第一处；findall() 交出全部，sub() 顺手替换，三个标志让模式更灵活。</p></div></header>
+<h3>findall()：一次拿到所有匹配</h3>
+<p><code>search()</code> 找到第一处就停；<code>findall()</code> 返回一个列表，里面装着所有不重叠的匹配。模式没有括号分组时，列表里是字符串：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>findall()：没有分组 → 字符串列表</span><button class="copy-btn" type="button" data-copy="#code-6">复制代码</button></figcaption><pre><code id="code-6">import re
+
+phones = re.compile(r'\d{3}-\d{3}-\d{4}')
+print(phones.findall('Cell: 415-555-9999 Work: 212-555-0000'))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">['415-555-9999', '212-555-0000']</pre>
+<p>模式里有分组时，每个匹配变成元组，装着各分组的内容——整个匹配本身不在元组里：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>findall()：有分组 → 元组列表</span><button class="copy-btn" type="button" data-copy="#code-7">复制代码</button></figcaption><pre><code id="code-7">import re
+
+parts = re.compile(r'(\d{3})-(\d{3}-\d{4})')
+print(parts.findall('Cell: 415-555-9999 Work: 212-555-0000'))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">[('415', '555-9999'), ('212', '555-0000')]</pre>
+<div class="callout callout--teal"><span class="callout-title">只有一个分组时</span><p>教材说「有分组时返回元组的列表」，那是指两个及以上分组。Python 的实际规则是：<strong>没有分组</strong> → 字符串列表；<strong>只有一个分组</strong> → 分组内容的字符串列表；<strong>两个及以上分组</strong> → 元组列表。写代码前先想清楚会拿到什么。</p></div>
+<article class="exercise quiz" data-exercise="check-5" data-hint="两个分组时，每个匹配变成元组，元组里只放各组的内容，不放整个匹配。" data-success="答对了：[('A', '12'), ('B', '345')]。两个括号各贡献一个字符串，组成一个元组。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>这段程序会显示什么？</h3><pre class="prompt-code">import re
+p = re.compile(r'([A-Z])-(\d+)')
+print(p.findall('A-12 B-345'))</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="true"><span class="opt-mark">A</span><code>[('A', '12'), ('B', '345')]</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>['A-12', 'B-345']</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>['A', 'B']</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>[('A-12', '12'), ('B-345', '345')]</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>findall()</code> 找到两处匹配。模式里有两个分组：字母和数字；所以每个匹配是 <code>('A', '12')</code> 这样的元组。整段 <code>A-12</code> 不在元组里。</p></div></article>
+<h3>sub()：找到就替换，还能引用分组</h3>
+<p><code>regex.sub(替换文本, 原文本)</code> 把每一处匹配换成新文本，返回替换后的字符串（原来的字符串不变）。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>sub()：把所有匹配换成另一段文本</span><button class="copy-btn" type="button" data-copy="#code-8">复制代码</button></figcaption><pre><code id="code-8">import re
+
+names = re.compile(r'Agent \w+')
+print(names.sub('CENSORED', 'Agent Alice gave the files to Agent Bob.'))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">CENSORED gave the files to CENSORED.</pre>
+<p>替换文本里写 <code>\1</code>、<code>\2</code>……可以引用对应分组刚匹配到的内容。比如只保留称谓后面的首字母：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>sub() 的替换文本里用 \1 引用第 1 组</span><button class="copy-btn" type="button" data-copy="#code-9">复制代码</button></figcaption><pre><code id="code-9">import re
+
+names = re.compile(r'Agent (\w)\w*')
+print(names.sub(r'\1****', 'Agent Alice told Agent Bob.'))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">A**** told B****.</pre>
+<p>在 <code>r'\1****'</code> 里，<code>\1</code> 是「第 1 组刚才匹配到的文本」；前面的 <code>r</code> 让反斜杠不被 Python 先处理掉。</p>
+<h3>三个标志：IGNORECASE、DOTALL、VERBOSE</h3>
+<p>标志是传给 <code>re.compile()</code> 的第二个参数。<code>re.IGNORECASE</code>（简写 <code>re.I</code>）忽略大小写；<code>re.DOTALL</code> 让 <code>.</code> 也匹配换行（前面已经用过）；<code>re.VERBOSE</code> 忽略模式里的空白和 <code>#</code> 注释，让你把长模式拆成多行。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>re.IGNORECASE：大小写都算匹配</span><button class="copy-btn" type="button" data-copy="#code-10">复制代码</button></figcaption><pre><code id="code-10">import re
+
+robocop = re.compile(r'robocop', re.IGNORECASE)
+print(robocop.search('RoboCop is part man, part machine.').group())</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">RoboCop</pre>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>re.VERBOSE：把模式拆成带注释的多行</span><button class="copy-btn" type="button" data-copy="#code-11">复制代码</button></figcaption><pre><code id="code-11">import re
+
+phone_regex = re.compile(r'''
+    (\d{3})    # 区号
+    -          # 第一道短横
+    (\d{3})    # 前三位
+    -          # 第二道短横
+    (\d{4})    # 后四位
+''', re.VERBOSE)
+print(phone_regex.search('415-555-4242').groups())</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">('415', '555', '4242')</pre>
+<p>多个标志用 <code>|</code> 并成一个值：<code>re.compile(r'...', re.IGNORECASE | re.DOTALL | re.VERBOSE)</code>。因为 <code>re.compile()</code> 的第二个参数只收一个值，所以要把想用的标志用 <code>|</code> 连起来。</p>
+<h3>小项目：通知文本整理器</h3>
+<p>把上面的工具放进一个程序：从一段通知里列出所有电话号码和订单号，给电话号码后七位打码，再把邮箱找出来。完整文件在 <a href="../practice/0016-regex-basics.py">practice/0016-regex-basics.py</a>。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>0016-regex-basics.py · 完整程序</span><button class="copy-btn" type="button" data-copy="#code-12">复制代码</button></figcaption><pre><code id="code-12">&quot;&quot;&quot;第 16 课示例：正则表达式入门小工具。
+
+运行：python 0016-regex-basics.py
+只用标准库 re，不需要安装任何第三方包。
+&quot;&quot;&quot;
+
+import re
+
+text = &quot;&quot;&quot;您好，请拨打 415-555-4242 或 212-555-0000。
+订单 A-12 已经发出，订单 B-345 还在路上。
+客服邮箱：Help@Example.COM，备用邮箱：ops@example.com。&quot;&quot;&quot;
+
+# 1) findall：模式里没有分组 → 得到字符串列表
+phone_regex = re.compile(r'\d{3}-\d{3}-\d{4}')
+print('全部电话：', phone_regex.findall(text))
+
+# 2) 有分组：每个匹配变成元组，可以拆开看
+phone_regex = re.compile(r'(\d{3})-(\d{3}-\d{4})')
+for area, number in phone_regex.findall(text):
+    print('区号', area, '→', number)
+
+# 3) sub 加反向引用：只保留前三位，后七位打码
+print(phone_regex.sub(r'\1-***-****', text))
+
+# 4) VERBOSE：把订单号模式拆成带注释的多行
+order_regex = re.compile(r'''
+    ([A-Z])     # 订单前缀：一个大写字母
+    -           # 短横
+    (\d+)       # 一串数字
+''', re.VERBOSE)
+for prefix, number in order_regex.findall(text):
+    print('订单', prefix, '编号', number)
+
+# 5) IGNORECASE：大小写都算邮箱
+email_regex = re.compile(r'[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,4}', re.IGNORECASE)
+print('全部邮箱：', email_regex.findall(text))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">全部电话： ['415-555-4242', '212-555-0000']
+区号 415 → 555-4242
+区号 212 → 555-0000
+您好，请拨打 415-***-**** 或 212-***-****。
+订单 A-12 已经发出，订单 B-345 还在路上。
+客服邮箱：Help@Example.COM，备用邮箱：ops@example.com。
+订单 A 编号 12
+订单 B 编号 345
+全部邮箱： ['Help@Example.COM', 'ops@example.com']</pre>
+<ol class="steps"><li><p><strong>保存并打开。</strong>新建 <code>regex_basics.py</code>，把上面的代码输入并保存；也可以直接打开<a href="../practice/0016-regex-basics.py">本课示例文件</a>。</p></li><li><p><strong>运行。</strong>在终端进入保存文件的文件夹，输入 <code>python regex_basics.py</code> 后回车；IDLE 里按 <strong>F5</strong>。</p></li><li><p><strong>核对。</strong>先看到全部电话的列表和两行区号，再看到后七位被打码的通知、两行订单号，最后是邮箱列表。逐行和上面的输出对一遍。</p></li><li><p><strong>改一处试试。</strong>把 <code>text</code> 里的 <code>415-555-4242</code> 换成 <code>415-555-1234</code>，先预测哪些输出会变，再运行核对。</p></li></ol>
+<p>本课依据：教材 §7.1–7.14（PDF 第 137–151 页）；也可以对照 <a href="https://automatetheboringstuff.com/1e/chapter7" target="_blank" rel="noopener">官方第 1 版 Chapter 7</a>。</p>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，下次见到正则不再怕</h2><p class="sec-dek">能读一条模式，也能预测它会匹配到哪一段——然后才让 re 替你跑。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>compile → search → group</b><p>import re 后，用 re.compile(r'...') 建 Regex 对象；search() 找第一处，返回 Match 或 None；group() 取整段，group(n) 取第 n 组，groups() 取所有组。</p></div><div class="recap-card"><b>量词、分类、边界</b><p>? * + {} 控制前一项出现几次；.*? 是非贪婪。\d \w \s 与 [abc]、[^abc] 描述一类字符；^ 和 $ 管住首尾（$ 默认也接受末尾换行前的位置），. 默认不匹配换行，DOTALL 可放开。</p></div><div class="recap-card"><b>findall、sub 与标志</b><p>findall() 一次找全（无分组给字符串，多分组给元组）；sub() 替换全部匹配，可用 \1 引用分组。re.I、re.DOTALL、re.VERBOSE 用 | 组合。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课是实战：把电话和邮箱的正则放进同一个提取程序，先想清步骤，再让代码替你找全。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>这一课的符号多，读慢一点没关系。哪一条模式看不出匹配边界？把它和输入文本一起记到学习笔记里，我们逐字符走一遍。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0017-regex-projects.html">下一课：正则表达式实战：提取电话和邮箱 →</a></h3><p>把这一课的模式拼起来：从一段混着电话和邮箱的文本里把它们都找全，整理成一份清单。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong>为什么 search() 返回 None 后再 .group() 会报错？.* 和 .*? 谁先停下？findall() 为什么有时给字符串、有时给元组？把代码或报错最后一行记到学习笔记里。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材第 7 章 §7.1–7.14 · PDF 第 137–151 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter7" target="_blank" rel="noopener">Chapter 7 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li><code>red-green-blue</code></li>
+<li><code>A-12 12</code></li>
+<li><code>HaHaHa</code></li>
+<li><code>^\d{5}$</code>（或 <code>^[0-9]{5}$</code>、<code>^\d\d\d\d\d$</code> 等等价写法；严格版可写 <code>\A[0-9]{5}\Z</code>）</li>
+<li><code>[('A', '12'), ('B', '345')]</code></li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>第 30 课 · 时间、日期与秒表 | Python 自动化课堂</title>
+  <meta name="description" content="程序不只会立刻往下跑：它能读系统时钟、暂停几秒、算出一百天后的日期，还能自己做一个记圈秒表。这一课把 time 与 datetime 变成你的时间工具箱。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <script src="../assets/lesson.js?v=20261220-4" defer></script>
+</head>
+<body data-lesson-id="0030-time-scheduling">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="../reference/book-map.html" aria-label="Python 自动化课堂 · 打开课程总览"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航"><a href="../reference/book-map.html">课程总览</a> <a href="0029-csv-json.html">上一课</a></nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <section class="hero" aria-labelledby="lesson-title">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Lesson 30 · 教材第 15 章 · §15.1–15.5</p>
+            <h1 id="lesson-title">让程序<br><span class="accent">看看钟，等一等</span></h1>
+            <p class="hero-deck">程序不只会立刻往下跑：它能读系统时钟、暂停几秒、算出一百天后的日期，还能自己做一个记圈秒表。这一课把 time 与 datetime 变成你的时间工具箱。</p>
+            <div class="hero-meta"><span><b>20–30</b> 分钟</span><span><b>5</b> 个即时检查</span><span><b>1</b> 个秒表项目</span></div>
+          </div>
+          <div class="hero-no" aria-hidden="true">30</div>
+        </div>
+      </section>
+      <section class="win-card" aria-label="本课成果">
+        <div><p class="eyebrow">今天带走的一个本事</p><p class="win-title">写一个会记圈的超级秒表：按回车记一圈，用两次 <code>time.time()</code> 的差报出总时间和单圈用时。</p><p>你会用 <code>time.time()</code> 读时钟、<code>time.sleep()</code> 暂停、<code>round()</code> 保留小数；再用 <code>datetime</code> 与 <code>timedelta</code> 做日期加减，并让程序等到约定时刻。</p></div>
+        <div class="win-seal" aria-hidden="true"><span><strong>本课目标</strong>会读钟<br>会计时</span></div>
+      </section>
+      <div class="lesson-layout">
+        <div class="lesson-rail">
+          <div><p class="rail-title">本课路线</p><nav class="rail-nav" aria-label="本课小节"><a href="#warmup">00　热身：CSV 与 JSON</a>
+<a href="#clock">01　时钟、暂停与秒表</a>
+<a href="#calendar">02　日期与 timedelta</a>
+<a href="#format">03　格式、解析与等待</a></nav></div>
+          <div class="progress-card" role="group" aria-label="练习进度">
+            <div class="progress-top"><span>练习进度</span><strong><span data-progress-count>0</span> / <span data-progress-total>5</span></strong></div>
+            <div class="progress-track" aria-hidden="true"><span class="progress-fill" data-progress-fill></span></div>
+            <p data-progress-hint>点击选项或提交答案；答对就点亮。可以重试。</p>
+            <div class="rail-actions"><button class="text-button" type="button" data-print>打印本课</button><button class="text-button" type="button" data-reset-progress>重置本课进度</button></div>
+          </div>
+          <p class="rail-source">主教材 · PDF 第 299 页<br><a href="https://automatetheboringstuff.com/1e/chapter15" target="_blank" rel="noopener">官方第 1 版 ↗</a></p>
+        </div>
+        <article class="lesson-body">
+<section class="chapter" id="warmup" aria-labelledby="h-warmup"><header class="sec-head"><span class="sec-no" aria-hidden="true">00</span><div><p class="eyebrow">先热身 · 约 2 分钟</p><h2 id="h-warmup">上一课的 CSV 与 JSON，还认得吗</h2><p class="sec-dek">正式看钟之前，先用一道小题把第 29 课叫回来：数据从 JSON 字符串进到 Python 里，要用对函数。</p></div></header>
+<p>上一课《CSV、JSON 与 API 数据》里，JSON 很适合保存带名字的字段：花括号表示对象，冒号两边是“键: 值”；很多 API 也会把数据作为 JSON 字符串返回。下面这段文字要变成 Python 字典，还得先“解析”一下。</p>
+<article class="exercise quiz" data-exercise="check-1" data-hint="我们要把字符串读进 Python；loads 末尾的 s 可以记成 string。dump 和 dumps 的方向相反。" data-success="答对了：json.loads(text) 把 JSON 字符串解析成 Python 字典，data 里的 days 就是 3。"><div class="exercise-top"><span class="exercise-label">前置回顾 · 1</span><span class="exercise-state">待尝试</span></div><h3>要把这段 JSON <strong>字符串</strong>变成 Python 字典，<code>json.</code> 后面应接哪个函数？</h3><pre class="prompt-code">import json
+
+text = '{&quot;city&quot;: &quot;成都&quot;, &quot;days&quot;: 3}'
+data = json.______(text)
+print(data[&quot;days&quot;])</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>dump</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>dumps</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">C</span><code>loads</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>load</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>json.loads(text)</code> 把字符串解析成 Python 对象；<code>json.load()</code> 读的是文件对象，<code>json.dumps()</code> 和 <code>json.dump()</code> 则把对象写成 JSON 字符串或写进文件。这里 text 是字符串，所以用 <code>loads</code>，最后打印 3。</p></div></article>
+<p>如果这题只能靠猜，先回看 <a href="0029-csv-json.html">上一课：CSV、JSON 与 API 数据</a>，确认 <code>load</code> 与 <code>loads</code> 的区别再继续。</p>
+</section>
+<section class="chapter" id="clock" aria-labelledby="h-clock"><header class="sec-head"><span class="sec-no" aria-hidden="true">01</span><div><p class="eyebrow">读时钟与计时 · 约 9 分钟</p><h2 id="h-clock">先看钟，再让程序等一等</h2><p class="sec-dek">time.time() 给出一串不断变大的秒数，两次相减就是经过的时间；time.sleep() 让程序停住一会儿。</p></div></header>
+<p class="lead">程序里的“等一等”“看看过了多久”，都从系统时钟开始。<code>time</code> 模块给你两件基本工具：读时间的 <code>time.time()</code> 和暂停的 <code>time.sleep()</code>。</p>
+<p>先 <code>import time</code>。<code>time.time()</code> 返回从 <strong>Unix 纪元</strong>（1970 年 1 月 1 日 0 时 0 分 0 秒，UTC）到此刻经过的秒数，是一个浮点数；这个数叫作 Unix 纪元时间戳。它很大，而且每次调用都会变。人不好直接读，但两次调用相减就很有用：差值正是两次调用之间经过的秒数。<span class="source-ref">教材 §15.1.1 · PDF 第 299–300 页</span></p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>看两次钟：中间睡 1.2 秒</span><button class="copy-btn" type="button" data-copy="#code-1">复制代码</button></figcaption><pre><code id="code-1">import time
+
+start = time.time()
+time.sleep(1.2)
+end = time.time()
+
+print('经过约', round(end - start, 2), '秒')</code></pre></figure>
+<p>本机实测这一次显示 <code>经过约 1.2 秒</code>：<code>end - start</code> 约等于 1.2，<code>round(..., 2)</code> 把它收到两位小数。再运行一次，末尾小数可能略有不同，这是正常的计时误差。</p>
+<p><code>time.sleep(秒数)</code> 让当前线程暂停，传入 1.2 就停约 1.2 秒，可以写小数；在这段时间里，当前线程的下一行只能等着。它没有需要保存的返回值。</p>
+<div class="callout callout--teal"><span class="callout-title">为什么有时把 sleep(30) 拆成 30 次 sleep(1)？</span><p>教材提醒：在 IDLE 里按下 Ctrl-C，可能要等当前那一次 <code>time.sleep()</code> 结束才抛出 KeyboardInterrupt。把长等待拆成许多次 <code>time.sleep(1)</code>，中断会更灵敏。也要记住：<code>sleep()</code> 停的是当前线程，不是整台电脑。</p></div>
+<p><code>round(数字, 小数位数)</code> 是 Python 内置的舍入函数，用来让浮点数更好看；第二个参数省略时，它舍入到最接近的整数。它返回新值，不会修改原来的变量。<span class="source-ref">教材 §15.2 · PDF 第 301–302 页</span></p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>round()：保留两位、一位，或不给位数</span><button class="copy-btn" type="button" data-copy="#code-2">复制代码</button></figcaption><pre><code id="code-2">print(round(12.6789, 2))
+print(round(12.6789, 1))
+print(round(12.6789))</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">12.68
+12.7
+13</pre>
+<p>一个小边界：恰好落在正中间时，Python 采用“向偶数舍入”，所以 <code>round(2.5)</code> 是 <code>2</code>，<code>round(3.5)</code> 是 <code>4</code>。知道有这个现象就好，别被它吓到。</p>
+<article class="exercise answer-check" data-exercise="check-2" data-answers="end - start, 2||(end - start), 2" data-hint="先用 end - start 算出经过的秒数，再在逗号后面写要保留的小数位数 2。" data-success="正确。end - start 是经过的秒数，round(..., 2) 把它保留两位小数，打印出来约 1.2 秒。"><div class="exercise-top"><span class="exercise-label">即时检查 · 2</span><span class="exercise-state">待尝试</span></div><h3>补全 <code>round()</code> 括号里的内容：用两次 <code>time.time()</code> 的差，算出经过的秒数并保留两位小数。</h3><pre class="question-code">import time
+
+start = time.time()
+time.sleep(1.2)
+end = time.time()
+
+print(round(________________))</pre><form class="answer-form" novalidate><input id="input-check-2" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="填写 round() 括号里的内容" aria-label="补全计算经过秒数并保留两位小数的 round 调用" aria-describedby="feedback-check-2"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-2" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">只填横线部分：一个减法表达式、一个英文逗号、数字 2。</p></article>
+<h3 id="stopwatch">小项目：超级秒表</h3>
+<p>把刚才的三样工具合起来：按下回车开始，之后每按一次回车记一圈，屏幕打印圈数、总时间和这一圈的时间；按 Ctrl-C 结束。<span class="source-ref">教材 §15.3 · PDF 第 302–304 页</span></p>
+<p>开始前先向用户解释玩法，再用 <code>input()</code> 等第一次回车。把等待过程放进 <code>try</code> 里：按 Ctrl-C 时会产生 <code>KeyboardInterrupt</code>，程序跳到 <code>except</code> 打印收尾语，而不是带着报错崩溃。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>0030-time-scheduling.py · 超级秒表（完整程序）</span><button class="copy-btn" type="button" data-copy="#code-3">复制代码</button></figcaption><pre><code id="code-3"># 超级秒表：按回车开始，之后每按一次回车记一圈，按 Ctrl-C 结束。
+import time
+
+print('按回车开始；之后每按一次回车记一圈；按 Ctrl-C 结束。')
+input()
+
+start = time.time()
+last = start
+lap = 1
+
+try:
+    while True:
+        input()
+        now = time.time()
+        lap_time = round(now - last, 2)
+        total_time = round(now - start, 2)
+        print('Lap #' + str(lap) + ': ' + str(total_time) + ' (' + str(lap_time) + ')')
+        lap = lap + 1
+        last = now
+except (KeyboardInterrupt, EOFError):
+    print()
+    print('Done.')</code></pre></figure>
+<p>第一次回车后，<code>start</code> 记下起点，<code>last</code> 也等于起点，<code>lap</code> 是圈数。之后每按一次回车：<code>now</code> 是此刻，<code>now - last</code> 是单圈用时，<code>now - start</code> 是总用时；打印后把 <code>last</code> 改成 <code>now</code>，下一圈就从这里开始。</p>
+<p><code>except (KeyboardInterrupt, EOFError)</code> 同时接住两种收尾信号：Ctrl-C 产生 <code>KeyboardInterrupt</code>；输入流结束时（例如我们用管道把回车喂给程序）会让 <code>input()</code> 抛出 <code>EOFError</code>。接住它，秒表就能体面地打印 <code>Done.</code> 并退出。</p>
+<ol class="steps"><li><p>打开或复制 <a href="../practice/0030-time-scheduling.py">0030-time-scheduling.py</a>。在终端进入 practice 文件夹，输入 <code>python 0030-time-scheduling.py</code>，回车运行。</p></li><li><p>先按一次回车启动秒表；过几秒再按一次，就会多出一行 <code>Lap</code>。</p></li><li><p>再等一会儿、再按几次，看看总用时是不是在增加，而单圈用时只计算两次回车之间。</p></li><li><p>按 <code>Ctrl-C</code>（或让输入流结束）就会看到空白行和 <code>Done.</code>，程序结束。</p></li></ol>
+<p>用管道自动测试时，我们依次隔 0.35 秒、0.2 秒喂了两次回车，实际得到：</p>
+<pre class="term" role="group" aria-label="运行输出">Lap #1: 0.35 (0.35)
+Lap #2: 0.55 (0.2)
+
+Done.</pre>
+<p><code>lap = lap + 1</code> 让圈数递增，<code>last = now</code> 为下一圈重置起点——这两行都别漏。你屏幕上的数字会随按键快慢而不同，只要总用时是累计的、单圈用时只算最近一段就对了。</p>
+</section>
+<section class="chapter" id="calendar" aria-labelledby="h-calendar"><header class="sec-head"><span class="sec-no" aria-hidden="true">02</span><div><p class="eyebrow">日历上的算术 · 约 7 分钟</p><h2 id="h-calendar">datetime 记时刻，timedelta 记长度</h2><p class="sec-dek">“现在是什么时刻”和“过了多久”是两类值。分开表示后，日期加减、比较和跨月跨年都交给 Python。</p></div></header>
+<p class="lead"><code>time.time()</code> 的秒数适合计时，却不适合直接对人说“10 月 1 日 9 点半”。要表示日历上的某个时刻，用 <code>datetime</code> 模块里的 <code>datetime</code> 对象；要表示一段长度，用 <code>timedelta</code> 对象。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>创建 datetime，读取它的属性</span><button class="copy-btn" type="button" data-copy="#code-4">复制代码</button></figcaption><pre><code id="code-4">import datetime
+
+now = datetime.datetime.now()
+print(now)
+print(now.year, now.month, now.day)
+
+meeting = datetime.datetime(2026, 10, 1, 9, 30)
+print(meeting)
+print(meeting.hour, meeting.minute)</code></pre></figure>
+<p>为了用 <code>datetime</code>，要写 <code>import datetime</code>，再写 <code>datetime.datetime</code>：前一个是模块名，后一个是类名。<code>datetime.datetime.now()</code> 按你电脑的时钟和时区返回此刻，打印出来是“年-月-日 时:分:秒.微秒”的样子，每次运行都不同。手动写 <code>datetime.datetime(2026, 10, 1, 9, 30)</code> 可以创建指定时刻，没写的时、分、秒默认为 0；这个例子会显示 <code>2026-10-01 09:30:00</code>，最后一行打印 <code>9 30</code>。<span class="source-ref">教材 §15.4 · PDF 第 304–305 页</span></p>
+<p>日期还能比较大小：更晚的 <code>datetime</code> 算作“更大”，所以 <code>&lt;</code>、<code>&gt;</code>、<code>==</code> 都能用。<code>datetime.datetime.fromtimestamp(秒数)</code> 则把 Unix 纪元时间戳转成本地时区的 <code>datetime</code> 对象；不同时区的显示会不同。</p>
+<p><code>datetime.timedelta(...)</code> 表示一段时间。它接受的关键字参数有 <code>weeks</code>、<code>days</code>、<code>hours</code>、<code>minutes</code>、<code>seconds</code>、<code>milliseconds</code>、<code>microseconds</code>；<strong>没有</strong> <code>months</code> 或 <code>years</code>，因为每个月的天数、每年的天数并不固定。<code>total_seconds()</code> 返回这段长度合计多少秒。<span class="source-ref">教材 §15.4.1 · PDF 第 305–306 页</span></p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>datetime 加 timedelta：跨月自动进位</span><button class="copy-btn" type="button" data-copy="#code-5">复制代码</button></figcaption><pre><code id="code-5">import datetime
+
+start = datetime.datetime(2026, 10, 31, 23, 30)
+later = start + datetime.timedelta(hours=1)
+print(later)
+
+delta = datetime.timedelta(days=2, hours=3)
+print(delta.total_seconds())</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">2026-11-01 00:30:00
+183600.0</pre>
+<p>10 月 31 日 23:30 加 1 小时，Python 自动进位成 11 月 1 日 00:30，不用你记每个月有几天。<code>datetime</code> 加或减 <code>timedelta</code> 会得到新的 <code>datetime</code>，原对象不会被改动；<code>timedelta</code> 之间也能相加减，还能乘以整数。</p>
+<div class="table-wrap"><table><caption>表 1 · 三种时间值（教材 §15.5 的回顾）</caption><thead><tr><th>值</th><th>表示什么</th><th>怎样得到</th></tr></thead><tbody><tr><td>Unix 纪元时间戳</td><td>从 1970-01-01 00:00 UTC 起经过的秒数（浮点数）</td><td><code>time.time()</code></td></tr>
+<tr><td><code>datetime</code> 对象</td><td>日历上的一个具体时刻</td><td><code>datetime.datetime.now()</code></td></tr>
+<tr><td><code>timedelta</code> 对象</td><td>一段长度，不是某个时刻</td><td><code>datetime.timedelta(hours=1)</code></td></tr></tbody></table></div>
+<article class="exercise quiz" data-exercise="check-3" data-hint="timedelta(hours=1) 是加 1 小时，不是加 1 分钟；跨过午夜时日期也会跟着进位。" data-success="答对了：23:30 再加 1 小时就是次日 00:30，跨年也会自动进位。"><div class="exercise-top"><span class="exercise-label">即时检查 · 3</span><span class="exercise-state">待尝试</span></div><h3>这段程序会打印什么？</h3><pre class="prompt-code">import datetime
+
+dt = datetime.datetime(2026, 12, 31, 23, 30)
+print(dt + datetime.timedelta(hours=1))</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>2026-12-31 23:31:00</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">B</span><code>2027-01-01 00:30:00</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>2027-01-01 23:30:00</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">D</span><code>2026-12-31 00:30:00</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p><code>datetime.timedelta(hours=1)</code> 表示 1 小时。2026 年 12 月 31 日 23:30 加 1 小时，跨过午夜也跨过了一年，得到 <code>2027-01-01 00:30:00</code>。日历进位由 Python 处理。</p></div></article>
+</section>
+<section class="chapter" id="format" aria-labelledby="h-format"><header class="sec-head"><span class="sec-no" aria-hidden="true">03</span><div><p class="eyebrow">格式化、解析与等待 · 约 8 分钟</p><h2 id="h-format">把时刻写成文字，再等它到来</h2><p class="sec-dek">strftime 把 datetime 变成想要的字符串，strptime 反过来把文字读成 datetime；有了可比较的时刻，就能让程序一直等到约定时间。</p></div></header>
+<p class="lead"><code>datetime</code> 对象默认打印成 <code>2026-05-01 09:30:00</code>，但你可能想要 <code>2026-05-01 09:30</code> 或 <code>2026-05-01T09:30</code>。<code>strftime()</code> 负责“格式化”：把时刻写成文字；<code>strptime()</code> 负责“解析”：把文字读回时刻。</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>format 与 parse：一来一回</span><button class="copy-btn" type="button" data-copy="#code-6">复制代码</button></figcaption><pre><code id="code-6">import datetime
+
+dt = datetime.datetime(2026, 5, 1, 9, 30, 0)
+text = dt.strftime('%Y-%m-%d %H:%M')
+print(text)
+
+back = datetime.datetime.strptime(text, '%Y-%m-%d %H:%M')
+print(back)
+print(dt == back)</code></pre></figure>
+<pre class="term" role="group" aria-label="运行输出">2026-05-01 09:30
+2026-05-01 09:30:00
+True</pre>
+<p><code>strftime()</code> 是 <code>datetime</code> 对象的方法，写成 <code>dt.strftime(格式)</code>，名字里的 f 表示 format。<code>strptime()</code> 是 <code>datetime.datetime</code> 的类方法，写成 <code>datetime.datetime.strptime(文字, 格式)</code>，名字里的 p 表示 parse。两者使用同一套以 <code>%</code> 开头的格式指令。<span class="source-ref">教材 §15.4.3–15.4.4 · PDF 第 307–308 页</span></p>
+<div class="table-wrap"><table><caption>表 2 · 常用指令（完整表见教材表 15-1，PDF 第 307 页）</caption><thead><tr><th>指令</th><th>含义</th></tr></thead><tbody><tr><td><code>%Y</code> / <code>%y</code></td><td>四位年份（如 2026）/ 两位年份（如 26）</td></tr>
+<tr><td><code>%m</code> / <code>%d</code></td><td>月份（01–12）/ 月内日期（01–31）</td></tr>
+<tr><td><code>%H</code> / <code>%I</code></td><td>24 小时制小时（00–23）/ 12 小时制小时（01–12）</td></tr>
+<tr><td><code>%M</code> / <code>%S</code></td><td>分钟（00–59）/ 秒（00–59）</td></tr>
+<tr><td><code>%B</code> / <code>%b</code></td><td>月份全名 / 缩写（随系统区域设置变化）</td></tr>
+<tr><td><code>%A</code> / <code>%a</code></td><td>星期全名 / 缩写（随系统区域设置变化）</td></tr>
+<tr><td><code>%j</code> / <code>%w</code></td><td>一年中的第几天（001–366）/ 星期几（0 是周日，6 是周六）</td></tr>
+<tr><td><code>%p</code> / <code>%%</code></td><td>AM 或 PM（随区域设置）/ 一个百分号</td></tr></tbody></table></div>
+<div class="callout"><span class="callout-title">大小写别混，普通字符原样留着</span><p><code>%m</code> 是月份，<code>%M</code> 是分钟；<code>%H</code> 是 24 小时制，<code>%I</code> 是 12 小时制。格式中的斜杠、冒号、空格、<code>T</code> 等普通字符会原样输出；带英文名称或 AM/PM 的指令会随系统区域设置变化。本课的检查只用数字指令。</p></div>
+<p>反方向，<code>datetime.datetime.strptime(文字, 格式)</code> 会按格式读取文字。字符串里的分隔符和顺序必须和格式对得上：<code>'2026/05/01'</code> 配 <code>'%Y-%m-%d'</code>，会因为斜杠对不上连字符而抛出 <code>ValueError</code>。没有在格式里出现的时、分、秒默认为 0。</p>
+<article class="exercise answer-check" data-exercise="check-4" data-answers="'%Y-%m-%dT%H:%M'||&quot;%Y-%m-%dT%H:%M&quot;" data-hint="年 %Y、月 %m、日 %d 用连字符连接；%H 是 24 小时制小时，%M 是分钟；字母 T 原样保留，最后要带引号。" data-success="正确。输出依次是 2026、-、05、-、01、T、09、:、30，正是 2026-05-01T09:30。"><div class="exercise-top"><span class="exercise-label">即时检查 · 4</span><span class="exercise-state">待尝试</span></div><h3>要让 <code>dt.strftime(____)</code> 输出 <code>2026-05-01T09:30</code>，括号里应填什么？</h3><pre class="question-code">import datetime
+
+dt = datetime.datetime(2026, 5, 1, 9, 30)
+print(dt.strftime(________________))</pre><form class="answer-form" novalidate><input id="input-check-4" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="填写带引号的格式字符串" aria-label="填写 strftime 的格式字符串参数" aria-describedby="feedback-check-4"><button class="btn" type="submit">检查答案</button></form><p class="answer-feedback" id="feedback-check-4" data-quiz-feedback aria-live="polite">先自己写，再检查。</p><p class="exercise-hint">括号里是一个字符串参数，所以两侧要带引号（单引号或双引号都行）。</p></article>
+<p>最后，怎么让程序等到某个时刻？<code>datetime</code> 对象可以比较大小。先设一个目标 <code>target</code>，只要现在还没到，就循环并 <code>time.sleep(1)</code>：</p>
+<figure class="code-card"><figcaption class="code-cap"><span><span class="dot"></span>等 5 秒：先算目标时刻，再每秒看一次钟</span><button class="copy-btn" type="button" data-copy="#code-7">复制代码</button></figcaption><pre><code id="code-7">import datetime
+import time
+
+target = datetime.datetime.now() + datetime.timedelta(seconds=5)
+while datetime.datetime.now() &lt; target:
+    time.sleep(1)
+
+print('五秒到，继续！')</code></pre></figure>
+<p>这里 <code>datetime.datetime.now() + datetime.timedelta(seconds=5)</code> 给出 5 秒后的目标。循环每轮比较一次“现在”和 <code>target</code>：还没到就睡 1 秒再比较，到了就退出。把目标换成 <code>datetime.datetime(2030, 1, 1, 0, 0, 0)</code> 就能等到固定日期；如果目标已经过去，<code>while</code> 一次也不执行，程序会立刻继续。本机实测这组代码约 5 秒后打印“五秒到，继续！”。<code>sleep(1)</code> 让等待期间几乎不占 CPU，但在它等待时整个程序会停在这里——下一课会用多线程解决“干等”的问题。<span class="source-ref">教材 §15.4.2 · PDF 第 306–307 页</span></p>
+<article class="exercise quiz" data-exercise="check-5" data-hint="仔细看：字符串用斜杠 / 分隔，格式里却写的是连字符 -；strptime 要求分隔符一致。" data-success="答对了：格式对不上，strptime 抛出 ValueError，程序不会走到 print。"><div class="exercise-top"><span class="exercise-label">即时检查 · 5</span><span class="exercise-state">待尝试</span></div><h3>运行这段程序，会发生什么？</h3><pre class="prompt-code">import datetime
+
+dt = datetime.datetime.strptime('2026/05/01', '%Y-%m-%d')
+print(dt)</pre><div class="options" role="group" aria-label="选择答案"><button class="opt" type="button" data-correct="false"><span class="opt-mark">A</span><code>2026-05-01 00:00:00</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">B</span><code>None</code></button>
+<button class="opt" type="button" data-correct="false"><span class="opt-mark">C</span><code>2026-05-01</code></button>
+<button class="opt" type="button" data-correct="true"><span class="opt-mark">D</span><code>ValueError</code></button></div><p class="quiz-feedback" data-quiz-feedback aria-live="polite">选一个答案。</p><div class="quiz-explanation" hidden><p>输入是 <code>'2026/05/01'</code>，格式却是 <code>'%Y-%m-%d'</code>。分隔符不一致时 <code>strptime()</code> 会抛出 <code>ValueError</code>；写成 <code>'%Y/%m/%d'</code> 才对得上。</p></div></article>
+</section>
+          <section class="chapter" id="wrap" aria-labelledby="h-wrap">
+            <header class="sec-head"><span class="sec-no" aria-hidden="true">★</span><div><p class="eyebrow">收束 · 约 3 分钟</p><h2 id="h-wrap">带走三件事，节奏由你定</h2><p class="sec-dek">读钟、暂停、做日历加减、格式化、等到目标时刻——这些是下一课让程序“同时做几件事”的时间基础。</p></div></header>
+            <div class="recap-grid"><div class="recap-card"><b>time.time() 与 sleep()</b><p><code>time.time()</code> 返回 Unix 纪元到现在的秒数，两次相减就是经过的时间；<code>time.sleep(秒数)</code> 让当前线程暂停。</p></div><div class="recap-card"><b>时刻与时长</b><p><code>datetime</code> 是某个时刻，<code>timedelta</code> 是一段长度。加减会自动处理跨日、跨月、跨年；<code>timedelta</code> 没有月和年参数。</p></div><div class="recap-card"><b>格式化、解析与等待</b><p><code>strftime()</code> 把 datetime 写成字符串，<code>strptime()</code> 把字符串读成 datetime；格式和文字要对得上。用 <code>while</code> 比较现在与目标，就能等到约定时刻。</p></div></div>
+            <div class="callout callout--plain"><span class="callout-title">下一步</span><p>下一课「多线程、外部程序与计划任务」会把等待放进新线程，还会从 Python 启动别的程序。现在先把秒表跑一遍，带着手感过去。</p></div>
+            <section class="leave-note" id="leave" aria-labelledby="leave-title"><div><p class="eyebrow">按你的节奏</p><h3 id="leave-title">随时推进，也可以随时提问</h3><p>本课不设打卡，按自己的节奏学就好。若秒表数字、日期格式或 <code>ValueError</code> 让你卡住，把代码或报错最后一行记到学习笔记里。</p></div><div class="leave-stamp" aria-hidden="true">继续<br>学习</div></section>
+            <div class="next-step"><span class="next-arrow" aria-hidden="true">→</span><div><h3><a href="0031-threads-processes.html">下一课：多线程、外部程序与计划任务 →</a></h3><p>程序等待时会挡住后面的代码。下一课让多个线程同时工作，还能从 Python 启动别的程序，并了解交给操作系统的计划任务。</p></div></div>
+            <div class="ask-note"><strong>可以带着这些问题继续想：</strong><code>round(end - start, 2)</code> 的括号为什么这样放？<code>%m</code> 和 <code>%M</code> 总混怎么办？<code>strptime</code> 为什么报 ValueError？把代码或报错最后一行记到学习笔记里，再只看一处。</div>
+            <div class="source-list" role="group" aria-label="本课来源与延伸"><p><strong>本课依据</strong>　<span class="source-ref">教材 §15.1–15.5 · PDF 第 299–309 页</span> · <a href="https://automatetheboringstuff.com/1e/chapter15" target="_blank" rel="noopener">Chapter 15 · 官方第 1 版</a></p><p><strong>拿来核对</strong>　<a href="../reference/book-map.html">课程总览</a></p></div>
+            <section class="print-only" aria-label="打印用参考答案"><h2>参考答案与解释</h2><ol><li>C · <code>loads</code>：<code>json.loads(text)</code> 把字符串读成字典，打印 <code>3</code>。</li>
+<li><code>end - start, 2</code>（外层 <code>round(</code> 和 <code>)</code> 已经写好；等价写法 <code>(end - start), 2</code>）。</li>
+<li>B · <code>2027-01-01 00:30:00</code></li>
+<li><code>'%Y-%m-%dT%H:%M'</code>（双引号也可以）。</li>
+<li>D · <code>ValueError</code>：格式字符串里的分隔符要和输入字符串一致。</li></ol></section>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 以《Python 编程快速上手——让繁琐工作自动化》为主线</p><p>每次 20–30 分钟，一个小技能，一次可验证的进步。</p></div><div><p><a href="../reference/book-map.html">课程总览</a></p><p><a href="#main">回到正文 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

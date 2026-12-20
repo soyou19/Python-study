@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 1 章 · Python 基础速查 | Python 自动化课堂</title>
+  <meta name="description" content="《Python 编程快速上手》第 1 章速查：表达式、数学操作符、变量、字符串、input()、len() 和类型转换。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="book-map.html"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航">
+        <a href="book-map.html">全书地图</a>
+        <a href="control-flow-cheatsheet.html">第 2 章速查</a>
+        <a href="python-basics-cheatsheet.html" aria-current="page">第 1 章速查</a>
+        <a href="../lessons/0001-expressions-variables-print.html">第 01 课</a>
+        <a href="../lessons/0002-input-len-conversion.html">第 02 课</a>
+        <a href="../lessons/0003-conditions-and-if.html">第 03 课</a>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <header class="ref-hero">
+        <p class="eyebrow">Reference 02 · 第 1 章 · PDF 第 28–41 页</p>
+        <h1>Python 基础<br>一页速查</h1>
+        <p class="ref-dek">忘了语法时，先看这一页。它只保留第 1 章最常用的写法；真正学会，还得合上它做一次练习。</p>
+        <div class="ref-meta"><span class="pill">表达式</span><span class="pill">变量与数据类型</span><span class="pill">print() / input() / len()</span><span class="pill">类型转换</span></div>
+      </header>
+      <div class="ref-body">
+        <div class="cheat-grid">
+          <section class="cheat-card" aria-labelledby="cheat-expression">
+            <span class="cheat-tag">01 · EXPRESSION</span>
+            <h2 id="cheat-expression">表达式：化成一个值</h2>
+            <p><strong>值 + 操作符 → 一个值。</strong>单个值也是表达式。交互式环境里的 <code>&gt;&gt;&gt;</code> 不是代码的一部分。</p>
+            <pre><span class="prompt">&gt;&gt;&gt; </span>2 + 3 * 4
+14
+<span class="prompt">&gt;&gt;&gt; </span>(2 + 3) * 4
+20</pre>
+            <div class="cheat-callout"><strong>顺序：</strong><code>**</code> 最先；然后从左到右算 <code>* / // %</code>；最后从左到右算 <code>+ -</code>。括号可以改变顺序。</div>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="cheat-vars">
+            <span class="cheat-tag">02 · VARIABLE</span>
+            <h2 id="cheat-vars">变量：带名字的盒子</h2>
+            <p><strong><code>=</code> 是赋值，不是数学里的“等于”。</strong>Python 先算右边，再把结果存进左边的变量。再次赋值会覆盖旧值。</p>
+            <pre>score = 10
+score = score + 5
+print(score)   # 15</pre>
+            <div class="cheat-callout"><strong>变量名规则：</strong>本课先约定用英文字母、数字、下划线 <code>_</code>，不能以数字开头，也不能用关键字（如 <code>if</code>）。区分大小写。合法：<code>water</code>、<code>total_cost</code>、<code>budget2</code>。不合法：<code>2budget</code>、<code>total cost</code>、<code>total-cost</code>。Python 3 也允许部分 Unicode 字母作名字，初学先不混用。</div>
+          </section>
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="cheat-ops">
+            <span class="cheat-tag">03 · ARITHMETIC</span>
+            <h2 id="cheat-ops">七个数学操作符</h2>
+            <div class="table-wrap" style="margin-top:.75rem">
+              <table class="cheat-table">
+                <thead><tr><th>优先级（高 → 低）</th><th>操作符</th><th>作用</th><th>例子 → 结果</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td><code>**</code></td><td>乘方</td><td><code>2 ** 8</code> → <code>256</code></td></tr>
+                  <tr><td>2</td><td><code>*</code>　<code>/</code>　<code>//</code>　<code>%</code></td><td>乘；普通除；整除；取余</td><td><code>23 / 7</code> → <code>3.285…</code>　<code>23 // 7</code> → <code>3</code>　<code>23 % 7</code> → <code>2</code></td></tr>
+                  <tr><td>3</td><td><code>+</code>　<code>-</code></td><td>加；减</td><td><code>2 + 2</code> → <code>4</code>　<code>5 - 2</code> → <code>3</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="small muted"><code>**</code> 最高；连续乘方从右到左（<code>2 ** 3 ** 2</code> 为 512）。<code>* / // %</code> 同级，从左到右；<code>+ -</code> 同级，从左到右；括号最优先。对整数做 <code>/</code> 总返回 float（<code>4 / 2</code> → <code>2.0</code>）；<code>//</code> 是向下取整的商（<code>-23 // 7</code> → <code>-4</code>）。</p>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="cheat-types">
+            <span class="cheat-tag">04 · TYPES</span>
+            <h2 id="cheat-types">三种最常见的值</h2>
+            <div class="table-wrap" style="margin:.75rem 0 0"><table class="cheat-table"><thead><tr><th>类型</th><th>写法</th><th>例子</th></tr></thead><tbody>
+              <tr><td><strong>整型</strong> <code>int</code></td><td>整数，不带引号</td><td><code>50</code>　<code>-3</code>　<code>0</code></td></tr>
+              <tr><td><strong>浮点型</strong> <code>float</code></td><td>带小数点，不带引号</td><td><code>12.5</code>　<code>50.0</code></td></tr>
+              <tr><td><strong>字符串</strong> <code>str</code></td><td>文本，放在引号里</td><td><code>'50'</code>　<code>'hello'</code></td></tr>
+            </tbody></table></div>
+            <div class="cheat-callout"><strong>别把文本当数字：</strong><code>50</code> 可以计算，<code>'50'</code> 是字符串。直接用 <code>==</code> 比较时，<code>42 == '42'</code> 得到 <code>False</code>，而 <code>42 == 42.0</code> 得到 <code>True</code>。</div>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="cheat-strings">
+            <span class="cheat-tag">05 · STRINGS</span>
+            <h2 id="cheat-strings">字符串：拼接与重复</h2>
+            <pre><span class="prompt">&gt;&gt;&gt; </span>'Alice' + 'Bob'
+'AliceBob'
+<span class="prompt">&gt;&gt;&gt; </span>'Alice' * 5
+'AliceAliceAliceAliceAlice'</pre>
+            <ul><li><code>+</code> 用在两个字符串上：把文本接起来。</li><li><code>*</code> 用在一个字符串和一个整数上：把文本重复若干次。</li><li>字符串不能直接和数字相加；需要先用 <code>str()</code> 把数字变成文本。</li></ul>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="cheat-io">
+            <span class="cheat-tag">06 · INPUT &amp; OUTPUT</span>
+            <h2 id="cheat-io">屏幕与键盘</h2>
+            <div class="table-wrap" style="margin:.75rem 0"><table class="cheat-table"><thead><tr><th>函数</th><th>做什么</th></tr></thead><tbody>
+              <tr><td><code>print(值)</code></td><td>把值显示在屏幕上；字符串的引号不会打印出来。</td></tr>
+              <tr><td><code>input()</code></td><td>等用户输入并按回车，<strong>总是返回字符串</strong>。</td></tr>
+              <tr><td><code>len(文本)</code></td><td>返回文本中的字符个数；<code>len('')</code> 是 <code>0</code>。</td></tr>
+            </tbody></table></div>
+            <pre>myName = input()
+print('Hello, ' + myName)
+print(len(myName))</pre>
+            <p class="small muted">在交互式环境里直接输入 <code>'50'</code>，回显会带引号；用 <code>print('50')</code> 输出时只看到 <code>50</code>。引号是写法，不是打印内容。</p>
+          </section>
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="cheat-convert">
+            <span class="cheat-tag">07 · CONVERT</span>
+            <h2 id="cheat-convert">类型转换：拼消息先转文本，做运算先转数字</h2>
+            <div class="table-wrap" style="margin-top:.75rem"><table class="cheat-table"><thead><tr><th>写法</th><th>结果</th><th>提醒</th></tr></thead><tbody>
+              <tr><td><code>str(29)</code></td><td><code>'29'</code></td><td>把数字变成文本，方便用 <code>+</code> 拼消息。</td></tr>
+              <tr><td><code>int('42')</code></td><td><code>42</code></td><td>把整数字符串变成整数。<code>int('99.99')</code> 会报错，应先用 <code>float()</code>。</td></tr>
+              <tr><td><code>float('3.14')</code></td><td><code>3.14</code></td><td>把带小数点的字符串变成浮点数；<code>float(10)</code> 得到 <code>10.0</code>。</td></tr>
+              <tr><td><code>int(1.99)</code></td><td><code>1</code></td><td>只取整数部分，<strong>不是四舍五入</strong>。</td></tr>
+            </tbody></table></div>
+            <pre><span class="comment"># 从 input() 拿到的一定是字符串；要加 1，先变整数</span>
+myAge = input()                         <span class="comment"># 用户输入 4 → myAge 是 '4'</span>
+print('You will be ' + str(int(myAge) + 1) + ' in a year.')</pre>
+            <p><strong>从里往外读：</strong><code>int(myAge)</code> 把 <code>'4'</code> 变成 <code>4</code>；<code>+ 1</code> 得到 <code>5</code>；<code>str(...)</code> 把 <code>5</code> 变回 <code>'5'</code>；最后才能和两边文字拼接。</p>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="cheat-errors">
+            <span class="cheat-tag">08 · ERRORS</span>
+            <h2 id="cheat-errors">报错时，先读最后一行</h2>
+            <ul>
+              <li><code>SyntaxError</code>：语法不合规则。常见是漏引号、漏括号，或混入中文标点。</li>
+              <li><code>NameError</code>：用了还没赋值或拼错的名字。</li>
+              <li><code>TypeError</code>：类型不匹配，比如字符串 <code>'Alice'</code> 直接加整数 <code>42</code>。</li>
+              <li><code>ValueError</code>：值的格式不对，比如 <code>int('twelve')</code>。</li>
+            </ul>
+            <div class="cheat-callout">出错不会弄坏电脑。把<strong>完整错误信息的最后一行</strong>、相关代码和你想做的事放在一起看，比只盯“错了”有用得多。</div>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="cheat-change">
+            <span class="cheat-tag">09 · ONE SMALL PROGRAM</span>
+            <h2 id="cheat-change">五行找零程序</h2>
+            <pre>budget = 50
+breakfast = 12.5
+water = 3
+change = budget - breakfast - water
+print(change)   # 34.5</pre>
+            <p>把 <code>water</code> 改成 <code>4</code>，再运行一次，屏幕会显示 <code>33.5</code>。改数据，不改计算过程。</p>
+            <p><a href="../lessons/0001-expressions-variables-print.html">回到第 01 课 →</a>　<a href="../lessons/0002-input-len-conversion.html">继续第 02 课：让程序开口问你 →</a></p>
+          </section>
+        </div>
+
+        <div class="route-note"><strong>怎么用：</strong>这份速查对应第 1 章。做完第 01–02 课的检查、真正运行过示例后，再把这一页当作忘记语法时的速查，而不是替代练习。准备进入条件判断时，打开<a href="control-flow-cheatsheet.html">第 2 章速查：条件与 if</a>。</div>
+        <div class="source-list">
+          <p><strong>内容依据</strong>　<span class="source-ref">教材第 1 章 · PDF 第 28–41 页</span>（§1.1–1.6）</p>
+          <p><strong>逐条核对</strong>　<a href="https://automatetheboringstuff.com/1e/chapter1" target="_blank" rel="noopener">Automate the Boring Stuff · 1st ed. Chapter 1</a> · <a href="https://docs.python.org/zh-cn/3/tutorial/introduction.html" target="_blank" rel="noopener">Python 官方教程：3. Python 速览</a> · <a href="https://docs.python.org/zh-cn/3/library/functions.html" target="_blank" rel="noopener">Python 标准库：内置函数</a></p>
+          <p><strong>课程导航</strong>　<a href="book-map.html">全书学习地图</a> · <a href="../lessons/0001-expressions-variables-print.html">第 01 课</a> · <a href="../lessons/0002-input-len-conversion.html">第 02 课</a> · <a href="../lessons/0003-conditions-and-if.html">第 03 课</a> · <a href="control-flow-cheatsheet.html">第 2 章速查</a></p>
+        </div>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 速查不是替代练习，而是忘记时的一盏灯。</p></div><div><p><a href="book-map.html">全书地图</a></p><p><a href="#main">回到顶部 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>

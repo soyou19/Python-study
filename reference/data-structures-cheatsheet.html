@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 4–6 章 · 速查 | Python 自动化课堂</title>
+  <meta name="description" content="《Python 编程快速上手》第 4–6 章速查：列表下标、切片、方法与引用，元组，字典 keys/values/items/get/setdefault，嵌套数据，字符串方法、join/split 与 pyperclip。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261220-4">
+  <style>
+    /* 速查卡的代码行较长：平板与窄桌面提前改为单列，避免代码块在小半栏里横向滚动。 */
+    @media (max-width: 1129px) {
+      .cheat-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    /* 小屏幕上让表格保留可读的列宽，在 .table-wrap 内横向滚动，而不是把每列挤成竖条。 */
+    @media (max-width: 600px) {
+      .cheat-table { min-width: 34rem; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="page">
+    <header class="site-head">
+      <a class="brand" href="book-map.html"><span class="brand-mark">自</span><span>Python 自动化课堂</span></a>
+      <nav class="site-nav" aria-label="课程导航">
+        <a href="book-map.html">全书地图</a>
+        <a href="data-structures-cheatsheet.html" aria-current="page">第 4–6 章速查</a>
+        <a href="../lessons/0010-list-basics.html">第 10 课</a>
+        <a href="../lessons/0015-string-projects.html">第 15 课</a>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <header class="ref-hero">
+        <p class="eyebrow">Reference 06 · 第 4–6 章 · §4.1–6.2 · PDF 第&nbsp;83–134&nbsp;页</p>
+        <h1>第 4–6 章<br>速查</h1>
+        <p class="ref-dek">列表按位置排，字典按键查，字符串处理文本。忘了下标从几开始、方法返回什么、怎样拼接和拆分时，回来翻这一页。</p>
+        <div class="ref-meta"><span class="pill">列表下标 / 切片</span><span class="pill">列表方法</span><span class="pill">引用与元组</span><span class="pill">keys · values · items</span><span class="pill">get · setdefault</span><span class="pill">嵌套数据</span><span class="pill">字符串方法</span><span class="pill">join · split</span><span class="pill">pyperclip</span></div>
+      </header>
+      <div class="ref-body">
+        <p class="ref-intro"><strong>怎么读这一页：</strong>每张卡都按“什么时候用 → 最小代码 / 语法 → 易错点 / 边界”排列。先确认场景，再照着写一遍，最后用边界问题自检。列表和字符串都从下标 <code>0</code> 开始，切片都含头不含尾。</p>
+        <div class="cheat-grid">
+
+          <section class="cheat-card" aria-labelledby="ds-list-index">
+            <span class="cheat-tag">01 · LIST · INDEX &amp; SLICE</span>
+            <h2 id="ds-list-index">列表：按下标取一个值，用切片取一段</h2>
+            <p><strong>什么时候用：</strong>一组数据<strong>有先后顺序、以后还要改</strong>（名字、分数、待办）。用方括号 <code>[]</code> 创建，表项之间用逗号分隔。</p>
+            <p class="small muted" style="margin-bottom:0"><strong>最小代码 / 语法：</strong></p>
+<pre>spam = ['cat', 'bat', 'rat', 'elephant']
+spam[0]      # 'cat'：从 0 开始数
+spam[-1]     # 'elephant'：倒数第 1 个
+spam[1:3]    # ['bat', 'rat']：取下标 1、2，不含 3
+spam[:2]     # ['cat', 'bat']：省略起点 = 从头开始
+spam[1:]     # ['bat', 'rat', 'elephant']：省略终点 = 到末尾
+len(spam)    # 4：最后一个下标是 len(spam) - 1
+spam[1] = 'aardvark'  # 把 'bat' 改成 'aardvark'
+del spam[2]   # 按下标删，后面的值前移</pre>
+            <ul>
+              <li><strong>切片得到新列表：</strong><code>spam[1:3]</code> 不会改动 <code>spam</code>；<code>spam[:]</code> 是整份浅复制。</li>
+              <li><code>+</code> 拼接、<code>*</code> 重复：<code>[1, 2] + ['A']</code> → <code>[1, 2, 'A']</code>；<code>['X'] * 3</code> → <code>['X', 'X', 'X']</code>。</li>
+              <li><code>'bat' in spam</code> 判断值在不在；取反写 <code>'bat' not in spam</code>。列表可以混放不同类型，也可以再套列表。</li>
+            </ul>
+            <div class="cheat-callout"><strong>易错点 / 边界：</strong>下标从 0 开始，只能是整数（<code>spam[1.0]</code> 报 <code>TypeError</code>）；越界会 <code>IndexError</code>。切片含头不含尾：<code>[1:3]</code> 只有下标 1、2；切片越界不报错，最多取到已有部分。负下标 <code>-1</code> 是最后一项。</div>
+            <p class="small"><a href="../lessons/0010-list-basics.html">第 10 课 →</a></p>
+          </section>
+
+          <section class="cheat-card" aria-labelledby="ds-list-methods">
+            <span class="cheat-tag">02 · LIST · METHODS</span>
+            <h2 id="ds-list-methods">列表方法：查、加、删、排</h2>
+            <p><strong>什么时候用：</strong>列表已经存在，要按值查下标、往末尾或中间加东西、按值或按下标删除，或把整列排好序。方法写在列表后面：<code>列表.方法(...)</code>。</p>
+            <p class="small muted" style="margin-bottom:0"><strong>最小代码 / 语法：</strong></p>
+<pre>spam = ['cat', 'dog', 'bat']
+spam.index('dog')        # 1：第一次出现的下标
+spam.append('moose')     # 末尾追加
+spam.insert(1, 'bird')   # 在下标 1 处插入，原来的值后移
+spam.remove('dog')       # 按值删掉第一个 'dog'
+del spam[0]              # 按下标删掉 'cat'
+spam.sort()              # 原地升序排序
+spam.sort(reverse=True)  # 原地降序排序
+
+words = ['a', 'z', 'A', 'Z']
+words.sort(key=str.lower)  # ['a', 'A', 'z', 'Z']</pre>
+            <div class="table-wrap" style="margin:.75rem 0 0"><table class="cheat-table"><thead><tr><th>写法</th><th>做什么</th><th>返回值 / 边界</th></tr></thead><tbody>
+              <tr><td><code>spam.index(x)</code></td><td>找 x 第一次出现的下标</td><td>返回整数；找不到报 <code>ValueError</code></td></tr>
+              <tr><td><code>spam.append(x)</code></td><td>在末尾加一个值</td><td>原地修改；返回 <code>None</code></td></tr>
+              <tr><td><code>spam.insert(i, x)</code></td><td>在下标 i 处插入 x</td><td>原地修改；返回 <code>None</code></td></tr>
+              <tr><td><code>spam.remove(x)</code></td><td>删掉第一个 x</td><td>原地修改；找不到报 <code>ValueError</code></td></tr>
+              <tr><td><code>spam.sort()</code></td><td>对整个列表排序</td><td>原地修改；返回 <code>None</code></td></tr>
+            </tbody></table></div>
+            <div class="cheat-callout"><strong>易错点 / 边界：</strong>别写 <code>spam = spam.append(x)</code>——它返回 <code>None</code>，会把列表弄丢。数字和字符串混在一起的列表不能直接 <code>sort()</code>（<code>TypeError</code>）；字符串默认按字符编码排序，大写在小写之前，可用 <code>key=str.lower</code>。想要倒序用参数 <code>reverse=True</code>。<code>index()</code> 和 <code>remove()</code> 遇到重复值只处理第一次出现的那一个。</div>
+          </section>
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="ds-references">
+            <span class="cheat-tag">03 · REFERENCE · COPY &amp; TUPLE</span>
+            <h2 id="ds-references">引用、复制与元组：换个名字不等于复制</h2>
+            <p><strong>什么时候用：</strong>把列表赋给另一个变量、传进函数后，发现“原列表也变了”；或者想要一个创建后不再改动的有序序列。先分清“改的是同一个列表”还是“新建了一个列表”。</p>
+            <p class="small muted" style="margin-bottom:0"><strong>最小代码 / 语法：</strong></p>
+<pre>spam = [0, 1, 2, 3]
+cheese = spam          # 复制的是引用：两个名字指向同一个列表
+cheese[1] = 'Hello!'
+print(spam)            # [0, 'Hello!', 2, 3]：spam 也跟着“变”了
+
+import copy
+a = [[1, 2], [3, 4]]
+b = copy.copy(a)       # 浅复制：外层是新列表，内层列表仍共用
+c = copy.deepcopy(a)   # 深复制：内层列表也各自独立
+
+def add_item(items):
+    items.append('新值')  # 函数拿到的是引用的拷贝，仍指向原列表
+
+nums = [1, 2]
+add_item(nums)
+print(nums)            # [1, 2, '新值']</pre>
+            <div class="table-wrap" style="margin:.75rem 0 0"><table class="cheat-table"><thead><tr><th>类型</th><th>可变吗</th><th>写法</th><th>要点</th></tr></thead><tbody>
+              <tr><td>列表 <code>list</code></td><td>可变</td><td><code>['a', 'b']</code></td><td>可用下标改值，方法原地增删</td></tr>
+              <tr><td>元组 <code>tuple</code></td><td>不可变</td><td><code>('a', 'b')</code></td><td>可下标、切片、<code>len()</code>；不能改单个值，也没有 <code>append()</code></td></tr>
+              <tr><td>字符串 <code>str</code></td><td>不可变</td><td><code>'ab'</code></td><td><code>s[0] = 'x'</code> 报 <code>TypeError</code>；用切片 + <code>+</code> 拼出新串</td></tr>
+            </tbody></table></div>
+<pre>eggs = ('hello', 42, 0.5)
+eggs[0]      # 'hello'
+eggs[1:3]    # (42, 0.5)
+# eggs[1] = 99   # 取消注释会报 TypeError：元组不可变
+one = ('hello',)       # 单元素元组：逗号不能少
+tuple(['cat', 'dog'])  # ('cat', 'dog')
+list(('cat', 'dog'))   # ['cat', 'dog']
+list('hello')          # ['h', 'e', 'l', 'l', 'o']</pre>
+            <div class="cheat-callout"><strong>易错点 / 边界：</strong><code>b = a</code> 只复制引用，改 <code>b</code> 指向的列表会影响 <code>a</code>；<code>copy.copy()</code> 才新建外层列表，但里面还嵌套列表时要用 <code>copy.deepcopy()</code>。元组和字符串虽然“不能改”，却可以把变量重新赋值为一个新值。<code>type(('hello',))</code> 是元组，<code>type(('hello'))</code> 只是字符串——单值元组必须有逗号。</div>
+            <p class="small"><a href="../lessons/0011-list-references-tuples.html">第 11 课 →</a></p>
+          </section>
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="ds-dictionary">
+            <span class="cheat-tag">04 · DICTIONARY · KEYS, VALUES, ITEMS, GET &amp; SETDEFAULT</span>
+            <h2 id="ds-dictionary">字典：用键取值，用方法兜底</h2>
+            <p><strong>什么时候用：</strong>要表达“谁 → 什么”的对应：姓名 → 生日、物品 → 数量、账号 → 口令。用花括号 <code>{键: 值, ...}</code> 创建；字典没有列表那样的“第几个”，查询靠<strong>键</strong>。</p>
+            <p class="small muted" style="margin-bottom:0"><strong>最小代码 / 语法：</strong></p>
+<pre>myCat = {'size': 'fat', 'color': 'gray', 'age': 7}
+myCat['size']             # 'fat'：方括号里写键，不是下标
+myCat['color'] = 'black'  # 键已存在：改值
+myCat['name'] = 'Zophie'  # 键不存在：新增键-值对
+'age' in myCat            # True：in 检查的是键
+'fat' in myCat            # False：值要用 in myCat.values() 查
+# myCat['nope']           # KeyError：键不存在，不能像 get() 那样兜底</pre>
+            <p>三种“看字典”的方法都返回<strong>视图</strong>，可以直接放进 <code>for</code> 循环，但不是真正的列表——不能 <code>append()</code>，需要列表时用 <code>list()</code> 转换。</p>
+            <div class="table-wrap" style="margin:.75rem 0 0"><table class="cheat-table"><thead><tr><th>写法</th><th>得到什么</th><th>典型用法</th></tr></thead><tbody>
+              <tr><td><code>myCat.keys()</code></td><td>所有键的视图（<code>dict_keys</code>）</td><td><code>for k in myCat.keys(): ...</code>；或 <code>list(myCat.keys())</code></td></tr>
+              <tr><td><code>myCat.values()</code></td><td>所有值的视图（<code>dict_values</code>）</td><td><code>for v in myCat.values(): ...</code></td></tr>
+              <tr><td><code>myCat.items()</code></td><td>所有 <code>(键, 值)</code> 元组的视图（<code>dict_items</code>）</td><td><code>for k, v in myCat.items(): ...</code></td></tr>
+              <tr><td><code>myCat.get(k, 默认值)</code></td><td>k 对应的值；k 不存在时返回默认值</td><td>只查不添加；不写默认值则得到 <code>None</code></td></tr>
+              <tr><td><code>myCat.setdefault(k, 默认值)</code></td><td>k 对应的值；k 不存在时先写入默认值，再返回它</td><td>“没有就初始化，有就沿用原值”</td></tr>
+            </tbody></table></div>
+<pre>picnic = {'apples': 5, 'cups': 2}
+picnic.get('eggs')             # None：键不存在也不报错
+picnic.get('eggs', 0)          # 0：给一个备用值
+picnic.setdefault('eggs', 0)   # 0，并把 'eggs': 0 放进字典
+picnic.setdefault('cups', 9)   # 2：键已存在，不改成 9
+
+# 经典用法：统计每个字符出现几次（没有的就先设为 0）
+count = {}
+for ch in 'abracadabra':
+    count.setdefault(ch, 0)
+    count[ch] = count[ch] + 1
+print(count)   # {'a': 5, 'b': 2, 'r': 2, 'c': 1, 'd': 1}</pre>
+            <div class="cheat-callout"><strong>易错点 / 边界：</strong><code>myCat['nope']</code> 会报 <code>KeyError</code>；<code>get()</code> 不报错也不改字典；<code>setdefault()</code> 只在键缺失时写入，已经有的值不会被第二个参数覆盖。字典里 <code>in</code> 只查键，查值写 <code>x in d.values()</code>。键必须可哈希（常用字符串、数字、元组），列表和字典不能当键。<br><strong>和旧版教材的差别：</strong>教材按当时的 Python 说字典“不排序”；现在 Python 3.7+ 会保留插入顺序，但仍然不能用 <code>d[0]</code> 或切片按位置取值——字典只认键。</div>
+            <p class="small"><a href="../lessons/0012-dictionary-basics.html">第 12 课 →</a></p>
+          </section>
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="ds-nested">
+            <span class="cheat-tag">05 · NESTED DATA · LISTS IN DICTS</span>
+            <h2 id="ds-nested">嵌套数据：一层一层，先看外层是什么</h2>
+            <p><strong>什么时候用：</strong>一个值里面还要装更多数据：多行多列的表格（列表里放列表）、每位客人带来的食物（字典里放字典）、一个人的多个标签（字典里放列表）。<strong>列表管“有序的一组”，字典管“按名字对应”</strong>。</p>
+            <p class="small muted" style="margin-bottom:0"><strong>最小代码 / 语法：</strong></p>
+<pre>allGuests = {
+    'Alice': {'apples': 5, 'pretzels': 12},
+    'Bob':   {'apples': 2, 'cups': 3},
+}
+allGuests['Alice']['apples']      # 5：先取外层键，再取内层键
+allGuests['Bob'].get('cake', 0)   # 0：内层也可能没有这个键
+
+for name, foods in allGuests.items():    # name 是键，foods 是内层字典
+    print(name, foods.get('apples', 0))   # 没有带苹果就按 0 算</pre>
+            <p><strong>嵌套列表（比如棋盘、表格）：</strong><code>grid[1][2]</code> 先取外层第 2 个列表，再取它里面下标 2 的值。两个下标都是整数，都用“从 0 开始、越界报 <code>IndexError</code>”的规则。</p>
+            <div class="table-wrap" style="margin:.75rem 0 0"><table class="cheat-table"><thead><tr><th>外层</th><th>内层</th><th>写法示例</th><th>按什么取</th></tr></thead><tbody>
+              <tr><td>字典</td><td>字典</td><td><code>allGuests['Alice']['apples']</code></td><td>键 → 键</td></tr>
+              <tr><td>字典</td><td>列表</td><td><code>student['scores'][0]</code></td><td>键 → 整数下标</td></tr>
+              <tr><td>列表</td><td>字典</td><td><code>students[0]['name']</code></td><td>整数下标 → 键</td></tr>
+              <tr><td>列表</td><td>列表</td><td><code>grid[1][2]</code></td><td>整数下标 → 整数下标</td></tr>
+            </tbody></table></div>
+<pre># 用 get() 在循环里安全地“计数/累加”
+inventory = {'rope': 1, 'torch': 6}
+loot = ['torch', 'rope', 'torch']
+for item in loot:
+    inventory[item] = inventory.get(item, 0) + 1
+print(inventory)   # {'rope': 2, 'torch': 8}</pre>
+            <div class="cheat-callout"><strong>易错点 / 边界：</strong>先判断这一层是列表还是字典：列表用整数下标，字典用键，写反了会报 <code>TypeError</code> / <code>KeyError</code>。逐层访问时任何一层缺少键都会报 <code>KeyError</code>，没把握的那一步用 <code>.get(键, 默认值)</code>；默认值要能继续参与运算（例如 <code>0</code> 可以直接相加，<code>{}</code> 才能继续用 <code>.get()</code>）。层级很多时，可用 <code>import pprint; pprint.pprint(allGuests)</code> 把结构打印得更清楚。</div>
+            <p class="small"><a href="../lessons/0013-nested-data-inventory.html">第 13 课 →</a></p>
+          </section>
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="ds-strings">
+            <span class="cheat-tag">06 · STRING · SLICE &amp; METHODS</span>
+            <h2 id="ds-strings">字符串：切片、判断、清理与对齐</h2>
+            <p><strong>什么时候用：</strong>处理输入文本、文件名、剪贴板文字：取出其中一段、统一大小写、检查输入格式、去掉首尾空白、把一列排整齐。记住：<strong>字符串不可变</strong>，所有方法都<strong>返回新字符串</strong>，原串不变。</p>
+            <p class="small muted" style="margin-bottom:0"><strong>最小代码 / 语法：</strong></p>
+<pre>s = 'Hello world!'
+s[0]        # 'H'
+s[-1]       # '!'
+s[0:5]      # 'Hello'：含头不含尾，和列表切片一样
+s[:5]       # 'Hello'：省略起点
+s[6:]       # 'world!'：省略终点
+len(s)      # 12：空格和标点各算 1 个字符
+s.upper()   # 'HELLO WORLD!'：返回新串；s 仍然是原样
+loud = s.upper()   # 想保留新值就赋值（或 s = s.upper()）；s 未变
+'Hello' in 'Hello World'   # True：子串查找，区分大小写
+'HELLO' in 'Hello World'   # False</pre>
+            <div class="table-wrap" style="margin:.75rem 0 0"><table class="cheat-table"><thead><tr><th>写法</th><th>作用 / 结果</th></tr></thead><tbody>
+              <tr><td><code>s.upper()</code> / <code>s.lower()</code></td><td>全变大写 / 全变小写，返回新串（非字母字符不变）</td></tr>
+              <tr><td><code>s.isupper()</code> / <code>s.islower()</code></td><td>至少有 1 个字母，且所有字母都是大写 / 小写才返回 <code>True</code>；<code>'12345'.islower()</code> 是 <code>False</code></td></tr>
+              <tr><td><code>s.istitle()</code></td><td>每个单词以大写字母开头、其余字母小写时返回 <code>True</code>（如 <code>'This Is Title Case'</code>）</td></tr>
+              <tr><td><code>s.isalpha()</code> / <code>s.isalnum()</code></td><td>非空且只含字母 / 只含字母和数字时返回 <code>True</code></td></tr>
+              <tr><td><code>s.isdecimal()</code> / <code>s.isspace()</code></td><td>非空且只含数字字符 / 只含空白字符（空格、制表、换行）时返回 <code>True</code></td></tr>
+              <tr><td><code>s.startswith('He')</code> / <code>s.endswith('!')</code></td><td>是否以指定内容开头 / 结尾；区分大小写</td></tr>
+              <tr><td><code>s.strip()</code> / <code>s.lstrip()</code> / <code>s.rstrip()</code></td><td>去掉两端 / 左端 / 右端空白，返回新串</td></tr>
+              <tr><td><code>s.rjust(20)</code> / <code>s.ljust(20, '-')</code> / <code>s.center(30, '=')</code></td><td>右对齐 / 左对齐 / 居中，用填充字符补到指定宽度（默认空格）</td></tr>
+              <tr><td><code>'Hello'.replace('l', 'L')</code></td><td>把子串替换后的新串：<code>'HeLLo'</code>（补充常用方法，可加第 3 个参数限制次数）</td></tr>
+            </tbody></table></div>
+<pre>'  hi  '.strip()      # 'hi'：默认去掉两端空白
+'SpamSpamBaconSpamEggsSpamSpam'.strip('ampS')   # 'BaconSpamEggs'
+'Hello'.center(20, '=')   # '=======Hello========'
+'Hello'.replace('l', 'L') # 'HeLLo'</pre>
+            <div class="cheat-callout"><strong>易错点 / 边界：</strong><code>s[0] = 'J'</code> 会报 <code>TypeError</code>（字符串不可变）；用切片拼出新串，如 <code>s = s[0:5] + ' Python'</code>。<code>strip('ampS')</code> 的参数是“要剥掉的字符集合”，不是整个前缀——它从两端剥掉任意这些字符，字符顺序无关，中间的字符不动。切片越界不报错；单个下标越界报 <code>IndexError</code>。<code>islower()</code> / <code>isupper()</code> 要求至少有一个字母，纯数字或空串都返回 <code>False</code>。</div>
+            <p class="small"><a href="../lessons/0014-string-basics.html">第 14 课 →</a></p>
+          </section>
+
+          <section class="cheat-card cheat-card--wide" aria-labelledby="ds-text-pipeline">
+            <span class="cheat-tag">07 · STRING LISTS · JOIN, SPLIT &amp; PYPERCLIP</span>
+            <h2 id="ds-text-pipeline">join、split 与剪贴板：字符串 ⇄ 列表</h2>
+            <p><strong>什么时候用：</strong>把一句话拆成词、把多行文本拆成行，逐项处理后再拼回去；或者让程序读写系统剪贴板。<code>split()</code> 是字符串 → 列表，<code>join()</code> 是列表 → 字符串。</p>
+            <p class="small muted" style="margin-bottom:0"><strong>最小代码 / 语法：</strong></p>
+<pre>'My name is Simon'.split()       # ['My', 'name', 'is', 'Simon']
+'a,b,,c'.split(',')               # ['a', 'b', '', 'c']：中间的空字段保留
+'第一行\n第二行'.split('\n')         # ['第一行', '第二行']
+
+', '.join(['cats', 'rats', 'bats'])  # 'cats, rats, bats'
+'\n'.join(['第一行', '第二行'])         # 用换行符连接：得到两行文本</pre>
+            <div class="table-wrap" style="margin:.75rem 0 0"><table class="cheat-table"><thead><tr><th>写法</th><th>怎么拆 / 怎么拼</th><th>边界</th></tr></thead><tbody>
+              <tr><td><code>text.split()</code></td><td>不传参数：按任意空白字符拆，连续空白算一次</td><td>会丢掉首尾空白，不产生空字符串项</td></tr>
+              <tr><td><code>text.split('ABC')</code></td><td>传入分隔串：只在完全匹配处拆开，分隔串本身不保留</td><td><code>'a,,b'.split(',')</code> 保留中间的 <code>''</code>；<code>'a b '.split(' ')</code> 末尾也有 <code>''</code></td></tr>
+              <tr><td><code>sep.join(parts)</code></td><td>用 <code>sep</code> 依次连接列表里的字符串</td><td><code>sep</code> 写在点号前面；列表元素必须全是字符串，数字先 <code>str()</code></td></tr>
+            </tbody></table></div>
+            <p><strong>连起来用：</strong>读剪贴板 → 按行拆开 → 每行开头加 <code>* </code> → 再拼回一个字符串。这正是本章“添加项目符号”项目的思路：</p>
+<pre>import pyperclip
+
+text = pyperclip.paste()          # 从系统剪贴板读出文本
+lines = text.split('\n')
+for i in range(len(lines)):
+    lines[i] = '* ' + lines[i]    # 逐行修改列表中的字符串
+text = '\n'.join(lines)
+pyperclip.copy(text)              # 把处理后的文本放回剪贴板</pre>
+            <div class="cheat-callout"><strong>易错点 / 边界：</strong><code>join()</code> 的前后别写反：是 <code>'分隔符'.join(列表)</code>，不是 <code>列表.join('分隔符')</code>；元素混进数字会 <code>TypeError</code>，先 <code>str(x)</code>。不带参数的 <code>split()</code> 和 <code>split(' ')</code> 不同：前者按任意连续空白拆并丢掉空项，后者只按单个空格拆、会留下空串。要保留空行就用 <code>split('\n')</code>。<br><strong>pyperclip 是第三方模块</strong>（可选）：先 <code>pip install pyperclip</code>，再 <code>import pyperclip</code>；<code>copy(text)</code> 写入剪贴板，<code>paste()</code> 读出文本。没安装会报 <code>ModuleNotFoundError</code>。</div>
+            <p class="small"><a href="../lessons/0015-string-projects.html">第 15 课 →</a></p>
+          </section>
+        </div>
+        <div class="route-note"><strong>这张速查的范围：</strong>第 4 章「列表」的取值、方法、引用与元组（PDF 第 83–103 页），第 5 章「字典和结构化数据」的键值、方法、遍历与嵌套（PDF 第 104–117 页），第 6 章「字符串操作」的切片、常用方法与 pyperclip（PDF 第 118–134 页）。第 10–15 课会把这些工具逐项练一遍。</div>
+        <div class="source-list">
+          <p><strong>内容依据</strong>　教材第 4 章（<span class="source-ref">PDF 第 83–103 页</span>） · 第 5 章（<span class="source-ref">PDF 第 104–117 页</span>） · 第 6 章（<span class="source-ref">PDF 第 118–134 页</span>）</p>
+          <p><strong>逐条核对</strong>　<a href="https://automatetheboringstuff.com/1e/chapter4" target="_blank" rel="noopener">Automate the Boring Stuff · 1st ed. Chapter 4 — Lists</a> · <a href="https://automatetheboringstuff.com/1e/chapter5" target="_blank" rel="noopener">Chapter 5 — Dictionaries and Structuring Data</a> · <a href="https://automatetheboringstuff.com/1e/chapter6" target="_blank" rel="noopener">Chapter 6 — Manipulating Strings</a></p>
+          <p><strong>课程导航</strong>　<a href="book-map.html">全书学习地图</a> · <a href="../lessons/0010-list-basics.html">第 10 课</a> · <a href="../lessons/0011-list-references-tuples.html">第 11 课</a> · <a href="../lessons/0012-dictionary-basics.html">第 12 课</a> · <a href="../lessons/0013-nested-data-inventory.html">第 13 课</a> · <a href="../lessons/0014-string-basics.html">第 14 课</a> · <a href="../lessons/0015-string-projects.html">第 15 课</a></p>
+          <p><strong>同系列速查</strong>　<a href="python-basics-cheatsheet.html">Python 基础速查</a> · <a href="control-flow-cheatsheet.html">条件与 if 速查</a> · <a href="loops-cheatsheet.html">循环速查</a> · <a href="functions-cheatsheet.html">函数速查</a></p>
+        </div>
+      </div>
+    </main>
+    <footer class="site-footer"><div class="footer-grid"><div><p><strong>Python 自动化课堂</strong> · 速查不是替代练习，而是忘记时的一盏灯。</p></div><div><p><a href="book-map.html">全书地图</a></p><p><a href="#main">回到顶部 ↑</a></p></div></div></footer>
+  </div>
+</body>
+</html>
