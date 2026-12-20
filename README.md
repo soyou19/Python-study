@@ -1,5 +1,7 @@
 # Python 自动化课堂
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 零基础也能跟上的中文 Python 自动化互动课。**37 节独立 HTML 课**，从表达式、循环和函数出发，一路走到文件、网页、办公文档、邮件、图像与 GUI 自动化。
 
 **在线学习：[https://soyou19.github.io/Python-study/](https://soyou19.github.io/Python-study/)**
@@ -46,8 +48,7 @@ reference/                  课程总览 + 8 份速查
 assets/                     共享样式、交互脚本、预览图
 practice/                   可运行示例、练习素材和示例输出
 scripts/check-site.mjs      零依赖的站点自检脚本
-LICENSE                     MIT：代码
-LICENSE-CONTENT.md          CC BY-NC-SA 4.0：原创课程内容
+LICENSE                     MITNC-1.0：MIT + NO CLAUDE License
 NOTICE.md                   来源、版权与免责声明
 ```
 
@@ -71,8 +72,8 @@ node scripts/check-site.mjs
 
 - 主要参考：Al Sweigart, *Automate the Boring Stuff with Python*, 1st Edition（No Starch Press, 2015）；中文版：Al Sweigart 著、王海鹏译、人民邮电出版社，2016 年。
 - 官方免费的英文第 1 版网页：[automatetheboringstuff.com/1e](https://automatetheboringstuff.com/1e/)。各课正文也附了对应官方章节或 Python 官方文档的链接。
-- 代码（`assets/lesson.js`、CSS、`scripts/`、`practice/` 中的示例脚本等）采用 [MIT License](LICENSE)。
-- 原创课程文字、练习题、速查整理与页面设计采用 [CC BY-NC-SA 4.0](LICENSE-CONTENT.md)；转载/改编请署名、保持相同方式共享，且不得用于商业用途。
-- 上述许可只覆盖本项目作者可主张权利的原创内容，**不覆盖原书或其译文**。如果你希望将课程用于商业发行，请先确认上游权利。发现归属或引用问题请开 Issue 联系。
+- 本仓库的原创代码、课程文字、练习题、速查整理与页面设计统一采用 [MITNC-1.0（MIT + NO CLAUDE License）](LICENSE)。它允许任何个人或组织免费使用、复制、修改、合并、发布、分发、再许可和销售本作品，但明确排除 Anthropic, PBC 及其关联方、代表其行事的人员和自动化系统；再分发或衍生作品必须保留同样的排除条款与版权声明。
+- MITNC-1.0 是自定义的 **source-available** 许可证，不是 OSI 认可的开源许可；GitHub 会将本仓库识别为 Other。许可证正文采用自 [soyou19/mitnc](https://github.com/soyou19/mitnc) 的 MITNC-1.0 模板，版权行改为本项目。
+- 该许可只覆盖本项目作者可主张权利的原创部分，**不覆盖原书或其译文**。若你计划商业发行或大规模改编，请先确认上游权利。发现归属或引用问题请开 Issue 联系。
 
 如果这套课对你有帮助，欢迎 star、提 Issue 或 PR 来改进它。
