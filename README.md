@@ -2,6 +2,8 @@
 
 零基础也能跟上的中文 Python 自动化互动课。**37 节独立 HTML 课**，从表达式、循环和函数出发，一路走到文件、网页、办公文档、邮件、图像与 GUI 自动化。
 
+**在线学习：[https://soyou19.github.io/Python-study/](https://soyou19.github.io/Python-study/)**
+
 ![Python 自动化课堂课程总览](assets/preview-home.png)
 
 > 这是一个独立编写的非官方学习项目，依据 Al Sweigart 的 *Automate the Boring Stuff with Python*（第 1 版）及其中文版的主题组织课程。仓库**不包含原书 PDF 或提取文本**，也未获原作者或出版社授权、背书。详见 [NOTICE.md](NOTICE.md)。
